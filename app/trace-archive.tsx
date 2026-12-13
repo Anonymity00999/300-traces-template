@@ -90,9 +90,27 @@ export function TraceArchive() {
   const [locale, setLocale] = useState<CopyLocale>(() => (openPassage || localRead(LOCALE_KEY) === "zh" ? "zh" : "en"));
   const hasTraces = allTraces.length > 0;
   useEffect(() => {
-    if (openPassage && hasTraces && startupPhase === "done") {
-      document.getElementById("love-passage")?.scrollIntoView({ block: "center", behavior: "instant" });
+    if (!openPassage || !hasTraces || startupPhase !== "done") return;
+    const passage = document.getElementById("love-passage");
+    if (!passage?.parentElement) return;
+    // Earlier sections may still be loading, especially when the startup clock
+    // is skipped. Keep the link aligned only until the reader takes control.
+    const align = () => passage.scrollIntoView({ block: "center", behavior: "instant" });
+    align();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(align);
+    const events = new AbortController();
+    const timer = window.setTimeout(stop, 8000);
+    function stop() {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      events.abort();
     }
+    observer.observe(passage.parentElement);
+    for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange"]) {
+      window.addEventListener(type, stop, { passive: true, signal: events.signal });
+    }
+    return stop;
   }, [openPassage, hasTraces, startupPhase]);
   function chooseLocale(next: CopyLocale) {
     if (next === "en" && window.location.hash === "#love-passage") {
