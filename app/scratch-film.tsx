@@ -36,7 +36,7 @@ export function ScratchFilmEntrance({
     <section id="scratch-films" className="scratch-film" aria-labelledby="scratch-film-title">
       <div className="scratch-film-heading">
         <h2 id="scratch-film-title" tabIndex={-1}>
-          {zh ? "感到疲惫？来敲彩蛋！" : "Feeling tired? Crack open a surprise!"}
+          {zh ? "感到疲惫？来敲彩蛋！" : "Need a break? Uncover a surprise."}
         </h2>
       </div>
       {revealedFilm ? (
@@ -200,7 +200,7 @@ function ScratchSurface({
               ref={canvas}
               tabIndex={armed ? 0 : -1}
               role="group"
-              aria-label={zh ? "刮画表面" : "Scratch surface"}
+              aria-label={zh ? "刮画表面" : "Scratch card"}
               hidden={noCanvas}
               aria-describedby={noCanvas ? undefined : "scratch-film-help"}
               className={armed ? "is-armed" : ""}
@@ -226,7 +226,7 @@ function ScratchSurface({
                   requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
                 }}
               >
-                {noCanvas ? (zh ? "直接揭晓" : "Reveal directly") : (zh ? "开始刮开" : "Begin rubbing")}
+                {noCanvas ? (zh ? "直接揭晓" : "Reveal now") : (zh ? "开始刮开" : "Start scratching")}
               </button>
             )}
             {keyboardCursor && (
@@ -245,7 +245,7 @@ function ScratchSurface({
             {armed
               ? zh
                 ? "按住，来回刮；也可用方向键。"
-                : "Press and rub back and forth, or use the arrow keys."
+                : "Press and drag back and forth, or use the arrow keys."
               : zh
                 ? "一层薄蜡，等你触碰。"
                 : "A thin layer of wax, waiting for your touch."}
@@ -254,7 +254,7 @@ function ScratchSurface({
             {coverage > 0.7
               ? zh
                 ? "快要透光了。"
-                : "Light is coming through."
+                : "The light is about to break through."
               : coverage > 0.25
                 ? zh
                   ? "痕迹正在显现。"
@@ -263,7 +263,7 @@ function ScratchSurface({
           </p>
           <div className="scratch-film-access">
             <button type="button" onClick={reveal}>
-              {zh ? "直接揭晓" : "Reveal directly"}
+              {zh ? "直接揭晓" : "Reveal now"}
             </button>
           </div>
         </>
@@ -272,11 +272,11 @@ function ScratchSurface({
         <div className="scratch-film-actions">
           {armed && (
             <button type="button" onClick={rest}>
-              {zh ? "暂时放下" : "Rest for a moment"}
+              {zh ? "暂时放下" : "Take a break"}
             </button>
           )}
           <button type="button" onClick={onBack}>
-            {zh ? "回到两面" : "Return to both surfaces"}
+            {zh ? "回到两面" : "Back to both cards"}
           </button>
         </div>
       )}
@@ -313,10 +313,10 @@ function RevealedFilm({
           ref={buttonRef}
           onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
         >
-          {zh ? "穿梭 ↗" : "Traverse ↗"}
+          {zh ? "穿梭 ↗" : "Watch on Bilibili ↗"}
         </button>
       ) : (
-        <p role="status">{zh ? "影像暂不可播放。" : "Film not available yet."}</p>
+        <p role="status">{zh ? "影像暂不可播放。" : "This film is currently unavailable."}</p>
       )}
       <MediaTextAlternative id={film.id} locale={zh ? "zh" : "en"} />
     </div>

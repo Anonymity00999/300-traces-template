@@ -41,11 +41,12 @@ test("both languages keep authored titles while old settings cannot reintroduce 
       randomField: "unknown",
     });
     assert.equal(t.headingLead, settings[locale].headingLead);
-    assert.equal(t.linksOpen, zh ? "穿梭" : "Pass through");
+    assert.equal(t.linksOpen, zh ? "穿梭" : "Open link");
     assert.equal(t.submitTitle, zh ? "反馈" : "Feedback");
     assert.equal(t.secondaryTitle, zh ? "友情链接" : "Related links");
-    for (const k of ["open", "periodEventOpen", "periodSoundOpen", "periodImageOpen"])
-      assert.equal(t[k], zh ? "穿梭" : "Traverse");
+    for (const k of ["periodEventOpen", "periodSoundOpen", "periodImageOpen"])
+      assert.equal(t[k], zh ? "穿梭" : "View source");
+    assert.equal(t.open, zh ? "穿梭" : "Read original");
     for (const k of [
       "periodIntro",
       "periodSoundNote",
@@ -77,6 +78,15 @@ test("old settings cannot reintroduce editorial notes or replace delivery and sy
     for (const key of protectedKeys) assert.equal(t[key], resolvePageCopy(locale)[key], key);
     assert.equal(t.device, locale === "zh" ? "阅读凭证" : "Reading pass");
     assert.notEqual(t.sent, t.queuedTitle);
+    if (locale === "en") {
+      const en = resolvePageCopy("en", { ...settings.en, qr: "On-site QR", periodSoundPlay: "Play sound" });
+      assert.equal(en.qr, "QR code");
+      assert.equal(en.periodSoundPlay, "Play");
+      assert.equal(en.met, "Your reading progress");
+      assert.equal(en.footerRight, "");
+      assert.equal(resolvePageCopy("en", { qr: "Scan here" }).qr, "Scan here");
+      assert.equal(resolvePageCopy("zh", { qr: "扫码" }).qr, "扫码");
+    }
     assert.equal(t.headingEmphasis, settings[locale].headingEmphasis);
   }
 });
@@ -241,7 +251,7 @@ test("the instruction library is local-only and reachable beside the language sw
   assert.match(page, /href=\"\/instruction-library\"/);
   assert.match(library, /300-traces-instruction-library-v1/);
   assert.match(library, /在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人/);
-  assert.match(library, /On Zhihu, @-mention someone connected to your 16–22 March/);
+  assert.match(library, /On Zhihu, tag someone you associate with the week of 16–22 March/);
   assert.doesNotMatch(library, /项目工作台|Project workspace|score/);
   assert.match(library, /localStorage/);
   assert.match(library, /添加指令/);

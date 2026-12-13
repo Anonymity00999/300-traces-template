@@ -52,7 +52,7 @@ test("readable exports distinguish missing records and use audience labels witho
     assert.match(hasItems, locale === "zh" ? /为三月的第三个星期作见证/ : /Bearing witness to the third week of March/);
     assert.doesNotMatch(hasItems, /period-article|用户码/);
     const noItems = personalExportMarkdown(personalExport("test", [], {}, []), locale, counts, "empty witnesses", "partial");
-    assert.match(noItems, locale === "zh" ? /还没有阅读足迹/ : /No reading traces/);
+    assert.match(noItems, locale === "zh" ? /还没有阅读足迹/ : /No reading history/);
     assert.match(noItems, /partial/);
     assert.doesNotMatch(noItems, /empty witnesses/);
   }

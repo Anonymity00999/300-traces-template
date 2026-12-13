@@ -180,7 +180,7 @@ function FeedbackFields({ locale, t }: Pick<FeedbackProps, "locale" | "t">) {
         />
         {invalid && (
           <p id="feedback-contact-error" role="alert">
-            {locale === "zh" ? "请检查邮箱格式。" : "Check the email address format."}
+            {locale === "zh" ? "请检查邮箱格式。" : "Please enter a valid email address."}
           </p>
         )}
       </label>

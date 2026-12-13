@@ -207,8 +207,8 @@ export function RiverLayer({
         ? "继续流动"
         : "暂停流动"
       : paused
-        ? "Resume the names"
-        : "Pause the names";
+        ? "Resume scrolling names"
+        : "Pause scrolling names";
   return (
     <section className="trace-river" aria-labelledby="trace-river-heading">
       <div className="section-heading">

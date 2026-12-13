@@ -86,11 +86,11 @@ export function MediaTextAlternative({ id, locale, titleId, playerRef, active = 
   // Never show an expandable control whose only content is "not ready".
   if (!preferences.enabled) return null;
   if (!alternative) return <span className="media-text-unavailable">{zh ? "文字稿暂缺" : "Transcript unavailable"}</span>;
-  const label = id === "main-film" ? (zh ? "主片文字稿" : "Film transcript") : available ? (zh ? "阅读全文" : "Read transcript") : alternative.kind === "programme-summary" ? (zh ? "节目内容提要" : "Programme summary") : alternative.kind === "event-preview" ? (zh ? "活动预告提要" : "Event preview") : (zh ? "声音文字" : "Sound in words");
+  const label = id === "main-film" ? (zh ? "主片文字稿" : "Film transcript") : available ? (zh ? "阅读全文" : "Read transcript") : alternative.kind === "programme-summary" ? (zh ? "节目内容提要" : "Programme summary") : alternative.kind === "event-preview" ? (zh ? "活动预告提要" : "Event preview") : (zh ? "声音文字" : "Sound description");
   return <details id={`media-text-${id}`} className="media-text-alternative" onToggle={(event) => { const next = event.currentTarget.open; setOpen(next); if (next) onRead?.(); }}>
     <summary aria-labelledby={titleId ? `media-label-${id} ${titleId}` : undefined}><span id={`media-label-${id}`}>{label}</span></summary>
     <div className="media-description-text" lang={locale} hidden={available}>{(zh ? alternative.textZh : alternative.textEn).split("\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-    {id === "main-film" && open && <div className="film-described-standalone" role="group" aria-label={zh ? "收听描述版" : "Listen to the described film"}><span>{zh ? "收听描述版" : "Listen to the described film"}</span><audio ref={independentAudio} controls preload="none" src={FILM_DESCRIPTION_AUDIO[locale]} aria-label={zh ? "主片音频描述 · 中文" : "Audio-described film · English"} onPlay={() => { claimPlayback(`text-${id}`); onAlternativePlay?.(); }} /></div>}
+    {id === "main-film" && open && <div className="film-described-standalone" role="group" aria-label={zh ? "收听描述版" : "Listen with audio description"}><span>{zh ? "收听描述版" : "Listen with audio description"}</span><audio ref={independentAudio} controls preload="none" src={FILM_DESCRIPTION_AUDIO[locale]} aria-label={zh ? "主片音频描述 · 中文" : "Film with audio description in English"} onPlay={() => { claimPlayback(`text-${id}`); onAlternativePlay?.(); }} /></div>}
     {available && <>
       {alternative.localizedAssets?.zh && alternative.localizedAssets?.en && <div className="transcript-language" role="group" aria-label={zh ? "文字稿语言" : "Transcript language"}><button type="button" aria-pressed={textLocale === "zh"} onClick={() => setTextLocale("zh")}>{zh ? "中文" : "Chinese"}</button><button type="button" aria-pressed={textLocale === "en"} onClick={() => setTextLocale("en")}>English</button></div>}
       <div className="transcript-tools">{assets?.subtitlesUrl && onSeek && <button type="button" aria-pressed={timed} onClick={() => setTimed((value) => !value)}>{timed ? (zh ? "段落阅读" : "Read as paragraphs") : (zh ? "按时间定位" : "Browse timestamps")}</button>}<a href={assets?.transcriptUrl} download>{zh ? "下载文字稿" : "Download transcript"}</a>{assets?.subtitlesUrl && <a href={assets.subtitlesUrl} download>{zh ? "下载字幕" : "Download subtitles"}</a>}</div>
@@ -104,7 +104,7 @@ export function MediaTextAlternative({ id, locale, titleId, playerRef, active = 
 }
 
 function TextLoadState({ failed, zh, onRetry }: { failed: boolean; zh: boolean; onRetry: () => void }) {
-  return <div><p role="status">{failed ? (zh ? "文字稿未能加载。" : "The transcript could not load.") : (zh ? "正在加载文字稿…" : "Loading transcript…")}</p>{failed && <button className="transcript-retry" type="button" onClick={onRetry}>{zh ? "重试" : "Retry"}</button>}</div>;
+  return <div><p role="status">{failed ? (zh ? "文字稿未能加载。" : "Couldn’t load the transcript.") : (zh ? "正在加载文字稿…" : "Loading transcript…")}</p>{failed && <button className="transcript-retry" type="button" onClick={onRetry}>{zh ? "重试" : "Retry"}</button>}</div>;
 }
 
 type CaptionLocale = "zh" | "en";
@@ -228,7 +228,7 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode, follow
   }, [floating, panel, mode, lines.zh, lines.en]);
   const languages: CaptionLocale[] = mode === "off" ? [] : mode === "both" ? (zh ? ["zh", "en"] : ["en", "zh"]) : [mode];
   const failed = languages.filter(lang => tracks[lang].failed);
-  const label = zh ? "同步字幕" : "Synchronized captions";
+  const label = zh ? "同步字幕" : "Synchronised captions";
   const choice = useRef<HTMLSelectElement>(null);
   // Moving in or out of the portal replaces the select. Keep keyboard focus
   // only when it was on this control, without scrolling the reader away.
@@ -242,10 +242,10 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode, follow
     }
   }, []);
   const failure = failed.length === 2
-    ? (zh ? "字幕未能加载。" : "Captions could not load.")
+    ? (zh ? "字幕未能加载。" : "Couldn’t load the captions.")
     : failed[0] === "zh"
-      ? (zh ? "中文字幕未能加载。" : "Chinese captions could not load.")
-      : (zh ? "英文字幕未能加载。" : "English captions could not load.");
+      ? (zh ? "中文字幕未能加载。" : "Couldn’t load the Chinese captions.")
+      : (zh ? "英文字幕未能加载。" : "Couldn’t load the English captions.");
 
   const captions = (
     <div ref={panel} className={enabled ? `audio-captions${floating ? " is-floating" : ""}` : "audio-caption-off"}
@@ -254,7 +254,7 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode, follow
         <AudioCaptionMenu locale={locale} mode={mode} setMode={setMode} choice={attachChoice} />
         {floating && (
           <button type="button" className="audio-caption-return" onClick={returnToPlayer}>
-            <span aria-hidden="true">↩</span> {zh ? "回到节目" : "Back to audio"}
+            <span aria-hidden="true">↩</span> {zh ? "回到节目" : "Back to player"}
           </button>
         )}
         {files?.automatic && !floating && (
@@ -306,7 +306,7 @@ export function FilmCaptions({ locale, seconds, enabled, described = false }: { 
   const cue = captionAt(cues, seconds);
   if (!enabled) return null;
   return <div className="film-captions" role="region" aria-label={locale === "zh" ? "主片字幕" : "Film captions"}>
-    <span className="audio-captions-label">{described ? (locale === "zh" ? "音频描述与旁白 · 中文" : "Audio description & narration · EN") : (locale === "zh" ? "旁白与环境声 · 中文" : "Narration & environmental sound · EN")}</span>
+    <span className="audio-captions-label">{described ? (locale === "zh" ? "音频描述与旁白 · 中文" : "Audio description & narration · EN") : (locale === "zh" ? "旁白与环境声 · 中文" : "Narration & ambient sound · EN")}</span>
     <span lang={locale}>{cue?.text || (subtitles.failed ? (locale === "zh" ? "字幕未能加载，可打开主片文字稿。" : "Captions didn’t load. Open the film transcript.") : "…")}</span>
   </div>;
 }

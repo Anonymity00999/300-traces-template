@@ -3,6 +3,7 @@ import type { RelatedLink } from "./data/site-settings";
 import type { CopyLocale } from "./page-copy";
 import type { TimeGesture } from "./reader-clock";
 import { downloadPersonalData, type ReaderExportInput } from "./reader-export";
+import { traceSourceLabel } from "./reader-labels";
 
 type SecondaryProps = ReaderExportInput & {
   order: number;
@@ -28,7 +29,7 @@ function groupLinks(links: readonly RelatedLink[], kind: RelatedLink["kind"]) {
 function channelFor(url: string, locale: CopyLocale) {
   try {
     const host = new URL(url).hostname.replace(/^www\./, "");
-    if (host === "zhihu.com" || host.endsWith(".zhihu.com")) return "知乎";
+    if (host === "zhihu.com" || host.endsWith(".zhihu.com")) return traceSourceLabel("知乎", locale);
     if (host === "notion.so" || host === "notion.site" || host.endsWith(".notion.site")) return "Notion";
     if (host === "apps.apple.com") return "App Store";
     return host;

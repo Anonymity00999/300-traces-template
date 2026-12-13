@@ -44,6 +44,34 @@ export function normalizeContentOrder(value: unknown): ManagedContentId[] {
   return [...new Set([...known, ...DEFAULT_CONTENT_ORDER])];
 }
 
+// Match complete phrases, including the saved snapshot and current site settings.
+// Reader contributions and custom edits outside these entries stay untouched.
+const earlierLinkText = new Map([
+  ["Molière · Shared viewing", "Molière · A community screening of the musical"],
+  ["Earlier work · A community viewing, discussion and trace-making invitation.", "An earlier project where members of sooon village watched the musical together, discussed it and left traces of their experience."],
+  ["The sixth village gathering · Let fruit bring a world", "Sixth village gathering · Let fruit bring a world into being"],
+  ["Earlier work · A participatory work beginning with fruit, memory and drift.", "An earlier participatory artwork that began with a piece of fruit."],
+  ["Watch a play, receive sooon.ai computing power · Esther's Morning Prayer on Zhihu", "Watch the musical and earn sooon.ai computing credits · Esther’s Morning Prayer on Zhihu"],
+  ["Sixth village gathering service · Let fruit bring a world · Esther's Morning Prayer on Zhihu", "Sixth village gathering · Let fruit bring a world into being · Esther’s Morning Prayer on Zhihu"],
+  ["sooon.ai · Official entrance", "sooon.ai · Official website"],
+  ["The official entrance to sooon.ai.", "Visit sooon.ai."],
+  ["sooon.ai · Unofficial exploration guide", "sooon.ai · An unofficial guide"],
+  ["Materials mentioned in 9adgq’s article · Zhihu", "Resources from 9adgq’s article · 蹇渴 on Zhihu"],
+  ["A list of materials mentioned in the author’s article.", "A list of the resources mentioned in the article."],
+  ["The answerer’s long-running list of worthwhile things to see", "An ongoing collection of recommendations"],
+  ["Curated through “A Reading Trace.”", "Curated by 一条阅读轨迹."],
+  ["Zhihu answerer nell nell · App: Breakup Disconnection", "《分手断连》 (Going no contact after a break-up) · An app by nell nell"],
+  ["The answerer’s Zhihu profile is the current entrance; the app title follows the supplied information.", "View nell nell’s profile on Zhihu."],
+  ["sooon.ai music collection · Play it inside sooon.ai", "sooon.ai music collection · Listen on sooon.ai"],
+  ["In sooon.ai: Radio · Switch playlist · Works. It can be played inside sooon.ai.", "In sooon.ai, go to Radio, select Switch playlist, then choose Works."],
+  ["A complete theology answer collection.", "The full collection of answers to questions about theology."],
+  ["Breakup Disconnection · App", "《分手断联》 (Going no contact after a break-up) · App"],
+  ["A 28-day self-recovery journey.", "A 28-day programme to help you recover after a break-up."],
+]);
+function linkText(value: string) {
+  return earlierLinkText.get(value) ?? value;
+}
+
 export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
@@ -72,10 +100,10 @@ export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
       ...(activityId ? { activityId } : {}),
       ...(activityId && source.activityRole === "related" ? { activityRole: "related" as const } : activityId && source.activityRole === "activity" ? { activityRole: "activity" as const } : {}),
       titleZh: titleZh || titleEn,
-      titleEn: titleEn || titleZh,
+      titleEn: linkText(titleEn) || titleZh,
       url,
       ...(!omitNote && typeof source.noteZh === "string" && source.noteZh.trim() ? { noteZh: source.noteZh.trim().slice(0, 240) } : {}),
-      ...(!omitNote && typeof source.noteEn === "string" && source.noteEn.trim() ? { noteEn: source.noteEn.trim().slice(0, 240) } : {}),
+      ...(!omitNote && typeof source.noteEn === "string" && source.noteEn.trim() ? { noteEn: linkText(source.noteEn.trim().slice(0, 240)) } : {}),
       enabled: source.enabled !== false,
     } satisfies RelatedLink];
   });

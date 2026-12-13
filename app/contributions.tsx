@@ -35,20 +35,20 @@ const copy = {
   },
   en: {
     title: "Contribute",
-    close: "Close contribution",
-    url: "External link",
-    date: "Which day?",
+    close: "Close contribution form",
+    url: "Link to a public webpage",
+    date: "Which day does this relate to?",
     name: "Nickname (optional, shown publicly)",
     heading: "Title (optional)",
     excerpt: "What would you like to share? (optional)",
     send: "Submit for review",
     sending: "Submitting…",
-    sent: "Received and awaiting review.",
-    another: "Contribute another",
-    failed: "We couldn’t confirm receipt. Please try again.",
-    invalid_url: "Enter a complete link to a public webpage.",
+    sent: "We’ve received your contribution. It’s awaiting review.",
+    another: "Submit another link",
+    failed: "We couldn’t confirm whether your contribution went through. Please try again.",
+    invalid_url: "Enter the full URL of a public webpage.",
     invalid_date: "Choose a day from 16 to 22 March.",
-    invalid_fields: "Check the link and text lengths.",
+    invalid_fields: "Check the link and make sure each field is within its character limit.",
     rate_limited: "Too many submissions. Please try again later.",
     submission_conflict: "This contribution has changed. Edit it and try again.",
   },
@@ -355,7 +355,7 @@ export function ContributionLayer({
               {(locale === "en" ? item.excerptEn || item.excerpt : item.excerpt) && (
                 <span>{locale === "en" ? item.excerptEn || item.excerpt : item.excerpt}</span>
               )}
-              <b>{locale === "zh" ? "穿梭" : "Traverse"} ↗</b>
+              <b>{locale === "zh" ? "穿梭" : "Open link"} ↗</b>
             </a>
           </article>
         ))}

@@ -146,7 +146,7 @@ export function TraceArchive() {
     previousPeriodDate.current = periodDate;
     triggerTimeGesture("date");
   }, [periodDate, triggerTimeGesture]);
-  const startupCaption = t.startup || (locale === "zh" ? "档案正在靠近…" : "The archive is approaching…");
+  const startupCaption = t.startup || (locale === "zh" ? "档案正在靠近…" : "The archive comes into view…");
   const contentOrder = normalizeContentOrder(siteSettings.contentOrder);
   const contentOrderIndex = (id: ManagedContentId) => contentOrder.indexOf(id);
   const { feedbackDialog, ...feedback } = useFeedback({

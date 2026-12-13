@@ -319,10 +319,10 @@ export function ReaderHeader({
             <h2 id="instruction-title">
               {locale === "zh"
                 ? "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。"
-                : "On Zhihu, @-mention someone connected to your 16–22 March."}
+                : "On Zhihu, tag someone you associate with the week of 16–22 March."}
             </h2>
             <a className="quiet-dialog-button" href="/instruction-library">
-              {locale === "zh" ? "前往指令库" : "Open instruction library"}
+              {locale === "zh" ? "前往指令库" : "Open the instruction library"}
             </a>
           </section>
         </div>

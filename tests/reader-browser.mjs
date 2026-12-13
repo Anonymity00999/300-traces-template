@@ -185,7 +185,7 @@ async function checkReader(browser, locale, touch) {
     const card = page.locator(".trace-card");
     const source = card.locator("a.open-button");
     assert.equal(await card.getByRole("button").count(), 0, "No manual read toggle on the reading card");
-    assert.match(await source.innerText(), locale === "zh" ? /穿梭/ : /Traverse/);
+    assert.match(await source.innerText(), locale === "zh" ? /穿梭/ : /Read original/);
     const sourceUrl = await source.getAttribute("href");
     const current = traces.find((trace) => trace.sourceUrl === sourceUrl);
     assert.ok(current);
@@ -243,7 +243,7 @@ async function checkReader(browser, locale, touch) {
       );
       assert.equal(await passDialog.locator("code").textContent(), previous.key);
       assert.equal(await page.locator(".notice").count(), 0, "Pass errors stay inside their dialog");
-      assert.match(await passDialog.locator("[role=status]").innerText(), locale === "zh" ? /核对凭证/ : /Check the pass/);
+      assert.match(await passDialog.locator("[role=status]").innerText(), locale === "zh" ? /核对凭证/ : /Check your pass/);
       await activate(passDialog.locator(".dialog-close"));
     };
     await checkRejected("short");

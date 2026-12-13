@@ -11,7 +11,7 @@ import type { Trace } from "./data/trace-types";
 import { PeriodTimeline } from "./held-water";
 import { openingLink } from "./opening-link";
 import type { CopyLocale, PageCopy } from "./page-copy";
-import { formatPeriodDate, traceDisplayTitle } from "./reader-labels";
+import { formatPeriodDate, traceDisplayTitle, traceSourceLabel } from "./reader-labels";
 import {
   ensurePeriodImage,
   hasTraceExcerpt,
@@ -198,7 +198,7 @@ function Images({ date, draw, locale, t, onOpen, onSelect, onRefresh }: ImagesPr
             <button className="read-button" type="button" onClick={() => onSelect(firstImageDate)}>
               {locale === "zh"
                 ? `前往有图片的${formatPeriodDate(firstImageDate, locale)}`
-                : `Go to ${formatPeriodDate(firstImageDate, locale)}`}
+                : `See images from ${formatPeriodDate(firstImageDate, locale)}`}
             </button>
           )}
         </div>
@@ -245,7 +245,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
           disabled={!day.traces.length}
           onClick={onRefresh}
         >
-          <span aria-hidden="true">↻</span> {zh ? "遇见另一组文章" : "Meet another set of articles"}
+          <span aria-hidden="true">↻</span> {zh ? "遇见另一组文章" : "Shuffle articles"}
         </button>
       </div>
       {day.traces.length ? (
@@ -255,7 +255,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
               {formatPeriodDate(day.date, locale)} · {day.traces.length} {t.periodCount}
             </p>
             <span>
-              {draw.seenCount} {zh ? "篇已经遇见" : "already encountered"}
+              {draw.seenCount} {zh ? "篇已经遇见" : "seen"}
             </span>
           </div>
           <div className="period-fragments">
@@ -269,7 +269,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
                   {...openingLink(() => onTrace(trace))}
                 >
                   <span className="period-fragment-meta">
-                    {trace.sourceLabel}
+                    {traceSourceLabel(trace.sourceLabel, locale)}
                     {trace.author ? ` · ${trace.author}` : ""}
                   </span>
                   <strong>{traceDisplayTitle(trace, locale)}</strong>
@@ -281,7 +281,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
                       {zh ? trace.excerpt : trace.excerptEn || trace.excerpt}
                     </span>
                   )}
-                  <b className="period-fragment-open">{t.periodEventOpen} ↗</b>
+                  <b className="period-fragment-open">{t.open} ↗</b>
                 </a>
               </article>
             ))}
@@ -320,7 +320,7 @@ function Events({ entries, locale, t, onOpen }: EventsProps) {
                 rel="noreferrer"
                 {...openingLink(() => onOpen("event", event.id))}
               >
-                <span className="period-fragment-meta">{event.sourceLabel}</span>
+                <span className="period-fragment-meta">{traceSourceLabel(event.sourceLabel, locale)}</span>
                 <strong>{locale === "en" ? event.titleEn : event.titleZh}</strong>
                 <span>{locale === "en" ? event.excerptEn : event.excerptZh}</span>
                 <b>{t.periodEventOpen} ↗</b>

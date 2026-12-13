@@ -247,7 +247,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               tabIndex={!expanded && !described && frameState === "ready" ? 0 : -1} aria-hidden={expanded || described || frameState !== "ready"}
               onLoad={() => { syncFramePointer(); post("ping"); }} onError={() => setFrameState("failed")} />}
             {frameState === "loading" && <div className="media-status" ref={status} tabIndex={-1} role="status">{text.mediaLoading}</div>}
-            {frameState === "failed" && <div className="media-failure" ref={status} tabIndex={-1} role="status"><strong>{text.mediaUnavailable}</strong><div><a href={vimeoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>{zh ? "穿梭 ↗" : "Traverse ↗"}</a><button type="button" onClick={startFilm}>{text.mediaRetry}</button></div></div>}
+            {frameState === "failed" && <div className="media-failure" ref={status} tabIndex={-1} role="status"><strong>{text.mediaUnavailable}</strong><div><a href={vimeoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>{zh ? "穿梭 ↗" : "Watch on Vimeo ↗"}</a><button type="button" onClick={startFilm}>{text.mediaRetry}</button></div></div>}
           </> : bilibiliVideoUrl ? (
             <a className="film-play-poster" href={bilibiliVideoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>
               {playLabel}<span className="sr-only">↗</span>
@@ -258,10 +258,10 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
         </div>
         {route === "vimeo" && frameState === "ready" && <FilmCaptions locale={locale} seconds={seconds} enabled={preferences.enabled && preferences.captions} described={described} />}
         <figcaption role="presentation" className="film-route-footer">
-          {vimeoUrl && bilibiliVideoUrl && <div className="film-route-options" role="group" aria-label={zh ? "选择观看路径" : "Choose a viewing path"}>{vimeoUrl && <button type="button" aria-pressed={route === "vimeo"} onClick={() => selectRoute("vimeo")}>Vimeo</button>}{bilibiliVideoUrl && <button type="button" aria-pressed={route === "bilibili"} onClick={() => selectRoute("bilibili")}>{zh ? "哔哩哔哩" : "Bilibili"}</button>}</div>}
+          {vimeoUrl && bilibiliVideoUrl && <div className="film-route-options" role="group" aria-label={zh ? "选择观看路径" : "Choose where to watch"}>{vimeoUrl && <button type="button" aria-pressed={route === "vimeo"} onClick={() => selectRoute("vimeo")}>Vimeo</button>}{bilibiliVideoUrl && <button type="button" aria-pressed={route === "bilibili"} onClick={() => selectRoute("bilibili")}>{zh ? "哔哩哔哩" : "Bilibili"}</button>}</div>}
           {route === "vimeo" && <div className="cinema-actions">
-            {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · captions: Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · captions"}</button>
-            <button type="button" className="film-description-toggle" aria-pressed={described} onClick={toggleDescription}>{zh ? "画面语音描述" : "Describe visuals"}</button></>}
+            {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
+            <button type="button" className="film-description-toggle" aria-pressed={described} onClick={toggleDescription}>{zh ? "画面语音描述" : "Audio description"}</button></>}
             {!expanded && <button ref={fullscreenTrigger} type="button" className="film-fullscreen-toggle" onClick={openViewer}>
               <svg className="film-tool-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M2 7V2H7 M13 2h5v5 M18 13v5h-5 M7 18H2v-5" />
@@ -271,7 +271,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
             <a className="film-source-link" href={vimeoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>
               <svg className="film-tool-icon" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M7 3H3v14h14v-4 M10 3h7v7 M17 3l-9 9" />
-              </svg><span>{zh ? "穿梭 ↗" : "Traverse ↗"}</span>
+              </svg><span>{zh ? "穿梭 ↗" : "Watch on Vimeo ↗"}</span>
             </a>
           </div>}
           {!expanded && (
@@ -284,11 +284,11 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
           )}
           {route === "vimeo" && (expanded || frameState !== "idle") && <div className="film-expanded-controls film-transport" role="group" aria-label={zh ? "主片播放控制" : "Film playback controls"}>
             <button type="button" onClick={() => playing || playPending ? pauseFilm() : playFilm()}>{playing || playPending ? (zh ? "暂停影像" : "Pause film") : (zh ? "播放影像" : "Play film")}</button>
-            <label><span className="sr-only">{zh ? "影像进度" : "Film position"}</span><input type="range" disabled={frameState !== "ready"} min="0" max={Math.ceil(MAIN_FILM_SECONDS)} step="1" value={Math.floor(seconds)} aria-valuetext={`${captionTime(seconds)} / 4:04`} onChange={event => seekFilm(Number(event.target.value), false)} /></label>
+            <label><span className="sr-only">{zh ? "影像进度" : "Playback position"}</span><input type="range" disabled={frameState !== "ready"} min="0" max={Math.ceil(MAIN_FILM_SECONDS)} step="1" value={Math.floor(seconds)} aria-valuetext={`${captionTime(seconds)} / 4:04`} onChange={event => seekFilm(Number(event.target.value), false)} /></label>
             <span className="film-time" aria-hidden="true">{captionTime(seconds)} / 4:04</span><button type="button" aria-pressed={masterMuted} onClick={toggleMute}>{masterMuted ? (zh ? "取消静音" : "Unmute") : (zh ? "静音" : "Mute")}</button>
           </div>}
-          {described && !audioFailed && frameState !== "idle" && frameState !== "failed" && (!audioReady || !sourceMuted) && <span className="film-audio-status" role="status">{zh ? "正在加载描述音轨…" : "Loading described audio…"}</span>}
-          {audioFailed && <span className="film-audio-status" role="alert">{zh ? "描述音轨未能播放。" : "Described audio could not play."}<button type="button" onClick={() => playFilm()}>{zh ? "重试描述音轨" : "Retry described audio"}</button></span>}
+          {described && !audioFailed && frameState !== "idle" && frameState !== "failed" && (!audioReady || !sourceMuted) && <span className="film-audio-status" role="status">{zh ? "正在加载描述音轨…" : "Loading audio description…"}</span>}
+          {audioFailed && <span className="film-audio-status" role="alert">{zh ? "描述音轨未能播放。" : "Couldn’t play the audio description."}<button type="button" onClick={() => playFilm()}>{zh ? "重试描述音轨" : "Retry audio description"}</button></span>}
         </figcaption>
       </figure>
       <audio ref={audio} preload="none" className="film-description-audio" aria-hidden="true" onCanPlay={() => setAudioReady(true)} onError={failDescription} />

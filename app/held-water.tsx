@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { clockSurfacePath, clockViewportFit, spatialClockFrame, scentFrame } from "./spatial-clock";
 import { ScentField } from "./scent-field";
+import { formatPeriodDate } from "./reader-labels";
 import { useAccessibility } from "./accessibility";
 import { CLOCK_CONTACT_COPY, createClockEcho } from "./clock-contact";
 import { useExclusivePlayback } from "./media-coordination";
@@ -468,13 +469,13 @@ export function PeriodTimeline({ entries, selected, locale, label, onSelect }: {
     {entries.map(({ date, traces }, index) => {
       const active = date === selected;
       const day = Number(date.slice(-2));
-      const fullDate = locale === "zh" ? `${Number(date.slice(5, 7))}月${day}日` : `Mar ${day}`;
+      const fullDate = formatPeriodDate(date, locale);
       return (
         <button
           key={date}
           id={`date-tab-${date}`}
           aria-controls="period-content"
-          aria-label={`${fullDate} ${traces.length}`}
+          aria-label={locale === "zh" ? `${fullDate} ${traces.length}` : `${fullDate}, ${traces.length} ${traces.length === 1 ? "trace" : "traces"}`}
           className={active ? "is-active" : ""}
           type="button"
           role="tab"

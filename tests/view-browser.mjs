@@ -179,7 +179,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
           "Reading pass",
           "Instruction",
           "Contribute",
-          "On-site QR",
+          "QR code",
           "Feedback",
           "Accessibility settings",
         ];

@@ -211,7 +211,7 @@ export function PeriodSoundSection({
   const zh = locale === "zh";
   const title = entry && (zh ? entry.titleZh : entry.titleEn);
   const waiting = waitLabel(status, locale);
-  const error = status === "failed" ? (zh ? "声音暂时无法播放。" : "Audio is unavailable right now.") : "";
+  const error = status === "failed" ? (zh ? "声音暂时无法播放。" : "This recording is currently unavailable.") : "";
 
   function play(item: PeriodAudio, seconds?: number) {
     if (seconds === undefined && item.id === entry?.id && status === "loading") {
@@ -328,7 +328,7 @@ export function AmbientSoundButton({
   useEffect(() => {
     if (status === "failed") onNotice(locale === "zh"
       ? "环境声音暂时无法加载，请稍后再试。"
-      : "The ambient sound could not load. Please try again later.");
+      : "Couldn’t load the ambient sound. Please try again later.");
   }, [status, locale, onNotice]);
 
   function toggle() {

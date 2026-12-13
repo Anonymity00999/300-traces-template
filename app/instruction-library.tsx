@@ -8,14 +8,26 @@ type InstructionEntry = { id: string; instruction: string; instructionEn?: strin
 
 const STORAGE_KEY = "300-traces-instruction-library-v1";
 const SEED_ENTRIES: InstructionEntry[] = [
-  { id: "zhihu-march-week-mention", instruction: "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。", instructionEn: "On Zhihu, @-mention someone connected to your 16–22 March.", createdAt: "2026-03-16T00:00:00.000Z", fixed: true },
+  { id: "zhihu-march-week-mention", instruction: "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。", instructionEn: "On Zhihu, tag someone you associate with the week of 16–22 March.", createdAt: "2026-03-16T00:00:00.000Z", fixed: true },
 ];
 const copy = {
   zh: {
     title: "指令库", eyebrow: "留存的指令", contribute: "添加指令", instruction: "指令", instructionPlaceholder: "写下要保留的指令…", add: "加入指令库", remove: "移除", empty: "这里还没有指令。", saved: "已经保存到这台设备。", session: "已保留在本次页面。", back: "回到阅读档案", toggle: "EN", fixed: "固定指令"
   },
   en: {
-    title: "Instruction library", eyebrow: "Saved instructions", contribute: "Add an instruction", instruction: "Instruction", instructionPlaceholder: "Write an instruction to keep…", add: "Add to library", remove: "Remove", empty: "No instructions here yet.", saved: "Saved on this device.", session: "Kept on this page.", back: "Return to the archive", toggle: "中文", fixed: "Fixed instruction"
+    title: "Instruction library",
+    eyebrow: "Saved instructions",
+    contribute: "Add an instruction",
+    instruction: "Instruction",
+    instructionPlaceholder: "Write your instruction here…",
+    add: "Add to library",
+    remove: "Remove",
+    empty: "No instructions yet.",
+    saved: "Saved on this device.",
+    session: "Changes will be lost if you leave or reload this page.",
+    back: "Back to the archive",
+    toggle: "中文",
+    fixed: "Pinned instruction"
   }
 } as const;
 

@@ -9,7 +9,7 @@ import {
   translationFor,
   type TraceTranslation,
 } from "./reading-logic";
-import { typeLabel, traceDisplayTitle } from "./reader-labels";
+import { typeLabel, traceDisplayTitle, traceSourceLabel } from "./reader-labels";
 import { openingLink } from "./opening-link";
 type Filter = "all" | TraceType;
 function formatId(id: number) {
@@ -180,7 +180,7 @@ export function EncounterSection({
         </div>
         <div className="trace-card-body" key={`${currentId}-${locale}`}>
           <p className="trace-source">
-            {currentTrace.sourceLabel === "新的参考" ? t.source : currentTrace.sourceLabel}
+            {currentTrace.sourceLabel === "新的参考" ? t.source : traceSourceLabel(currentTrace.sourceLabel, locale)}
             {currentTrace.author ? ` · ${currentTrace.author}` : ""}
           </p>
           <h3 id="current-trace-title">{displayTitle}</h3>

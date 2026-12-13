@@ -90,7 +90,7 @@ try {
   assert.match(counts, /^2:6:image:([^,]+),image:\1,trace:[^,]+,event:[^,]+,event:x$/);
   await p.click("#lang");
   assert.equal(await p.locator(".month-label").innerText(), "March 2026");
-  assert.match(await tabs.first().getAttribute("aria-label"), /^Mar 16 \d+$/);
+  assert.match(await tabs.first().getAttribute("aria-label"), /^16 Mar, \d+ traces?$/);
   await p.locator("[role=tab][aria-selected=true]").press("ArrowRight");
   assert.equal(await p.locator("#week-contributions").count(), 0);
   assert.equal(await p.locator("[role=tab]:focus").getAttribute("aria-selected"), "true");
