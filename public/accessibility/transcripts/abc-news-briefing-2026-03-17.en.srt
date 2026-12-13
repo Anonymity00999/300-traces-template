@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:01,320
+ABC News.
+
+2
+00:00:03,750 --> 00:00:05,380
+Jono Akeley with the top stories.
+
+3
+00:00:05,380 --> 00:00:08,150
+The US President has lashed out at European allies
+
+4
+00:00:08,150 --> 00:00:13,400
+over their less than enthusiastic response to his call to help secure the Strait of Hormuz.
+
+5
+00:00:13,400 --> 00:00:17,220
+The threat of Iranian missiles and drones targeting oil tankers
+
+6
+00:00:17,220 --> 00:00:21,680
+has effectively closed the strait since the US and Israel began airstrikes.
+
+7
+00:00:21,680 --> 00:00:26,120
+German Chancellor Friedrich Merz says the war is not a matter for NATO,
+
+8
+00:00:26,120 --> 00:00:29,880
+and Australia has also ruled out sending ships to the strait.
+
+9
+00:00:30,000 --> 00:00:34,920
+An emergency cyclone warning has been issued for far north tropical Queensland.
+
+10
+00:00:34,920 --> 00:00:41,420
+There is a high chance of a tropical cyclone developing later this week in the watch zone stretching from Lockhart River to Port Douglas.
+
+11
+00:00:41,420 --> 00:00:48,320
+The weather system is likely to make landfall between Cooktown and Lockhart River on Thursday at a Category 3 intensity.
+
+12
+00:00:48,320 --> 00:00:54,740
+Recent rainfall means catchments in the far north are already saturated, so flooding risk is potentially high.
+
+13
+00:00:55,740 --> 00:00:58,250
+The Katherine, Beswick and Jilkminggan communities
+
+14
+00:00:58,250 --> 00:01:02,110
+have officially transitioned from the emergency response to recovery phase
+
+15
+00:01:02,110 --> 00:01:05,140
+after major flooding hit the region south of Darwin last week.
+
+16
+00:01:05,140 --> 00:01:08,980
+All people who were taking refuge in shelters in Katherine have now left.
+
+17
+00:01:08,980 --> 00:01:13,360
+However, NT Police say 37 houses in the town remain without power.
+
+18
+00:01:13,360 --> 00:01:19,340
+Meanwhile, Jilkminggan residents are set to return home when water levels on roads to the remote community recede.
+
+19
+00:01:19,460 --> 00:01:23,340
+And for more news at any time, you can follow the ABC Top Stories podcast.

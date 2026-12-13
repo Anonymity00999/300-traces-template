@@ -1,7 +1,7 @@
 export type AudioCue = { start: number; end: number; zh: string; en: string };
 export type AudioCaptionSource =
   | { kind: "inline"; cues: readonly AudioCue[] }
-  | { kind: "files"; zh: string; en: string };
+  | { kind: "files"; zh: string; en: string; automatic?: boolean };
 
 export type MediaAlternative = {
   kind: "transcript" | "programme-summary" | "event-preview" | "sound-description" | "spoken-word" | "visual-description";
@@ -62,8 +62,8 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   "storyfm-floating-life-2026-03-19": {
     kind: "programme-summary", language: "zh", evidence: "publisher-description",
     sourceUrl: "https://www.xiaoyuzhoufm.com/episode/69bbc7982d318777c9b5ec77", sourceLabel: "故事FM · E885",
-    textZh: "在3月19日发布的这期节目里，甜甜回忆自己在河南农村与母亲生活的童年，也讲述母亲外出工作、支撑两个家庭的经历。节目涉及贫困、父母关系、会所陪酒工作和家庭冲突。",
-    textEn: "In this episode, published on 19 March, Tiantian recalls growing up with her mother in rural Henan and describes her mother’s work away from home to support two families. The account includes poverty, parental relationships, hostess work and family conflict.",
+    textZh: "甜甜回忆在河南农村与哥哥留守的童年，以及后来与母亲在南方生活的日子。母亲常年在外工作，支撑两个家庭。节目涉及贫困、父母关系、会所陪酒工作和家庭冲突。",
+    textEn: "Tiantian remembers growing up with her brother in rural Henan while their parents worked away, and later living with her mother in southern China. Her mother supported two families. The account includes poverty, parental relationships, hostess work and family conflict.",
   },
   "zhankai-spring-mindset-2026-03-20": {
     kind: "programme-summary", language: "zh", evidence: "publisher-description",
@@ -211,8 +211,8 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   },
   "sbs-culture-360-cat-2026-03-22": {
     kind: "programme-summary", sourceUrl: "https://www.sbs.com.au/language/chinese/zh-hant/podcast-episode/culture-360-keeping-a-cat-in-ancient-china-part1/4lxny0dw4", sourceLabel: "SBS 广东话 · 陈玉清 · 2026-03-22", language: "yue", evidence: "publisher-description",
-    textZh: "陈玉清介绍中国古代的“聘猫”习俗。猫因捕鼠能力而被珍重，人们以带有礼仪意味的方式将猫请入家中。本集从这种迎猫入门的做法，讲述它的起源、意义，以及它与民间日常生活和文化传统的联系。",
-    textEn: "Chan Yuk Ching introduces the ancient Chinese custom of ceremonially welcoming a cat into the household. Cats were valued for catching mice, and bringing one home could be treated as a ritual of respect. This episode considers the custom’s origins and meaning in everyday life and cultural tradition.",
+    textZh: "陈玉清从宋代的宠物市场讲到纳猫契，介绍各地用鱼、盐作聘礼，甚至用小轿迎猫的习俗。她还读到黄庭坚和陆游写猫的诗。",
+    textEn: "Chan Yuk Ching describes pet markets in the Song dynasty, contracts for adopting cats and regional customs such as offering fish or salt as gifts and carrying a cat home in a small sedan chair. She also shares poems about cats by Huang Tingjian and Lu You.",
   },
   "john-philip-sousa-2026-03-21": {
     audioCues: [
@@ -276,11 +276,41 @@ for (let index = 0; index < hprSummaries.length; index++) {
   };
 }
 
-// Summaries and preview notes have no timing. Only expose a CC control for
-// paired files or explicit, time-bounded descriptions of the actual audio.
+// A publisher's summary and our timed, audio-derived subtitles are distinct assets.
+// Only list recordings whose two synchronized files ship with this release.
+const broadcastCaptions = new Set([
+  "abc-news-briefing-2026-03-16",
+  "abc-news-briefing-2026-03-17",
+  "abc-news-briefing-2026-03-18",
+  "abc-news-briefing-2026-03-19",
+  "abc-news-briefing-2026-03-20",
+  "abc-news-briefing-2026-03-21",
+  "abc-news-briefing-2026-03-22",
+  "acb-braille-community-2026-03-19",
+  "bannatie-315-openclaw-2026-03-17",
+  "daxiaoma-su7-2026-03-20",
+  "nanhai-equinox-fish-2026-03-20",
+  "radio-nuevo-mundo-2026-03-20",
+  "rfi-african-perspectives-2026-03-17",
+  "rnz-polyfest-2026-03-21",
+  "sbs-culture-360-cat-2026-03-22",
+  "sbs-for-the-culture-2026-03-19",
+  "shengdong-ai-fatigue-2026-03-16",
+  "shengdong-blue-bottle-2026-03-18",
+  "shengdong-shanghai-f1-2026-03-17",
+  "storyfm-floating-life-2026-03-19",
+  "wantok-pacific-2026-03-19",
+  "weknownothing-spring-2026-03-17",
+  "zhankai-spring-mindset-2026-03-20",
+]);
+
 export function audioCaptionSource(id: string): AudioCaptionSource | undefined {
   const item = MEDIA_ALTERNATIVES[id];
-  if (!item || item.kind === "programme-summary" || item.kind === "event-preview") return;
+  if (!item || item.kind === "event-preview") return;
+  if (broadcastCaptions.has(id)) {
+    const path = `/accessibility/transcripts/${id}`;
+    return { kind: "files", zh: path + ".zh.srt", en: path + ".en.srt", automatic: true };
+  }
   if (item.audioCues?.length) return { kind: "inline", cues: item.audioCues };
   const zh = item.localizedAssets?.zh?.subtitlesUrl;
   const en = item.localizedAssets?.en?.subtitlesUrl;

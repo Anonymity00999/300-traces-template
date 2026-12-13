@@ -1,0 +1,1015 @@
+1
+00:00:00,360 --> 00:00:02,360
+Where sound meets the world.
+
+2
+00:00:02,360 --> 00:00:05,000
+Shengdong Huopo.
+
+3
+00:00:05,000 --> 00:00:10,840
+[Birdsong and splashing over a lively opening tune.]
+
+4
+00:00:10,840 --> 00:00:15,400
+Shengdong Morning Coffee. An easy way to keep up with everyday life and the business world.
+
+5
+00:00:15,400 --> 00:00:18,940
+Hi, good morning, everyone!
+
+6
+00:00:18,940 --> 00:00:21,820
+It’s Monday, March 16, 2026.
+
+7
+00:00:21,820 --> 00:00:24,880
+You’re listening to Shengdong Morning Coffee. I’m Mengyi from Shengdong Huopo.
+
+8
+00:00:24,880 --> 00:00:28,580
+What unusual kind of ride does DiDi offer in Brazil?
+
+9
+00:00:28,580 --> 00:00:33,860
+Why has Li Auto’s “TV, fridge and big sofa” strategy done so little to boost sales?
+
+10
+00:00:33,860 --> 00:00:37,740
+We’ll take a quick look at those questions in the first half of today’s show.
+
+11
+00:00:37,740 --> 00:00:41,980
+In the second half, let’s talk about the “Lobster” craze!
+
+12
+00:00:41,980 --> 00:00:45,000
+After the nonstop barrage online lately,
+
+13
+00:00:45,000 --> 00:00:48,920
+I’m sure many of you have heard of it. You may even have your very own “little lobster” up and running,
+
+14
+00:00:48,920 --> 00:00:51,660
+the open-source AI agent OpenClaw.
+
+15
+00:00:51,660 --> 00:00:58,120
+For the past three years, starting with ChatGPT, interacting with AI has mostly meant using a chat box.
+
+16
+00:00:58,120 --> 00:01:00,300
+You ask a question. It answers.
+
+17
+00:01:00,300 --> 00:01:03,720
+But with OpenClaw, a lot of people saw for the first time
+
+18
+00:01:03,720 --> 00:01:07,880
+that AI could do more than chat. It could carry out tasks on its own and do the work for you.
+
+19
+00:01:07,880 --> 00:01:12,800
+But if you think using the latest AI products means less work for you,
+
+20
+00:01:12,800 --> 00:01:14,900
+you couldn’t be more wrong.
+
+21
+00:01:14,900 --> 00:01:18,580
+A lot of people find they’re busier than ever just trying to keep up with AI.
+
+22
+00:01:18,580 --> 00:01:21,540
+Installing things, fiddling with the setup, trying again and again,
+
+23
+00:01:21,540 --> 00:01:23,960
+hours can slip by without you even noticing.
+
+24
+00:01:23,960 --> 00:01:27,440
+Forget kicking back and relaxing. Sometimes it even eats into our sleep.
+
+25
+00:01:27,440 --> 00:01:30,540
+Some people say AI really does save them time,
+
+26
+00:01:30,540 --> 00:01:32,880
+but new tasks quickly fill it up again.
+
+27
+00:01:32,880 --> 00:01:35,900
+The more we use AI tools, the more exhausted we seem to get.
+
+28
+00:01:35,900 --> 00:01:40,560
+And it’s not just beginners like us who feel worn out.
+
+29
+00:01:40,560 --> 00:01:44,040
+There’s a lot of talk about “AI fatigue” in the developer community, too.
+
+30
+00:01:44,040 --> 00:01:48,300
+More and more engineers say AI has dramatically increased their output,
+
+31
+00:01:48,300 --> 00:01:50,720
+but the fatigue is building up faster, too.
+
+32
+00:01:50,720 --> 00:01:55,060
+So why do we feel busier and more tired as AI gets more powerful?
+
+33
+00:01:55,060 --> 00:01:59,480
+Is there anything we can do to keep AI fatigue at bay?
+
+34
+00:01:59,480 --> 00:02:02,460
+After a quick look at the latest in business and technology,
+
+35
+00:02:02,460 --> 00:02:04,240
+we’ll get straight into that.
+
+36
+00:02:04,240 --> 00:02:10,170
+[A drink is poured. A short musical sting.]
+
+37
+00:02:10,170 --> 00:02:13,000
+Apple cuts its App Store commission rates in China.
+
+38
+00:02:13,000 --> 00:02:17,160
+Apple recently announced that following discussions with regulators,
+
+39
+00:02:17,160 --> 00:02:21,740
+it was changing its App Store commission policy in mainland China from March 15.
+
+40
+00:02:21,740 --> 00:02:29,380
+The standard commission on in-app purchases and paid apps will fall from 30% to 25%.
+
+41
+00:02:29,380 --> 00:02:34,720
+For eligible small businesses, mini app developers and auto-renewing subscriptions after the first year,
+
+42
+00:02:34,720 --> 00:02:39,000
+the commission will drop from 15% to 12%.
+
+43
+00:02:39,000 --> 00:02:43,400
+Apple takes a cut of all digital content transactions on iOS,
+
+44
+00:02:43,400 --> 00:02:47,680
+like purchases of in-game items and membership subscriptions.
+
+45
+00:02:47,680 --> 00:02:50,260
+That commission is also known as the “Apple tax”.
+
+46
+00:02:50,260 --> 00:02:56,080
+Under pressure from antitrust regulators in recent years, Apple has already cut its rates in several markets.
+
+47
+00:02:56,080 --> 00:03:02,320
+Last October, a group of consumers in China also filed a complaint with the State Administration for Market Regulation,
+
+48
+00:03:02,320 --> 00:03:06,620
+alleging that Apple’s exclusive control of App Store distribution, mandatory in-app payment system
+
+49
+00:03:06,620 --> 00:03:09,980
+and high commissions may violate antitrust law.
+
+50
+00:03:09,980 --> 00:03:12,740
+People familiar with the matter told Bloomberg
+
+51
+00:03:12,740 --> 00:03:16,500
+that Chinese regulators were already investigating Apple over antitrust concerns.
+
+52
+00:03:16,500 --> 00:03:22,300
+But compared with places like the EU and Japan, mainland China’s 25% rate is still relatively high.
+
+53
+00:03:22,300 --> 00:03:25,080
+Apple hasn’t opened up third-party payment options either.
+
+54
+00:03:25,080 --> 00:03:28,040
+The App Store’s monopoly remains intact.
+
+55
+00:03:28,040 --> 00:03:32,740
+Third-party app stores and unofficial ways of downloading apps are still prohibited.
+
+56
+00:03:32,740 --> 00:03:36,640
+International expansion puts pressure on DiDi’s profits.
+
+57
+00:03:36,640 --> 00:03:39,000
+DiDi released its results on March 13.
+
+58
+00:03:39,000 --> 00:03:45,060
+Full-year revenue last year reached 226.7 billion yuan, up 9.6% year on year.
+
+59
+00:03:45,060 --> 00:03:50,560
+But annual profit came in at 1.005 billion yuan, down more than 20% on the previous year.
+
+60
+00:03:50,560 --> 00:03:53,760
+That’s mainly because DiDi is still expanding its international operations,
+
+61
+00:03:53,760 --> 00:03:57,060
+with spending on incentives, subsidies and marketing all up.
+
+62
+00:03:57,060 --> 00:04:02,420
+According to Caixin, DiDi’s international business spans ride-hailing, food delivery and financial services.
+
+63
+00:04:02,420 --> 00:04:05,180
+Latin American countries such as Brazil are key markets.
+
+64
+00:04:05,180 --> 00:04:08,940
+In 2018, DiDi bought out 99, a local Brazilian ride-hailing platform,
+
+65
+00:04:08,940 --> 00:04:11,780
+and kept the name that Brazilian users already knew.
+
+66
+00:04:11,780 --> 00:04:15,500
+Brazil is the only overseas market where it doesn’t operate under the DiDi name.
+
+67
+00:04:15,500 --> 00:04:20,500
+In Brazil, DiDi also offers motorcycle rides, an option it doesn’t have in China.
+
+68
+00:04:20,500 --> 00:04:26,180
+An executive at DiDi Brazil says there’s still no clear competitive landscape in any of the local sectors,
+
+69
+00:04:26,180 --> 00:04:29,540
+and no single gateway to services like WeChat or Alipay.
+
+70
+00:04:29,540 --> 00:04:34,420
+DiDi wants to bring ride-hailing, food delivery and even e-commerce and finance together in one ecosystem in Brazil.
+
+71
+00:04:34,420 --> 00:04:37,800
+But Meituan officially entered Brazil last year, too.
+
+72
+00:04:37,800 --> 00:04:41,640
+Back in China, DiDi’s ride bookings are still growing,
+
+73
+00:04:41,640 --> 00:04:44,020
+with volume and prices rising at roughly the same rate over the year.
+
+74
+00:04:44,020 --> 00:04:47,600
+Ride-hailing in China remains its main source of profit.
+
+75
+00:04:47,600 --> 00:04:50,580
+Li Auto’s sales fell last year.
+
+76
+00:04:50,580 --> 00:04:56,000
+On March 12, Li Auto reported sales of 406,000 vehicles last year,
+
+77
+00:04:56,000 --> 00:04:59,100
+down almost 19% year on year.
+
+78
+00:04:59,100 --> 00:05:02,800
+That pushed the company’s revenue down about 22% from the previous year.
+
+79
+00:05:02,800 --> 00:05:07,320
+Caixin attributes Li Auto’s earlier success to its large extended-range electric SUVs.
+
+80
+00:05:07,320 --> 00:05:11,240
+It pioneered creature comforts like a TV, a fridge and sofa-like seats.
+
+81
+00:05:11,240 --> 00:05:15,260
+But competitors quickly followed suit and have been chipping away at Li Auto’s market share.
+
+82
+00:05:15,260 --> 00:05:21,580
+Industry insiders say Li Auto worked with a supplier of in-car fridges to solve technical issues such as noise.
+
+83
+00:05:21,580 --> 00:05:25,240
+But it didn’t negotiate restrictions such as a period of exclusive supply,
+
+84
+00:05:25,240 --> 00:05:27,240
+so rivals soon used the same fridge.
+
+85
+00:05:27,240 --> 00:05:32,220
+The vehicle trade-in policy was also the main driver of growth in Chinese car sales last year.
+
+86
+00:05:32,220 --> 00:05:36,620
+But because the subsidy was a fixed amount, cheaper models benefited more.
+
+87
+00:05:36,650 --> 00:05:39,220
+Mid-to-premium brand Li Auto fared less well.
+
+88
+00:05:39,380 --> 00:05:43,070
+But Li Auto thinks its upcoming models can turn things around.
+
+89
+00:05:43,070 --> 00:05:46,540
+It expects half of this year’s R&D spending to be AI-related.
+
+90
+00:05:46,540 --> 00:05:52,510
+Executives said they don’t see cars and AI as separate businesses.
+
+91
+00:05:52,510 --> 00:05:55,000
+They’ll integrate AI into the company’s entire business model.
+
+92
+00:05:55,180 --> 00:05:57,580
+When expanding beyond cars,
+
+93
+00:05:57,580 --> 00:06:01,060
+they’ll take a start-up approach to developing AI glasses and humanoid robots
+
+94
+00:06:01,060 --> 00:06:03,620
+to avoid the free spending typical of big companies.
+
+95
+00:06:03,620 --> 00:06:09,900
+36Kr points out that these experiments in embodied AI are unlikely to rescue Li Auto’s sales in the short term.
+
+96
+00:06:09,900 --> 00:06:15,240
+Most buyers still see hardware as essential and AI as just a bonus.
+
+97
+00:06:15,240 --> 00:06:19,200
+Adobe CEO to step down amid AI upheaval.
+
+98
+00:06:19,200 --> 00:06:23,790
+On March 12, Adobe announced that its current CEO, Shantanu Narayen,
+
+99
+00:06:23,790 --> 00:06:27,460
+will step down once the company has chosen a new leader for the AI era.
+
+100
+00:06:27,460 --> 00:06:34,000
+Bloomberg notes that Narayen has spent 28 years at Adobe, over 18 as CEO.
+
+101
+00:06:34,000 --> 00:06:41,040
+Under his leadership, Adobe successfully shifted from selling one-off software licences to earning revenue from subscriptions.
+
+102
+00:06:41,040 --> 00:06:45,760
+Annual revenue also grew nearly sixfold to about $24 billion.
+
+103
+00:06:46,360 --> 00:06:51,870
+But his AI strategy was to integrate AI models into existing products like Photoshop and Premiere Pro.
+
+104
+00:06:51,870 --> 00:06:53,820
+That worried investors.
+
+105
+00:06:53,820 --> 00:06:56,810
+They believe the rise of generative AI
+
+106
+00:06:56,810 --> 00:07:00,170
+means people no longer need Adobe’s expensive, complicated tools
+
+107
+00:07:00,170 --> 00:07:02,800
+to create visual content more easily.
+
+108
+00:07:02,800 --> 00:07:08,940
+That’s the latest in business and tech. Coming up in our Quick Take, let’s talk about AI fatigue.
+
+109
+00:07:08,940 --> 00:07:24,720
+[The beat builds. A bell and birdsong sound before the music fades.]
+
+110
+00:07:24,720 --> 00:07:26,280
+Welcome to today’s Quick Take.
+
+111
+00:07:26,920 --> 00:07:31,060
+Lately there’s been a flurry of discussion about AI fatigue in the developer community.
+
+112
+00:07:31,060 --> 00:07:35,150
+Steve Yegge, an engineer who worked at both Google and Amazon,
+
+113
+00:07:35,150 --> 00:07:37,610
+recently wrote about his own experience
+
+114
+00:07:37,610 --> 00:07:40,600
+with what he calls “nap attacks”.
+
+115
+00:07:40,600 --> 00:07:46,040
+He says that after long stretches of vibe coding, he suddenly falls asleep in the middle of the day without warning.
+
+116
+00:07:46,660 --> 00:07:52,440
+Siddhant Khare, another engineer who builds the underlying tools for AI agents, also wrote a blog post recently.
+
+117
+00:07:52,440 --> 00:07:57,560
+He says something that used to take three hours now takes him just 45 minutes.
+
+118
+00:07:57,560 --> 00:08:01,440
+Yet he also feels more exhausted than ever.
+
+119
+00:08:01,440 --> 00:08:07,820
+His post struck a chord. More and more software engineers began describing a similar experience.
+
+120
+00:08:07,820 --> 00:08:10,680
+AI really is slashing the time it takes to finish tasks.
+
+121
+00:08:10,680 --> 00:08:15,060
+But their workload hasn’t fallen. If anything, it’s growing.
+
+122
+00:08:15,560 --> 00:08:18,880
+And engineers aren’t the only ones who feel this way.
+
+123
+00:08:18,880 --> 00:08:24,240
+The Haas School of Business at UC Berkeley recently released a new study.
+
+124
+00:08:24,240 --> 00:08:28,360
+The research team spent eight months tracking how AI tools
+
+125
+00:08:28,360 --> 00:08:33,020
+were changing the way people worked at a US tech company with around 200 employees.
+
+126
+00:08:33,020 --> 00:08:38,440
+From April to December last year, the researchers spent two days a week observing people on site
+
+127
+00:08:38,440 --> 00:08:40,860
+and continuously monitored internal communications.
+
+128
+00:08:40,860 --> 00:08:44,760
+They also spoke to people in engineering, product, design, R&D, operations
+
+129
+00:08:44,760 --> 00:08:48,600
+and other departments, conducting more than 40 in-depth interviews.
+
+130
+00:08:48,600 --> 00:08:53,080
+They found that AI tools really did make people work noticeably faster,
+
+131
+00:08:53,080 --> 00:08:56,220
+but employees also ended up working longer hours.
+
+132
+00:08:56,220 --> 00:08:58,760
+Once the initial novelty of using AI wore off,
+
+133
+00:08:58,760 --> 00:09:01,380
+many people began to notice their workload growing.
+
+134
+00:09:01,380 --> 00:09:04,000
+And they were constantly dealing with the pressure of new tasks.
+
+135
+00:09:04,000 --> 00:09:09,340
+As that pressure built up, it led to mental fatigue, burnout and poorer decision-making.
+
+136
+00:09:09,340 --> 00:09:13,460
+The whole point of using AI is to work more efficiently and put in fewer hours.
+
+137
+00:09:13,460 --> 00:09:19,360
+So why, as AI tools get more powerful, are we busier and more exhausted than before?
+
+138
+00:09:19,360 --> 00:09:26,760
+First, AI blurs the line between work and leisure.
+
+139
+00:09:26,760 --> 00:09:30,000
+These days, AI is evolving faster and faster.
+
+140
+00:09:30,000 --> 00:09:34,440
+Models, agents, coding. Every day brings more to wrap our heads around and more to worry about.
+
+141
+00:09:34,440 --> 00:09:36,840
+You’ve just figured out how to use Claude Code
+
+142
+00:09:36,840 --> 00:09:39,320
+when someone tells you OpenClaw is even better.
+
+143
+00:09:39,320 --> 00:09:42,480
+Then you see everything your colleagues’ tools can do,
+
+144
+00:09:42,480 --> 00:09:45,840
+and your social feeds are full of results you’d love to get yourself.
+
+145
+00:09:45,840 --> 00:09:47,860
+It’s hard to resist trying them out.
+
+146
+00:09:47,860 --> 00:09:51,340
+So, to become more efficient, or just to avoid falling behind,
+
+147
+00:09:51,340 --> 00:09:56,900
+we seem to spend huge chunks of every day learning new concepts, tools and techniques.
+
+148
+00:09:56,900 --> 00:10:02,960
+We may end up spending more time each day learning the tools than actually doing the work.
+
+149
+00:10:02,960 --> 00:10:06,840
+On top of that, we have to put a lot of time into tweaking the setup.
+
+150
+00:10:06,840 --> 00:10:11,180
+Whether it’s Claude Code or OpenClaw, installation is just the first step.
+
+151
+00:10:11,180 --> 00:10:13,340
+There’s a long way to go before it really works well.
+
+152
+00:10:13,340 --> 00:10:16,600
+You have to keep improving its memory, adding skills,
+
+153
+00:10:16,600 --> 00:10:18,640
+fine-tuning prompts and refining workflows.
+
+154
+00:10:18,640 --> 00:10:23,260
+That alone takes an enormous amount of time, and it seems endless,
+
+155
+00:10:23,260 --> 00:10:25,920
+because you always feel there’s room to improve it.
+
+156
+00:10:25,920 --> 00:10:31,020
+And typing a single prompt feels like chatting. It takes almost no mental effort to get started.
+
+157
+00:10:31,020 --> 00:10:34,580
+So you might tweak things between bites at lunch or while waiting for the lift,
+
+158
+00:10:34,580 --> 00:10:36,900
+on the way home, even after you get home,
+
+159
+00:10:36,900 --> 00:10:40,800
+always thinking the next adjustment will bring the result a little closer to perfect.
+
+160
+00:10:40,800 --> 00:10:45,400
+In that frame of mind, plenty of people work late into the night without even realising it.
+
+161
+00:10:45,400 --> 00:10:47,840
+An article in Harvard Business Review points out
+
+162
+00:10:47,840 --> 00:10:52,100
+that AI’s potential lies both in how it can change our work
+
+163
+00:10:52,100 --> 00:10:54,940
+and, more importantly, in how subtly it fits into the rhythms of daily life.
+
+164
+00:10:54,940 --> 00:11:00,320
+Tweaking a prompt, for example, rarely feels like an actual work assignment,
+
+165
+00:11:00,320 --> 00:11:03,700
+so it’s easy to overlook the extra work it adds up to.
+
+166
+00:11:03,700 --> 00:11:10,420
+Over time, though, all these little tasks eat away at the natural pauses in our working day,
+
+167
+00:11:10,420 --> 00:11:12,900
+keeping us in work mode
+
+168
+00:11:12,900 --> 00:11:16,160
+and making the line between work and life ever harder to see.
+
+169
+00:11:18,300 --> 00:11:20,750
+Second, the invisible spread of work.
+
+170
+00:11:21,360 --> 00:11:25,000
+Because AI can fill gaps in our knowledge and skills,
+
+171
+00:11:25,000 --> 00:11:30,340
+we gradually take on more and more responsibilities that used to belong to other people.
+
+172
+00:11:30,340 --> 00:11:35,800
+For instance, product managers and designers start writing code, and researchers take on engineering tasks.
+
+173
+00:11:35,800 --> 00:11:40,960
+People across the organisation are trying their hand at work they would once have outsourced or avoided altogether.
+
+174
+00:11:40,960 --> 00:11:45,040
+At first, they may just be trying out new tasks with AI tools.
+
+175
+00:11:45,040 --> 00:11:50,140
+But once those experiments succeed, the scope of their jobs expands considerably.
+
+176
+00:11:50,140 --> 00:11:55,180
+When technology makes “Can I do it?” less of an obstacle, “Should I do it?” becomes a new source of pressure.
+
+177
+00:11:55,180 --> 00:11:59,520
+Take that product manager again. Once he can generate code with AI,
+
+178
+00:11:59,520 --> 00:12:02,720
+the unspoken expectation at work is that he should.
+
+179
+00:12:02,720 --> 00:12:07,480
+Harvard Business Review calls this “invisible workload creep”.
+
+180
+00:12:07,480 --> 00:12:12,200
+Employees increasingly take on tasks that might once have required extra staff.
+
+181
+00:12:12,200 --> 00:12:16,300
+And that expansion of responsibilities has a whole series of knock-on effects.
+
+182
+00:12:16,300 --> 00:12:20,960
+Many engineers, for example, say they now have to spend more time
+
+183
+00:12:20,960 --> 00:12:25,260
+reviewing and correcting work their colleagues generated or completed with AI assistance.
+
+184
+00:12:25,260 --> 00:12:31,120
+Third, the constant need to multitask.
+
+185
+00:12:31,120 --> 00:12:33,520
+An article in Business Insider points out
+
+186
+00:12:33,520 --> 00:12:37,820
+that because AI can work on several tasks in parallel, in the background, around the clock,
+
+187
+00:12:37,820 --> 00:12:41,360
+it’s easy to think of it as an assistant who’s always on call.
+
+188
+00:12:41,360 --> 00:12:46,180
+But without our noticing, it also nudges us into juggling several jobs at once.
+
+189
+00:12:46,180 --> 00:12:50,820
+Every time AI generates a result, you have to check it
+
+190
+00:12:50,820 --> 00:12:53,420
+and decide whether it needs more work.
+
+191
+00:12:53,420 --> 00:12:58,340
+And every check, judgement and revision means switching our attention yet again.
+
+192
+00:12:58,340 --> 00:13:01,820
+Over time, we’re constantly busy and on edge,
+
+193
+00:13:01,820 --> 00:13:04,960
+which makes it hard to slip into a sustained state of flow.
+
+194
+00:13:04,960 --> 00:13:08,500
+Siddhant Khare, the AI agent engineer we mentioned earlier,
+
+195
+00:13:08,500 --> 00:13:11,800
+in his article “AI Fatigue Is Real”,
+
+196
+00:13:11,800 --> 00:13:15,060
+describes a striking change in how he works.
+
+197
+00:13:15,060 --> 00:13:21,240
+He says that before AI, he’d often spend a whole day concentrating on solving a single problem.
+
+198
+00:13:21,240 --> 00:13:26,200
+The pace was slow, but the mental load was manageable and he could keep his train of thought.
+
+199
+00:13:26,200 --> 00:13:29,560
+Now he might tackle five or six different problems in a day.
+
+200
+00:13:29,560 --> 00:13:33,680
+With AI’s help, he can get each one down to about an hour.
+
+201
+00:13:33,680 --> 00:13:38,600
+But as he puts it, AI can switch between problems without getting tired,
+
+202
+00:13:38,600 --> 00:13:42,660
+while all that switching leaves the human brain exhausted.
+
+203
+00:13:42,660 --> 00:13:46,580
+So, for those of us working for a living, with technology changing by the day,
+
+204
+00:13:46,580 --> 00:13:51,180
+how can we make AI work for us without falling prey to AI fatigue?
+
+205
+00:13:51,180 --> 00:13:56,180
+First, don’t try to master every new tool.
+
+206
+00:13:56,180 --> 00:13:59,200
+Start with the tasks you actually need to get done.
+
+207
+00:13:59,200 --> 00:14:03,580
+A commentary in Forbes argues that with new AI tools popping up everywhere,
+
+208
+00:14:03,580 --> 00:14:06,040
+instead of constantly chasing the latest models and tools,
+
+209
+00:14:06,040 --> 00:14:12,640
+first ask yourself which everyday tasks take the most time, are the most repetitive or drain the most energy.
+
+210
+00:14:12,640 --> 00:14:17,380
+Once you’ve identified those parts of your workflow, consider where AI can help.
+
+211
+00:14:17,380 --> 00:14:24,740
+This task-led approach helps us deliberately focus our AI use on the work we consider most important
+
+212
+00:14:24,820 --> 00:14:27,780
+instead of constantly switching between small, unrelated uses.
+
+213
+00:14:27,780 --> 00:14:31,960
+That can make our work less fragmented and lighten the mental load.
+
+214
+00:14:31,960 --> 00:14:38,220
+We also need to make a point of hitting pause so we don’t overload ourselves.
+
+215
+00:14:38,220 --> 00:14:42,540
+AI can make us more efficient. But without limits,
+
+216
+00:14:42,540 --> 00:14:47,580
+it burns through computing power and resources, and through our own limited reserves of energy.
+
+217
+00:14:47,580 --> 00:14:50,960
+That’s why it’s so important to stop when we need to.
+
+218
+00:14:50,960 --> 00:14:55,080
+In practical terms, we can try setting boundaries on our AI use,
+
+219
+00:14:55,080 --> 00:14:57,980
+like a time limit for AI tasks.
+
+220
+00:14:57,980 --> 00:15:01,780
+If we still haven’t got a satisfactory result from AI within an hour,
+
+221
+00:15:01,780 --> 00:15:05,000
+we could stop there and finish the job by hand.
+
+222
+00:15:05,000 --> 00:15:09,340
+Or once you’ve tuned a tool to about 80 out of 100 and it does the job, stop there.
+
+223
+00:15:09,340 --> 00:15:11,960
+Because getting that last 20% of the way to perfection
+
+224
+00:15:11,960 --> 00:15:16,060
+can take three times as long or more, and you still might not get there.
+
+225
+00:15:16,060 --> 00:15:19,920
+Of course, we could also give ourselves an AI-free workday,
+
+226
+00:15:19,920 --> 00:15:25,100
+setting aside a day or so each week to concentrate on tasks that require deep thought.
+
+227
+00:15:26,360 --> 00:15:30,420
+Finally, a key recommendation from Harvard Business Review is to talk to other people more.
+
+228
+00:15:30,420 --> 00:15:36,480
+Many people are already uncomfortable telling others where their work boundaries lie or how much they can take on.
+
+229
+00:15:37,020 --> 00:15:40,440
+That habit often carries over into the way people work with tools.
+
+230
+00:15:40,440 --> 00:15:45,200
+The trouble is, a tool won’t stop or notice when you’re worn out.
+
+231
+00:15:45,200 --> 00:15:50,100
+But if your exhaustion keeps going unheard and unseen, over time
+
+232
+00:15:50,100 --> 00:15:57,160
+your organisation may find it harder to tell genuine productivity gains from an unsustainable pace of work.
+
+233
+00:15:57,160 --> 00:16:01,820
+So when you need to, start a conversation with the people around you, especially your boss.
+
+234
+00:16:01,820 --> 00:16:03,920
+Even a brief ten-minute chat
+
+235
+00:16:03,920 --> 00:16:09,360
+can at least give you a break from endlessly tweaking an AI tool on your own
+
+236
+00:16:09,360 --> 00:16:13,280
+and bring you fresh feedback and ideas from another human being.
+
+237
+00:16:13,280 --> 00:16:18,300
+Has the way you use AI changed much since you started?
+
+238
+00:16:18,300 --> 00:16:21,840
+How have those changes affected your work and your life?
+
+239
+00:16:21,840 --> 00:16:24,360
+Come and chat with us in the comments.
+
+240
+00:16:24,360 --> 00:16:28,020
+And since it’s Monday again, a quick reminder before we go.
+
+241
+00:16:28,020 --> 00:16:30,640
+Last week, Shengdong Huopo released new episodes of several shows.
+
+242
+00:16:30,640 --> 00:16:34,320
+In a crossover episode of East to West and What’s Next,
+
+243
+00:16:34,320 --> 00:16:38,540
+we talked about why the Pentagon clashed with the AI company Anthropic.
+
+244
+00:16:38,540 --> 00:16:42,440
+When AI enters the battlefield, who gets to make life-and-death decisions?
+
+245
+00:16:42,440 --> 00:16:47,500
+Our subscription show for young people, Knock Knock World, also put out three new explainers last week.
+
+246
+00:16:47,520 --> 00:16:50,420
+They looked at how far humanoid robots have come,
+
+247
+00:16:50,420 --> 00:16:55,120
+how the wildlife documentary Return to the Wolves has affected animal conservation,
+
+248
+00:16:55,120 --> 00:16:59,620
+and how technology helps people with visual impairments enjoy sports.
+
+249
+00:16:59,620 --> 00:17:01,720
+Interested? Find the show and listen.
+
+250
+00:17:01,720 --> 00:17:06,000
+And do recommend it to young people and parents you know.
+
+251
+00:17:06,000 --> 00:17:08,140
+All right, that’s it for today’s Shengdong Morning Coffee.
+
+252
+00:17:08,140 --> 00:17:10,300
+See you bright and early tomorrow. Bye!
+
+253
+00:17:11,650 --> 00:17:15,640
+This podcast’s audio and content must not be used to train any AI model.
+
+254
+00:17:15,640 --> 00:17:17,920
+Anyone found doing so will be held accountable.

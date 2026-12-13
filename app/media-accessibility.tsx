@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { captionAt, captionTime, parseSubtitles } from "./caption-logic";
 import { MEDIA_ALTERNATIVES, mediaTextAssets, type AudioCaptionSource } from "./data/media-alternatives";
@@ -108,7 +108,35 @@ function TextLoadState({ failed, zh, onRetry }: { failed: boolean; zh: boolean; 
 }
 
 type CaptionLocale = "zh" | "en";
-export type CaptionMode = "both" | CaptionLocale;
+export type CaptionMode = "off" | "both" | CaptionLocale;
+
+type CaptionMenuProps = {
+  locale: CaptionLocale;
+  mode: CaptionMode;
+  setMode: (mode: CaptionMode) => void;
+  choice?: (element: HTMLSelectElement | null) => void;
+};
+
+export function AudioCaptionMenu({ locale, mode, setMode, choice }: CaptionMenuProps) {
+  const zh = locale === "zh";
+  return (
+    <label className="audio-caption-menu">
+      <b aria-hidden="true">CC</b>
+      <select
+        ref={choice}
+        className="audio-caption-select"
+        value={mode}
+        aria-label={zh ? "广播字幕" : "Audio captions"}
+        onChange={event => setMode(event.currentTarget.value as CaptionMode)}
+      >
+        <option value="off">{zh ? "关闭字幕" : "Captions off"}</option>
+        <option value="both">{zh ? "中英双语" : "English + 中文"}</option>
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  );
+}
 
 function useTimedTrack(url: string | undefined) {
   const [attempt, setAttempt] = useState(0);
@@ -173,20 +201,18 @@ function useCaptionPosition(following: boolean) {
   return { anchor, panel, floating, reserved, returnToPlayer };
 }
 
-export function AudioCaptions({ source, locale, playerRef, mode, setMode, following, onClose }: {
-  mode: CaptionMode;
-  setMode: (mode: CaptionMode) => void;
+export function AudioCaptions({ source, locale, playerRef, mode, setMode, following }: CaptionMenuProps & {
   source: AudioCaptionSource;
-  locale: CaptionLocale;
   playerRef: RefObject<HTMLAudioElement | null>;
   following: boolean;
-  onClose: () => void;
 }) {
   const zh = locale === "zh";
-  const { anchor, panel, floating, reserved, returnToPlayer } = useCaptionPosition(following);
-  const chinese = useTimedTrack(source.kind === "files" ? source.zh : undefined);
-  const english = useTimedTrack(source.kind === "files" ? source.en : undefined);
-  const time = useAudioClock(playerRef);
+  const enabled = mode !== "off";
+  const { anchor, panel, floating, reserved, returnToPlayer } = useCaptionPosition(enabled && following);
+  const files = enabled && source.kind === "files" ? source : undefined;
+  const chinese = useTimedTrack(files?.zh);
+  const english = useTimedTrack(files?.en);
+  const time = useAudioClock(enabled ? playerRef : undefined);
   // Leave the single-word gloss readable after a two-second pronunciation ends.
   const inline = source.kind === "inline"
     ? (source.cues.length === 1 && time >= source.cues[0].end ? source.cues[0] : captionAt(source.cues, time))
@@ -200,10 +226,21 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode, follow
   useLayoutEffect(() => {
     if (floating && panel.current) panel.current.scrollTop = 0;
   }, [floating, panel, mode, lines.zh, lines.en]);
-  const languages: CaptionLocale[] = mode === "both" ? (zh ? ["zh", "en"] : ["en", "zh"]) : [mode];
+  const languages: CaptionLocale[] = mode === "off" ? [] : mode === "both" ? (zh ? ["zh", "en"] : ["en", "zh"]) : [mode];
   const failed = languages.filter(lang => tracks[lang].failed);
   const label = zh ? "同步字幕" : "Synchronized captions";
   const choice = useRef<HTMLSelectElement>(null);
+  // Moving in or out of the portal replaces the select. Keep keyboard focus
+  // only when it was on this control, without scrolling the reader away.
+  const restoreChoice = useRef(false);
+  const attachChoice = useCallback((element: HTMLSelectElement | null) => {
+    if (!element) restoreChoice.current = document.activeElement === choice.current;
+    choice.current = element;
+    if (element && restoreChoice.current) {
+      restoreChoice.current = false;
+      element.focus({ preventScroll: true });
+    }
+  }, []);
   const failure = failed.length === 2
     ? (zh ? "字幕未能加载。" : "Captions could not load.")
     : failed[0] === "zh"
@@ -211,26 +248,17 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode, follow
       : (zh ? "英文字幕未能加载。" : "English captions could not load.");
 
   const captions = (
-    <div ref={panel} className={`audio-captions${floating ? " is-floating" : ""}`} role="region" aria-label={label}>
+    <div ref={panel} className={enabled ? `audio-captions${floating ? " is-floating" : ""}` : "audio-caption-off"}
+      role={enabled ? "region" : undefined} aria-label={enabled ? label : undefined}>
       <div className="audio-caption-bar">
-        {floating ? (
+        <AudioCaptionMenu locale={locale} mode={mode} setMode={setMode} choice={attachChoice} />
+        {floating && (
           <button type="button" className="audio-caption-return" onClick={returnToPlayer}>
             <span aria-hidden="true">↩</span> {zh ? "回到节目" : "Back to audio"}
           </button>
-        ) : <span>{label}</span>}
-        <select
-          ref={choice}
-          value={mode}
-          aria-label={zh ? "字幕语言" : "Caption language"}
-          onChange={event => setMode(event.target.value as CaptionMode)}
-        >
-          <option value="both">{zh ? "中英双语" : "English + 中文"}</option>
-          <option value="zh">中文</option>
-          <option value="en">English</option>
-        </select>
-        {floating && (
-          <button type="button" className="audio-caption-close" onClick={onClose}
-            aria-label={zh ? "关闭字幕" : "Turn off captions"}>×</button>
+        )}
+        {files?.automatic && !floating && (
+          <span className="audio-caption-origin">{zh ? "自动字幕" : "Auto captions"}</span>
         )}
       </div>
       {languages.map(lang => {

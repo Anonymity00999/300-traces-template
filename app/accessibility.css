@@ -66,32 +66,41 @@ html :is(h2,h3)[tabindex="-1"] { scroll-margin-top:28px; }
 .held-water .media-entrance .media-frame { overflow:hidden; isolation:isolate; contain:layout paint; }
 .held-water .media-failure { background:#17333deb; color:#fffdf7; }
 .held-water .period-sound-card .media-text-alternative { grid-column:2/-1; }
-/* A quiet control by the sound, with text directly beneath the active card. */
-.audio-caption-start, .audio-caption-toggle {
+/* Playback, inline text and the floating panel share one caption selector. */
+.audio-caption-menu {
   display:inline-flex;
-  vertical-align:middle;
   align-items:center;
-  gap:8px;
-  margin-inline-start:16px;
-  padding:6px 2px;
+  gap:6px;
+  max-width:100%;
+  min-width:0;
   min-height:44px;
-  border:0;
-  background:none;
   color:#254b4c;
-  font:500 14px/1.45 var(--archive-font-ui, system-ui);
+  font:500 14px/1.4 var(--archive-font-ui,system-ui);
   cursor:pointer;
 }
-.audio-caption-start b, .audio-caption-toggle b {
+.audio-caption-menu b {
   border:1px solid currentColor;
   padding:1px 4px;
-  font-size:12px;
-  line-height:1.2;
+  font:600 12px/1.2 system-ui,sans-serif;
   letter-spacing:.035em;
   border-radius:3px;
 }
-.audio-caption-toggle[aria-pressed="true"] b { background:#194750; color:#fffdf7; }
-:is(.audio-caption-start,.audio-caption-toggle):hover { text-decoration:underline; text-underline-offset:4px; }
-.period-sound-continuity .audio-caption-toggle { margin:0; justify-self:start; }
+.audio-caption-menu select {
+  color:inherit;
+  background:transparent;
+  border:0;
+  padding-inline:2px;
+  font:inherit;
+  min-width:0;
+  width:auto;
+  min-height:44px;
+  cursor:pointer;
+}
+.audio-caption-menu select option { color:#173e4d; background:#fffdf7; }
+.audio-caption-menu:focus-within { outline:2px solid currentColor; outline-offset:1px; }
+.audio-captions .audio-caption-menu { color:inherit; }
+.audio-captions .audio-caption-menu b { background:#d8e4e6; color:#173e4d; }
+.audio-caption-origin { font-size:.9em; }
 .period-sound-card :is(.audio-caption-anchor,.audio-summary) { grid-column:2/-1; }
 .audio-caption-anchor, .audio-captions, .audio-summary {
   min-width:0;
@@ -108,17 +117,17 @@ html :is(h2,h3)[tabindex="-1"] { scroll-margin-top:28px; }
 .audio-caption-bar, .audio-caption-issue {
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
   gap:4px 16px;
   flex-wrap:wrap;
 }
-.audio-caption-bar {
+.audio-captions .audio-caption-bar {
   font-size:.86em;
   border-bottom:1px solid #ffffff42;
   color:#d8e4e6;
   margin-bottom:12px;
 }
-.audio-caption-bar select, .audio-caption-retry {
+.audio-caption-retry {
   font:inherit;
   color:inherit;
   background:#173e4d;
@@ -128,9 +137,8 @@ html :is(h2,h3)[tabindex="-1"] { scroll-margin-top:28px; }
   border:0;
   cursor:pointer;
 }
-.audio-caption-bar select { width:auto; padding-inline:6px; text-align:end; }
 .audio-caption-retry { text-decoration:underline; text-underline-offset:4px; }
-.audio-caption-bar select:focus-visible, .audio-caption-issue .audio-caption-retry:focus-visible {
+.audio-caption-issue .audio-caption-retry:focus-visible {
   outline:2px solid #fffdf7!important;
   outline-offset:-3px!important;
 }
@@ -166,7 +174,6 @@ body:has(> .audio-captions.is-floating) { padding-bottom:var(--caption-inset,0px
   font:500 14px/1.3 system-ui,sans-serif;
   flex-wrap:nowrap;
 }
-.audio-captions.is-floating .audio-caption-bar select { margin-inline-start:auto; min-width:0; }
 .audio-captions.is-floating .audio-caption-bar button {
   display:inline-flex;
   align-items:center;
@@ -182,7 +189,6 @@ body:has(> .audio-captions.is-floating) { padding-bottom:var(--caption-inset,0px
   cursor:pointer;
   white-space:nowrap;
 }
-.audio-captions.is-floating .audio-caption-bar .audio-caption-close { font-size:24px; }
 .audio-captions.is-floating .audio-caption-bar button:is(:hover,:focus-visible) { background:#ffffff18; }
 .audio-captions.is-floating .audio-caption-bar button:focus-visible {
   outline:2px solid #fffdf7!important;
@@ -196,10 +202,9 @@ html.is-cinema .audio-captions.is-floating { display:none; }
 .held-water .audio-summary p { margin:6px 0 14px; font-size:16px; line-height:1.7; max-width:65ch; }
 @media(max-width:580px) {
   .held-water .period-sound-card :is(.audio-caption-anchor,.audio-summary) { grid-column:1/-1; }
-  .audio-caption-start, .audio-caption-toggle { margin-inline-start:10px; }
 }
 @media(forced-colors:active) {
-  .audio-caption-toggle[aria-pressed="true"] b { outline:2px solid Highlight; }
+  .audio-captions .audio-caption-menu b { outline:2px solid Highlight; }
   .audio-captions { border:1px solid CanvasText; }
 }
 .audio-captions-label { display:block; margin-bottom:5px; font-size:11px; color:#d8e4e6; }

@@ -23,6 +23,10 @@ for (let n = 4596; n <= 4600; n++) {
     subtitles.set(path, fs.readFileSync("public" + path, "utf8"));
   }
 }
+const publisherPaths = id => ["zh", "en"].map(lang => "/accessibility/transcripts/" + id + "." + lang + ".srt");
+for (const id of ["shengdong-shanghai-f1-2026-03-17", "abc-news-briefing-2026-03-20"]) {
+  for (const path of publisherPaths(id)) subtitles.set(path, fs.readFileSync("public" + path, "utf8"));
+}
 // Compare with the local SRT blocks directly, independently of the app's cue parser.
 function cue(number, lang, index) {
   const path = "/accessibility/transcripts/hpr" + number + (lang === "zh" ? ".zh.srt" : ".srt");
@@ -56,7 +60,7 @@ async function checkFloatingCaptions(page) {
   const anchor = page.locator(".audio-caption-anchor");
   const inline = anchor.locator(".audio-captions:not(.is-floating)");
   const floating = page.locator(".audio-captions.is-floating");
-  const toggle = page.locator(".audio-caption-toggle");
+  const toggle = page.locator("select.audio-caption-select");
 
   async function inPlace() {
     await inline.waitFor();
@@ -88,7 +92,9 @@ async function checkFloatingCaptions(page) {
     }), "The portal stays within the lower edge of the viewport");
   }
 
-  await page.locator('[data-audio-id="hpr4596-2026-03-16"] .audio-caption-start').click();
+  assert.equal(await toggle.count(), 1);
+  await toggle.selectOption("both");
+  await page.locator('[data-audio-id="hpr4596-2026-03-16"] .period-sound-play').click();
   await captions.locator("[lang=en]").filter({ hasText: cue(4596, "en", 0) }).waitFor();
   await center();
   await leave(true);
@@ -103,26 +109,32 @@ async function checkFloatingCaptions(page) {
   await player.evaluate(a => a.pause());
   await floating.waitFor({ state: "detached" });
   await player.evaluate(a => a.play());
-  await floating.locator(".audio-caption-close").click();
+  await floating.locator("select").focus();
+  await floating.locator("select").selectOption("off");
   await captions.waitFor({ state: "detached" });
-  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  assert.equal(await toggle.inputValue(), "off");
+  assert.ok(await toggle.evaluate(el => document.activeElement === el), "CC retains keyboard focus after leaving the dock");
   assert.equal(await player.evaluate(a => a.paused), false, "Closing captions keeps audio playing");
 
-  await toggle.click();
+  await toggle.selectOption("both");
   await center();
   await leave(false);
   await player.evaluate(a => { a.currentTime = a.duration; });
   await page.waitForFunction(() => document.querySelector(".period-sound-continuity-player").ended);
   await floating.waitFor({ state: "detached" });
   await page.click("#day");
-  await page.locator('[data-audio-id="hpr4597-2026-03-17"] .audio-caption-start').click();
+  await page.locator('[data-audio-id="hpr4597-2026-03-17"] .period-sound-play').click();
   await center();
   await leave(true);
   // Avoid Playwright auto-scrolling to the card, which would dismiss the portal before the switch.
   await page.locator('[data-audio-id="shengdong-shanghai-f1-2026-03-17"] .period-sound-play')
     .evaluate(button => button.click());
   await page.locator(".audio-summary").waitFor();
-  assert.equal(await captions.count(), 0, "An untimed programme must not inherit floating captions");
+  await floating.locator("[lang=en]").filter({ hasText: /[A-Za-z]/ }).waitFor();
+  assert.equal(await toggle.count(), 1, "One menu follows the new recording");
+  assert.equal(await toggle.inputValue(), "both");
+  assert.equal(await captions.locator(".audio-caption-retry").count(), 0);
+  assert.doesNotMatch(await captions.innerText(), /Hacker Public Radio/i);
 }
 
 const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
@@ -166,7 +178,7 @@ try {
   assert.equal(mediaCalls, 0);
   assert.deepEqual(requests, []);
   const player = p.locator(".period-sound-continuity-player");
-  const cc = p.locator("button.audio-caption-toggle");
+  const cc = p.locator("select.audio-caption-select");
   const retry = p.locator(".audio-caption-retry");
   const captions = p.locator(".audio-captions");
   const bar = p.locator(".period-sound-continuity");
@@ -198,7 +210,7 @@ try {
   async function checkPair(number, index = 0) {
     for (const lang of ["zh", "en"])
       await captions.locator("[lang=" + lang + "]").filter({ hasText: cue(number, lang, index) }).waitFor();
-    assert.equal(await cc.getAttribute("aria-pressed"), "true");
+    assert.equal(await cc.inputValue(), "both");
     assert.equal(await captions.locator("[lang=zh]:visible, [lang=en]:visible").count(), 2);
   }
   const play = p.locator(".period-sound-play").nth(1);
@@ -217,9 +229,11 @@ try {
   await player.dispatchEvent("playing");
   await checkPlaying(firstEpisode);
   assert.equal(await p.locator(".media-text-alternative").count(), 0, "Ordinary mode");
-  assert.equal(await cc.getAttribute("aria-pressed"), "false");
+  assert.equal(await cc.inputValue(), "off");
   assert.deepEqual(requests, [], "Playback alone must not download text or captions");
-  await cc.press("Enter");
+  assert.deepEqual(await cc.locator("option").evaluateAll(options => options.map(o => o.value)),
+    ["off", "both", "zh", "en"]);
+  await cc.selectOption("both");
   await retry.waitFor();
   await captions.locator("[lang=en]").filter({ hasText: cue(4596, "en", 0) }).waitFor();
   assert.deepEqual([...requests].sort(), [en, zh].sort());
@@ -228,10 +242,10 @@ try {
   await checkPair(4596);
   await retry.waitFor({ state: "hidden" });
   assert.deepEqual([...requests].sort(), [en, zh, zh].sort(), "Only the failed language is retried");
-  await cc.click();
-  assert.equal(await cc.getAttribute("aria-pressed"), "false");
+  await cc.selectOption("off");
+  assert.equal(await cc.inputValue(), "off");
   await captions.waitFor({ state: "hidden" });
-  await cc.click();
+  await cc.selectOption("both");
   await checkPair(4596);
   // Both seventh cues cover 45.78–56.04 s. Let real seeked/timeupdate events change the lines.
   await player.evaluate(a => { a.currentTime = 47; });
@@ -283,7 +297,7 @@ try {
       document.querySelector("audio[loop]").paused,
   );
   assert.equal(await p.locator("#count").textContent(), "4");
-  assert.equal(await cc.count(), 0, "Untimed programmes do not offer a caption switch");
+  assert.equal(await cc.count(), 1, "Only the active programme has a CC menu");
   const cancel = p.locator(".period-sound-play").first();
   await whileLoading(cancel, "加载中", async () => {
     await cancel.click();
@@ -297,7 +311,7 @@ try {
   await whileLoading(previous, "加载中", async () => {
     await Promise.all([
       p.waitForRequest(request => request.url().endsWith("/hpr4597-2026-03-17.mp3")),
-      next.locator(".audio-caption-start").click(),
+      nextPlay.click(),
     ]);
     await nextPlay.filter({ hasText: "加载中" }).waitFor();
     assert.doesNotMatch(await previous.innerText(), /加载中/);
@@ -312,12 +326,25 @@ try {
     const number = 4596 + day - 16;
     await p.locator('[data-audio-id="hpr' + number + '-2026-03-' + day + '"] .period-sound-play').click();
     await ready();
-    if (await cc.getAttribute("aria-pressed") === "false") await cc.click();
+    assert.equal(await cc.inputValue(), "both");
     await checkPair(number);
   }
-  await p.locator('[data-audio-id="zhankai-spring-mindset-2026-03-20"] .period-sound-play').click();
+  await p.locator('[data-audio-id="abc-news-briefing-2026-03-20"] .period-sound-play').click();
   await ready();
-  assert.equal(await p.locator(".audio-caption-toggle, .audio-captions, .audio-caption-retry").count(), 0);
+  assert.equal(await cc.count(), 1);
+  assert.equal(await cc.inputValue(), "both");
+  const files = publisherPaths("abc-news-briefing-2026-03-20");
+  await p.waitForFunction(() => !!document.querySelector(".audio-captions [lang=en]") &&
+    !["", "…"].includes(document.querySelector(".audio-captions [lang=en]").textContent));
+  assert.ok(files.every(path => requests.includes(path)));
+  for (const [i, lang] of ["zh", "en"].entries()) {
+    const actual = await captions.locator("[lang=" + lang + "]").innerText();
+    assert.ok(actual && subtitles.get(files[i]).includes(actual));
+  }
+  await cc.selectOption("en");
+  assert.equal(await captions.locator("[lang=zh]").count(), 0);
+  assert.equal(await captions.locator("[lang=en]").count(), 1);
+  assert.equal(await player.evaluate(a => a.paused), false);
   const summary = p.locator(".audio-summary");
   assert.equal(await summary.count(), 1);
   await summary.locator("summary").click();
@@ -325,7 +352,7 @@ try {
   await checkFloatingCaptions(p);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS offline audio: loading, buffering, cancellation, switching, no preload, real MP3 and bilingual SRT for HPR 4596–4600, caption toggle, seek, retry and cleanup, language and date continuity, film claim, stop focus, network failure source fallback + retry, ambient mutual exclusion, exactly one read per action",
+    "PASS offline audio: loading, buffering, cancellation, switching, no preload, real MP3 and bilingual SRT for HPR 4596–4600, unified CC menu for local and publisher audio, seek, retry and cleanup, language and date continuity, film claim, stop focus, network failure source fallback + retry, ambient mutual exclusion, exactly one read per action",
   );
 } finally {
   await b.close();

@@ -8,7 +8,15 @@ The English files are publisher transcripts. Each matching .zh.srt is a Chinese 
 
 ## Audio captions
 
-Use CC on an eligible sound card for simultaneous Chinese and English, or select either language. Two German single-word recordings by Jeuwre have timed bilingual glosses (CC BY-SA 4.0). The Washington Post March, performed on piano by Gnissah, has 12 descriptive cues (CC BY-SA 3.0). These short paired cues live in app/data/media-alternatives.ts. The recording sources, authors, licences and adaptation details are in Credits on each card.
+Use the single CC menu in the sound section to switch captions off, choose either language or display Chinese and English together. The menu follows the current audio while you scroll. Two German single-word recordings by Jeuwre have timed bilingual glosses (CC BY-SA 4.0). The Washington Post March, performed on piano by Gnissah, has 12 descriptive cues (CC BY-SA 3.0). These short paired cues live in app/data/media-alternatives.ts. The recording sources, authors, licences and adaptation details are in Credits on each card.
+
+## Publisher streams
+
+The 23 pairs named `<recording-id>.zh.srt` and `<recording-id>.en.srt` follow the audio supplied by the publishers. Each card links to the original episode. These recordings are streamed from their original hosts. Timecodes are specific to the version heard during preparation. Later edits or regional ad inserts can change the timing.
+
+The site owner confirmed permission to publish the translations. The new captions were prepared from the recordings with local speech recognition and translation assistance, followed by editing and checks. They may contain errors in speech, names, dialects or timing. They are separate from the publishers’ descriptions and do not carry the software licence. A copy of this repository does not confer permission to republish the programmes or caption files.
+
+Offline tools included Whisper, SenseVoice, Omnilingual ASR and Helsinki-NLP OPUS-MT (University of Helsinki). Translation drafts used [zh–en](https://huggingface.co/Helsinki-NLP/opus-mt-zh-en) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and [en–zh](https://huggingface.co/Helsinki-NLP/opus-mt-en-zh). No model weights are included.
 
 ## Main film narration and environmental sound
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PERIOD_AUDIO, type PeriodAudio } from "./data/period-audio";
 import { audioDuration, periodAudioUrl, visibleSourceLabel } from "./media";
-import { AudioCaptions, AudioSummary, MediaTextAlternative, type CaptionMode } from "./media-accessibility";
+import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, type CaptionMode } from "./media-accessibility";
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
 import { MediaCredits } from "./media-credits";
@@ -29,51 +29,23 @@ function entriesForDate(date: string) {
 type CaptionSettings = {
   mode: CaptionMode;
   setMode: (mode: CaptionMode) => void;
-  enabled: boolean;
-  change: (enabled: boolean) => void;
 };
 
 // Ordinary listening is independent of the global accessibility switch.
 function useSoundCaptions(): CaptionSettings {
   const { preferences, update } = useAccessibility();
   const [local, setLocal] = useState(false);
-  const [mode, setMode] = useState<CaptionMode>("both");
+  const [language, setLanguage] = useState<Exclude<CaptionMode, "off">>("both");
   useEffect(() => {
     if (preferences.enabled) setLocal(false);
   }, [preferences.enabled]);
-  return {
-    mode, setMode,
-    enabled: preferences.enabled ? preferences.captions : local,
-    change: enabled => preferences.enabled ? update({ captions: enabled }) : setLocal(enabled),
-  };
-}
-
-function CaptionButton({ id, locale, settings, onStart }: {
-  id: string;
-  locale: Labels["locale"];
-  settings: CaptionSettings;
-  onStart?: () => void;
-}) {
-  if (!audioCaptionSource(id)) return null;
-  const zh = locale === "zh";
-  const label = onStart
-    ? (zh ? "带字幕播放" : "Play with captions")
-    : (zh ? "字幕" : "Captions");
-  return (
-    <button
-      type="button"
-      className={onStart ? "audio-caption-start" : "audio-caption-toggle"}
-      aria-pressed={onStart ? undefined : settings.enabled}
-      onClick={() => {
-        if (onStart) settings.setMode("both");
-        settings.change(onStart ? true : !settings.enabled);
-        onStart?.();
-      }}
-    >
-      <b aria-hidden="true">CC</b>
-      {label}
-    </button>
-  );
+  const enabled = preferences.enabled ? preferences.captions : local;
+  function setMode(next: CaptionMode) {
+    if (next !== "off") setLanguage(next);
+    if (preferences.enabled) update({ captions: next !== "off" });
+    else setLocal(next !== "off");
+  }
+  return { mode: enabled ? language : "off", setMode };
 }
 
 function SoundText({ entry, locale, playback, settings }: {
@@ -83,18 +55,19 @@ function SoundText({ entry, locale, playback, settings }: {
   settings: CaptionSettings;
 }) {
   const source = audioCaptionSource(entry.id);
-  if (!source) return <AudioSummary id={entry.id} locale={locale} />;
-  if (!settings.enabled) return null;
   return (
-    <AudioCaptions
-      source={source}
-      locale={locale}
-      playerRef={playback.playerRef}
-      following={playback.status === "playing" || playback.status === "buffering"}
-      onClose={() => settings.change(false)}
-      mode={settings.mode}
-      setMode={settings.setMode}
-    />
+    <>
+      {source && (
+        <AudioCaptions
+          source={source}
+          locale={locale}
+          playerRef={playback.playerRef}
+          following={playback.status === "playing" || playback.status === "buffering"}
+          {...settings}
+        />
+      )}
+      <AudioSummary id={entry.id} locale={locale} />
+    </>
   );
 }
 
@@ -180,14 +153,6 @@ function SoundCard({
             locale={locale}
             text={text}
             onClick={() => onPlay()}
-          />
-        )}
-        {playable && (
-          <CaptionButton
-            id={entry.id}
-            locale={locale}
-            settings={captions}
-            onStart={active ? undefined : () => onPlay()}
           />
         )}
       </div>
@@ -279,6 +244,9 @@ export function PeriodSoundSection({
             <span className="sr-only">{zh ? "声音 · " : "Sound for "}</span>
             {dateLabel}
           </h2>
+          {(!entry || error || !audioCaptionSource(entry.id)) && (
+            <AudioCaptionMenu locale={locale} {...captions} />
+          )}
         </div>
         {text.periodSoundNote && <span className="period-intro">{text.periodSoundNote}</span>}
       </div>
@@ -336,10 +304,7 @@ export function PeriodSoundSection({
         {entry && (
           <>
             {entry.date !== date && !error && (
-              <>
-                <CaptionButton id={entry.id} locale={locale} settings={captions} />
-                <SoundText key={entry.id} entry={entry} locale={locale} playback={playback} settings={captions} />
-              </>
+              <SoundText key={entry.id} entry={entry} locale={locale} playback={playback} settings={captions} />
             )}
             <button type="button" className="period-sound-stop" onClick={stop}>
               {zh ? "停止播放" : "Stop playback"}

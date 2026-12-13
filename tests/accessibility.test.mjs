@@ -317,12 +317,16 @@ test("described film has real paired sound assets and non-overlapping captions, 
 
 test("the player only offers CC for genuine timed pairs on playable items", () => {
   const items = PERIOD_AUDIO.filter(entry => entry.status === "approved");
-  assert.ok(items.filter(entry => audioCaptionSource(entry.id)).length >= 8);
+  assert.ok(items.some(entry => entry.publisherStream));
   for (const item of items) {
     const source = audioCaptionSource(item.id);
     const alt = MEDIA_ALTERNATIVES[item.id];
-    if (item.playbackUrl) assert.ok(source, item.id);
-    if (alt.kind === "programme-summary" || !periodAudioUrl(item)) assert.equal(source, undefined);
+    assert.equal(Boolean(source), Boolean(periodAudioUrl(item)), item.id);
+    if (item.publisherStream) {
+      assert.equal(source.kind, "files");
+      assert.equal(source.automatic, true);
+      assert.notEqual(source.zh, source.en);
+    }
     if (!source) continue;
     assert.ok(periodAudioUrl(item), item.id);
     if (source.kind === "files") {
@@ -331,6 +335,15 @@ test("the player only offers CC for genuine timed pairs on playable items", () =
         return parseSubtitles(fs.readFileSync(new URL("../public" + path, import.meta.url), "utf8"));
       });
       assert.ok(zh.length && zh.every(cue => cue.text.trim()));
+      assert.ok(en.length && en.every(cue => cue.text.trim()));
+      if (source.automatic) {
+        assert.ok(zh.length > 1 && zh.every(cue => cue.text !== alt.textZh));
+        assert.ok(en.every(cue => cue.text !== alt.textEn));
+        for (const [i, cue] of zh.entries()) {
+          assert.ok(cue.start >= (i ? zh[i - 1].end : 0), item.id + " #" + i);
+          assert.equal(captionAt(zh, cue.start), cue);
+        }
+      }
       assert.deepEqual(zh.map(x => [x.start, x.end]), en.map(x => [x.start, x.end]));
     } else {
       for (const [i, cue] of source.cues.entries()) {
