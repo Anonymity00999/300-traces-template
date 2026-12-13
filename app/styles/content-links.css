@@ -1,0 +1,125 @@
+.period-content-actions {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.period-content-actions .content-read-toggle {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+.period-fragment-main,
+.period-event-main,
+.recent-witness-main,
+.media-source-main {
+  display: grid;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+.period-fragment-main span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.period-fragment-main .period-fragment-meta,
+.period-event-main .period-fragment-meta {
+  color: var(--faint);
+  font-family: var(--archive-font-ui);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.period-fragment > .content-read-toggle,
+.period-event > .content-read-toggle,
+.recent-witnesses article > .content-read-toggle,
+.related-link > .content-read-toggle,
+.media-source-card > .content-read-toggle {
+  justify-self: start;
+}
+.period-event-main > span:not(.period-fragment-meta) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.period-event-main b {
+  color: var(--accent-dark);
+  font-family: var(--archive-font-ui);
+  font-size: 10px;
+  font-weight: 400;
+}
+.recent-witnesses > div > article {
+  display: grid;
+  gap: 10px;
+  min-height: 142px;
+  padding: 16px;
+  background: rgba(248, 245, 239, 0.86);
+}
+.recent-witnesses .recent-witness-link {
+  display: inline-block;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--faint);
+  font-size: 11px;
+  text-decoration: underline;
+}
+.recent-witnesses .recent-witness-link:hover {
+  background: none;
+}
+.recent-witnesses > div > article:hover {
+  background: var(--paper-deep);
+}
+.related-link-main span {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.related-link-main small,
+.related-link-main b {
+  color: var(--faint);
+  font-family: var(--archive-font-ui);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.related-link-main b {
+  color: var(--accent-dark);
+  font-weight: 400;
+}
+.related-link .content-read-toggle {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+.media-source-main span,
+.media-source-main b {
+  color: var(--accent-dark);
+  font-family: var(--archive-font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.media-source-main strong {
+  font-size: 20px;
+  font-weight: 400;
+}
+.media-source-main small {
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.media-source-main b {
+  font-weight: 400;
+}
+.media-source-card > .content-read-toggle {
+  margin-top: 4px;
+}
+.media-entrance .content-read-toggle {
+  border-color: rgba(244, 240, 233, 0.45);
+  color: var(--paper);
+}
+.media-entrance .content-read-toggle:hover,
+.media-entrance .content-read-toggle:focus-visible {
+  background: rgba(244, 240, 233, 0.12);
+}

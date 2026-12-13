@@ -1,0 +1,332 @@
+import { useRef, useState, useEffect } from "react";
+import type { CopyLocale as Locale, PageCopy } from "./page-copy";
+import type { RefObject } from "react";
+import { AccessibilityControls, useModalDialog } from "./accessibility";
+import type { TimeGesture } from "./reader-clock";
+import { localWrite, PASSPORT_SEEN_KEY } from "./reader-storage";
+
+const PUBLIC_ARCHIVE_URL = import.meta.env.VITE_PUBLIC_ARCHIVE_URL || "";
+type HeaderProps = {
+  locale: Locale;
+  t: PageCopy;
+  setLocale: (locale: Locale) => void;
+  triggerTimeGesture: (g: TimeGesture) => void;
+  setNotice: (s: string) => void;
+  passport: string;
+  restorePass: (key: string) => Promise<boolean>;
+  showContribution: boolean;
+  setShowContribution: (open: boolean) => void;
+  feedbackTriggerRef: RefObject<HTMLButtonElement | null>;
+  openFeedback: () => void;
+  showWitnessForm: boolean;
+};
+export function ReaderHeader({
+  locale,
+  t,
+  setLocale,
+  triggerTimeGesture,
+  setNotice,
+  passport,
+  restorePass,
+  feedbackTriggerRef,
+  openFeedback,
+  showWitnessForm,
+  showContribution,
+  setShowContribution,
+}: HeaderProps) {
+  const [showPassport, setShowPassport] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [showInstruction, setShowInstruction] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrError, setQrError] = useState(false);
+  const [passStatus, setPassStatus] = useState<"copied" | "copyError" | "restoreError" | null>(null);
+  const [restoreValue, setRestoreValue] = useState("");
+  const toolsRef = useRef<HTMLDetailsElement>(null);
+  // While a dialog owns focus, keep its menu trigger available for the return trip.
+  useEffect(() => {
+    const dismiss = (event: Event) => {
+      const menu = toolsRef.current;
+      if (!menu?.open || menu.closest("[inert]") || !(event.target instanceof Node)) return;
+      if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
+      if (!menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
+  const passportDialogRef = useRef<HTMLElement>(null);
+  const qrDialogRef = useRef<HTMLElement>(null);
+  const instructionDialogRef = useRef<HTMLElement>(null);
+  useModalDialog(passportDialogRef, showPassport, closePassport);
+  useModalDialog(qrDialogRef, showQr, () => setShowQr(false));
+  useModalDialog(instructionDialogRef, showInstruction, () => setShowInstruction(false));
+  useEffect(() => {
+    if (!showQr) return;
+    setQrDataUrl("");
+    setQrError(false);
+    const currentUrl = new URL(window.location.href);
+    currentUrl.search = "";
+    currentUrl.hash = "";
+    const target = PUBLIC_ARCHIVE_URL || currentUrl.toString();
+    void import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(target, {
+          errorCorrectionLevel: "M",
+          margin: 2,
+          width: 720,
+          color: { dark: "#262321", light: "#f8f5ef" },
+        }),
+      )
+      .then(setQrDataUrl)
+      .catch(() => setQrError(true));
+  }, [showQr]);
+  function closePassport() {
+    setShowPassport(false);
+    setPassStatus(null);
+  }
+  async function restore() {
+    if (!(await restorePass(restoreValue.trim()))) {
+      setPassStatus("restoreError");
+      return;
+    }
+    closePassport();
+    setNotice(t.restored);
+    triggerTimeGesture("restore");
+  }
+  async function copyPassport() {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(passport);
+      localWrite(PASSPORT_SEEN_KEY, "yes");
+      setPassStatus("copied");
+      triggerTimeGesture("restore");
+    } catch {
+      setPassStatus("copyError");
+    }
+  }
+  function downloadQr() {
+    if (!qrDataUrl) return;
+    const link = document.createElement("a");
+    link.href = qrDataUrl;
+    link.download = "300-traces-on-site-qr.png";
+    link.click();
+  }
+  return (
+    <>
+      <header className="site-header">
+        <span className="wordmark" aria-label={t.archive}>
+          <span className="wordmark-mark" aria-hidden="true">
+            ◌
+          </span>
+          <span>{t.archive}</span>
+        </span>
+        <div className="header-tools">
+          <button
+            className="language-switch"
+            type="button"
+            onClick={() => {
+              triggerTimeGesture("language");
+              setLocale(locale === "zh" ? "en" : "zh");
+            }}
+          >
+            {locale === "zh" ? "EN" : "中文"}
+          </button>
+          <AccessibilityControls locale={locale} />
+          <details
+            className="reader-tools"
+            ref={toolsRef}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && event.currentTarget.open && !event.currentTarget.closest("[inert]")) {
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary aria-label={locale === "zh" ? "菜单" : "Menu"}>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              >
+                <path d="M1 8h22M1 16h22" />
+              </svg>
+            </summary>
+            <div className="reader-tools-panel">
+              <button
+                className="quiet-link"
+                type="button"
+                onClick={() => {
+                  triggerTimeGesture("restore");
+                  setNotice("");
+                  setPassStatus(null);
+                  setShowPassport(true);
+                }}
+              >
+                {t.device}
+              </button>
+              <button
+                className="quiet-link"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={showInstruction}
+                onClick={() => setShowInstruction(true)}
+              >
+                {locale === "zh" ? "指令" : "Instruction"}
+              </button>
+              <button
+                className="quiet-link"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={showContribution}
+                onClick={() => setShowContribution(true)}
+              >
+                {locale === "zh" ? "投稿" : "Contribute"}
+              </button>
+              <button
+                className="quiet-link"
+                type="button"
+                onClick={() => {
+                  triggerTimeGesture("encounter");
+                  setShowQr(true);
+                }}
+              >
+                {t.qr}
+              </button>
+              <button
+                className="feedback-header-entry"
+                ref={feedbackTriggerRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={showWitnessForm}
+                onClick={openFeedback}
+              >
+                {locale === "zh" ? "反馈" : "Feedback"}
+              </button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      {showPassport && (
+        <div className="dialog-backdrop" role="presentation">
+          <section
+            className="passport-dialog"
+            ref={passportDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="passport-title"
+          >
+            <button className="dialog-close" onClick={closePassport} type="button" aria-label={t.dialogClose}>
+              ×
+            </button>
+            <h2 id="passport-title">{t.passportTitle}</h2>
+            <p>{t.passportIntro}</p>
+            <code>{passport}</code>
+            <button className="read-button" type="button" onClick={copyPassport}>
+              {t.copy}
+            </button>
+            <hr />
+            <label>
+              {t.restoreLabel}
+              <input
+                value={restoreValue}
+                onChange={(event) => {
+                  setPassStatus(null);
+                  setRestoreValue(event.target.value);
+                }}
+              />
+            </label>
+            <button className="open-button" type="button" onClick={restore}>
+              {t.restoreButton}
+            </button>
+            {passStatus && (
+              <p className="dialog-feedback" role="status" aria-atomic="true">
+                {t[passStatus]}
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+      {showQr && (
+        <div className="dialog-backdrop" role="presentation">
+          <section
+            className="qr-dialog"
+            ref={qrDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qr-title"
+          >
+            <button
+              className="dialog-close"
+              onClick={() => setShowQr(false)}
+              type="button"
+              aria-label={t.dialogClose}
+            >
+              ×
+            </button>
+            <p className="eyebrow">{t.qr}</p>
+            <h2 id="qr-title">{t.qrTitle}</h2>
+            {qrDataUrl ? (
+              <img className="qr-code" src={qrDataUrl} alt={locale === "zh" ? "阅读档案二维码" : "QR code for the reading archive"} />
+            ) : (
+              <div className="qr-loading" role="status" aria-busy={!qrError}>
+                {qrError ? t.qrError : t.qrPreparing}
+              </div>
+            )}
+            {qrDataUrl && (
+              <button className="read-button" type="button" onClick={downloadQr}>
+                {t.qrDownload}
+              </button>
+            )}
+          </section>
+        </div>
+      )}
+      {showInstruction && (
+        <div
+          className="dialog-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowInstruction(false);
+          }}
+        >
+          <section
+            className="passport-dialog instruction-dialog"
+            ref={instructionDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="instruction-title"
+          >
+            <button
+              className="dialog-close"
+              onClick={() => setShowInstruction(false)}
+              type="button"
+              aria-label={t.dialogClose}
+            >
+              ×
+            </button>
+            <p className="eyebrow">{locale === "zh" ? "指令" : "INSTRUCTION"}</p>
+            <h2 id="instruction-title">
+              {locale === "zh"
+                ? "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。"
+                : "On Zhihu, @-mention someone connected to your 16–22 March."}
+            </h2>
+            <a className="quiet-dialog-button" href="/instruction-library">
+              {locale === "zh" ? "前往指令库" : "Open instruction library"}
+            </a>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

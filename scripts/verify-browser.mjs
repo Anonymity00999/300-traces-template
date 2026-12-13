@@ -1,0 +1,22 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { serve } from "../tests/serve-build.mjs";
+
+const [dist = "dist", reference] = process.argv.slice(2);
+async function run(name, args = [], env = {}) {
+  const test = spawn(process.execPath, ["tests/" + name + ".mjs", ...args], {
+    env: { ...process.env, ...env },
+    stdio: "inherit",
+  });
+  const [status] = await once(test, "exit");
+  if (status !== 0) throw new Error("Browser check failed: " + name);
+}
+const { server, origin } = await serve(dist);
+try {
+  await run("reader-browser", [], { READER_URL: origin });
+  await run("accessibility-journey", [], { A11Y_URL: origin });
+} finally {
+  server.close();
+}
+for (const name of ["period", "sound", "secondary"]) await run(name + "-browser");
+await run("view-browser", reference ? [dist, reference] : [dist]);

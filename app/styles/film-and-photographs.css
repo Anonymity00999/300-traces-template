@@ -1,0 +1,77 @@
+/* Original beach still. Keep the horizon clear of the overlaid title. */
+.media-entrance {
+  position: relative;
+  isolation: isolate;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background-image: url("/media/ocean-video-still-background.jpg");
+  background-size: cover;
+  background-position: center 68%;
+}
+@media (max-width: 580px) {
+  .media-entrance[data-cover="true"] {
+    background-size: auto 185%;
+    background-position: center 70%;
+  }
+}
+.intro-block { max-width: none; }
+.media-entrance .vimeo-preview { border: 0; background: transparent; }
+
+/* Keep the dated image field calm and unobstructed: one complete photograph per encounter. */
+.period-image-stack {
+  display: block;
+  overflow: hidden;
+  contain: layout paint;
+}
+.period-image-stack > img {
+  display: none;
+}
+.period-image-stack > .period-image-primary {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  height: 100%;
+}
+.period-image-stack > .period-image-primary img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #e3e3e1;
+  object-fit: contain;
+  transform: none;
+  transition: opacity 0.18s ease;
+}
+.period-image-stack > .period-image-primary.is-unavailable {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 24px;
+  color: rgba(248, 245, 239, 0.74);
+  text-decoration: none;
+}
+.period-image-stack > .period-image-primary.is-unavailable .image-unavailable {
+  display: block;
+  max-width: 270px;
+  font-family: var(--archive-font-ui);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.period-image-stack .image-unavailable {
+  display: none;
+}
+@media (max-width: 580px) {
+  .period-image-stack > .period-image-primary {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  .period-image-stack > .period-image-primary.is-unavailable {
+    min-height: 220px;
+    aspect-ratio: auto;
+  }
+}

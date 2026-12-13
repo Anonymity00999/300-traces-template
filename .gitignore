@@ -4,3 +4,11 @@ dist/
 !.env.example
 .vercel/
 *.tsbuildinfo
+._*
+.DS_Store
+*.mov
+*.MOV
+*.mp4
+*.MP4
+app/data/.videos-update/
+materials/.catalog-update/

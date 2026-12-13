@@ -1,0 +1,532 @@
+1
+00:00:00,000 --> 00:00:13,200
+This is Hacker Public Radio Episode 4597, for 2026-03-17
+
+2
+00:00:13,200 --> 00:00:16,400
+Today's show is entitled, "UNIX Curio #2 - fgrep"
+
+3
+00:00:16,400 --> 00:00:20,040
+The host is Vance and the duration is 00:11:50
+
+4
+00:00:20,040 --> 00:00:22,080
+The flag is Clean, and the license is CC-BY-SA
+
+5
+00:00:22,080 --> 00:00:27,320
+The summary is "Searching without regular expressions"
+
+6
+00:00:40,000 --> 00:00:46,560
+Hi there, I'm Vance and welcome to Unix Curio number 2.
+
+7
+00:00:46,560 --> 00:00:53,360
+This series is dedicated to exploring little known and occasionally useful, trinkets lurking
+
+8
+00:00:53,360 --> 00:00:59,360
+in the dusty corners of Unix Lake operating systems.
+
+9
+00:00:59,360 --> 00:01:05,160
+Imagine, if you will, a Jane Austen novel about three sisters.
+
+10
+00:01:05,160 --> 00:01:09,360
+The first is well known and celebrated by everyone.
+
+11
+00:01:09,360 --> 00:01:16,160
+The second, while slightly smarter and more capable, is significantly less popular.
+
+12
+00:01:16,160 --> 00:01:22,800
+And the third languages in near-total isolation and obscurity.
+
+13
+00:01:22,800 --> 00:01:29,920
+These three sisters live on any Unix Lake system, and their names are Grepp, E-Grepp, and
+
+14
+00:01:29,920 --> 00:01:33,200
+F-Grepp.
+
+15
+00:01:33,200 --> 00:01:37,240
+I will assume that you are already familiar with Grepp.
+
+16
+00:01:37,240 --> 00:01:44,440
+Grepp works pretty much the same, except that she handles extended regular expression syntax.
+
+17
+00:01:44,440 --> 00:01:48,920
+The E is for extended.
+
+18
+00:01:48,920 --> 00:01:54,520
+When you're writing shell scripts intended to be portable, be careful to call E-Grepp if
+
+19
+00:01:54,520 --> 00:02:01,120
+your expression uses the plus symbol, question mark, vertical pipe symbol, or curly
+
+20
+00:02:01,120 --> 00:02:05,280
+braces as metacaractors.
+
+21
+00:02:05,280 --> 00:02:12,280
+Some versions of G-Neu-Grepp make no distinction between basic and extended regular expressions,
+
+22
+00:02:12,280 --> 00:02:19,600
+so you might be surprised when your script works on one system, but not another.
+
+23
+00:02:19,600 --> 00:02:26,400
+If you go to the POSIX-Grepp specification, linked from the show notes, you will find
+
+24
+00:02:26,400 --> 00:02:33,600
+a link to the specification page describing basic and extended regular expressions.
+
+25
+00:02:33,600 --> 00:02:38,440
+This might help you understand the difference between them and where you would need to use
+
+26
+00:02:38,440 --> 00:02:42,760
+Grepp or E-Grepp.
+
+27
+00:02:42,760 --> 00:02:48,840
+But our Unix Curio for today is poor unnoticed F-Grepp.
+
+28
+00:02:48,840 --> 00:02:54,280
+While the plainest sister of the three, she really doesn't deserve to be ignored, sometimes
+
+29
+00:02:54,280 --> 00:02:57,360
+she's exactly what you need.
+
+30
+00:02:57,400 --> 00:03:07,040
+The F in her name stands for either fixed string or fast, depending on who you ask.
+
+31
+00:03:07,040 --> 00:03:10,360
+She does not handle regular expressions at all.
+
+32
+00:03:10,360 --> 00:03:14,560
+The pattern she has given is taken literally.
+
+33
+00:03:14,560 --> 00:03:19,720
+This can be a great advantage when what you are searching for contains characters having
+
+34
+00:03:19,720 --> 00:03:25,920
+special meaning in a regular expression.
+
+35
+00:03:25,920 --> 00:03:32,080
+As an example, suppose that you have a directory full of code files and want to find
+
+36
+00:03:32,080 --> 00:03:37,320
+which files reference a particular array element.
+
+37
+00:03:37,320 --> 00:03:43,160
+If the language that these files are written in uses square brackets for array elements,
+
+38
+00:03:43,160 --> 00:03:47,040
+this won't be straightforward.
+
+39
+00:03:47,040 --> 00:03:53,440
+Regular expressions in Grepp treat a set of characters inside square brackets as representing
+
+40
+00:03:53,480 --> 00:03:58,960
+any one of the characters listed in that set.
+
+41
+00:03:58,960 --> 00:04:02,600
+Actually, it's a little bit more complicated than that.
+
+42
+00:04:02,600 --> 00:04:08,800
+You can look up bracket expressions in a reference about regular expressions if you want
+
+43
+00:04:08,800 --> 00:04:13,640
+the gory details.
+
+44
+00:04:13,640 --> 00:04:20,200
+To find text containing a literal set of square brackets with Grepp, you would need to escape
+
+45
+00:04:20,240 --> 00:04:25,000
+each square bracket with a backslash character.
+
+46
+00:04:25,000 --> 00:04:30,600
+You can see the show notes for an example of what I mean.
+
+47
+00:04:30,600 --> 00:04:35,960
+If what you're searching for contains other characters that are special to Grepp, you
+
+48
+00:04:35,960 --> 00:04:42,240
+would similarly need to put backslashes before these to force Grepp to search for the literal
+
+49
+00:04:42,240 --> 00:04:46,520
+characters instead.
+
+50
+00:04:46,560 --> 00:04:52,280
+This can get tedious if your search string has many non-alphanumeric characters and
+
+51
+00:04:52,280 --> 00:04:57,120
+you don't remember off the top of your head, which ones have special significance in
+
+52
+00:04:57,120 --> 00:05:02,000
+regular expressions.
+
+53
+00:05:02,000 --> 00:05:06,080
+Before anyone jumps into correct me, I should point out that there are other possible
+
+54
+00:05:06,080 --> 00:05:10,520
+ways to escape medicaractors in a regular expression.
+
+55
+00:05:10,520 --> 00:05:16,200
+A backslash is just the simplest approach, so that's what I'm describing.
+
+56
+00:05:16,200 --> 00:05:23,680
+Thankfully, there is an easier way to deal with these special characters.
+
+57
+00:05:23,680 --> 00:05:27,360
+Just use F-Grepp instead.
+
+58
+00:05:27,360 --> 00:05:33,760
+F-Grepp treats each character as simply representing itself.
+
+59
+00:05:33,760 --> 00:05:39,920
+You can therefore search for patterns including dot characters, square brackets, and
+
+60
+00:05:39,920 --> 00:05:42,560
+asterisks with abandon.
+
+61
+00:05:42,560 --> 00:05:46,240
+They will only match themselves.
+
+62
+00:05:46,240 --> 00:05:52,000
+Of course, you lose the flexibility of regular expressions, so F-Grepp isn't the right
+
+63
+00:05:52,000 --> 00:05:59,600
+tool for all occasions, but when you need it, it's there.
+
+64
+00:05:59,600 --> 00:06:05,000
+Where I most often find F-Grepp to be particularly handy is when searching through log files
+
+65
+00:06:05,000 --> 00:06:11,000
+for IP version for addresses.
+
+66
+00:06:11,000 --> 00:06:18,040
+With ordinary Grepp, a pattern containing an IPv4 address with dots would probably match
+
+67
+00:06:18,040 --> 00:06:23,600
+a bunch of addresses you're not interested in, because the dot medicaractor will match
+
+68
+00:06:23,600 --> 00:06:27,160
+any single character.
+
+69
+00:06:27,160 --> 00:06:34,040
+To make sure you only matched a literal dot, you would have to escape each one, or better
+
+70
+00:06:34,080 --> 00:06:40,280
+yet use F-Grepp.
+
+71
+00:06:40,280 --> 00:06:44,040
+While I was researching this episode, I discovered a capability all three of these
+
+72
+00:06:44,040 --> 00:06:49,520
+sisters have that previously I didn't fully appreciate.
+
+73
+00:06:49,520 --> 00:06:56,280
+You might be familiar with using the vertical pipe symbol with E-Grepp to match either
+
+74
+00:06:56,280 --> 00:07:01,000
+what is to the left of the symbol or to the right.
+
+75
+00:07:01,000 --> 00:07:09,840
+The similar thing can be accomplished by using a pattern list instead of a single pattern.
+
+76
+00:07:09,840 --> 00:07:16,600
+Anywhere that you would give a pattern to Grepp, E-Grepp, or F-Grepp, such as on the command
+
+77
+00:07:16,600 --> 00:07:25,240
+line or from a file, you can instead supply a list separated by new lines.
+
+78
+00:07:25,240 --> 00:07:35,560
+The utility will then match lines that match any of the patterns in the list.
+
+79
+00:07:35,560 --> 00:07:42,600
+So in my IP address example, I could feed a list of addresses to F-Grepp instead of just
+
+80
+00:07:42,600 --> 00:07:48,160
+one and get back all of the lines from the log file that matched any of the addresses
+
+81
+00:07:48,160 --> 00:07:51,400
+in the list.
+
+82
+00:07:51,400 --> 00:07:56,200
+You should note that to provide a pattern list on the command line, you will need to
+
+83
+00:07:56,200 --> 00:08:02,320
+enclose it in single or double quotation marks to prevent the shell from trying to execute
+
+84
+00:08:02,320 --> 00:08:08,440
+the command when you type a new line.
+
+85
+00:08:08,440 --> 00:08:13,240
+But what about the claim that F-Grepp is fast?
+
+86
+00:08:13,240 --> 00:08:19,600
+On many systems, including those with canoe utilities, there is just one single binary
+
+87
+00:08:19,640 --> 00:08:28,320
+that changes its behavior depending on whether it is called as Grepp, E-Grepp, or F-Grepp.
+
+88
+00:08:28,320 --> 00:08:34,480
+This is actually in line with the POSIX standard, which seeks to move away from E-Grepp
+
+89
+00:08:34,480 --> 00:08:39,360
+and F-Grepp in favor of a single Grepp command.
+
+90
+00:08:39,360 --> 00:08:47,920
+This Grepp command takes the Hiphon uppercase E option for using extended regular expressions
+
+91
+00:08:47,920 --> 00:08:56,720
+and the Hiphon uppercase F option for doing fixed string searches.
+
+92
+00:08:56,720 --> 00:09:05,200
+Back in 2010, when I first wrote this article, I tested Grepp against F-Grepp for speed.
+
+93
+00:09:05,200 --> 00:09:10,820
+I found that when specifying a single pattern on the command line with the GNU version,
+
+94
+00:09:10,820 --> 00:09:16,280
+F-Grepp wasn't really any faster than Grepp.
+
+95
+00:09:16,280 --> 00:09:21,280
+The main overhead that is saved with F-Grepp is the effort necessary to compile the regular
+
+96
+00:09:21,280 --> 00:09:25,920
+expression before the searching starts.
+
+97
+00:09:25,920 --> 00:09:33,200
+However, when I tried using the Hiphon lowercase F option to specify a file containing
+
+98
+00:09:33,200 --> 00:09:43,040
+a list of a couple dozen patterns, F-Grepp could consistently produce a 20% time savings.
+
+99
+00:09:43,040 --> 00:09:49,560
+One systems where Grepp and F-Grepp are different binaries, there can potentially be a
+
+100
+00:09:49,560 --> 00:09:57,240
+more dramatic difference in speed and even memory usage.
+
+101
+00:09:57,240 --> 00:10:04,000
+I hope you'll excuse me for going a little bit off topic, but I wanted to briefly touch
+
+102
+00:10:04,000 --> 00:10:07,600
+on pro-compatible regular expressions.
+
+103
+00:10:07,680 --> 00:10:13,880
+I already talked about the basic and extended regular expressions, and the differences that
+
+104
+00:10:13,880 --> 00:10:19,640
+are between them, pro-compatible regular expressions add some extra capabilities beyond
+
+105
+00:10:19,640 --> 00:10:24,760
+what extended regular expressions are able to do.
+
+106
+00:10:24,760 --> 00:10:30,760
+These are supported by several programming languages, not just Pearl, and the GNU version
+
+107
+00:10:30,760 --> 00:10:34,480
+of Grepp can also be told to use them.
+
+108
+00:10:35,480 --> 00:10:42,560
+However, they are not part of the POSIC standard, and other Grepp implementations typically
+
+109
+00:10:42,560 --> 00:10:44,960
+do not understand them.
+
+110
+00:10:44,960 --> 00:10:54,000
+So it is good idea to avoid them when writing a shell script intended to be portable.
+
+111
+00:10:54,000 --> 00:11:01,520
+When you're writing a script in Pearl, Python, or another language that supports them, before
+
+112
+00:11:01,600 --> 00:11:07,520
+using these pro-compatible regular expressions, it's advisable to investigate which versions
+
+113
+00:11:07,520 --> 00:11:12,720
+of the language support them, and whether support is built in or provided by an additional
+
+114
+00:11:12,720 --> 00:11:15,840
+library.
+
+115
+00:11:15,840 --> 00:11:22,040
+Then you can advise potential users what they need to have to run your script, or you
+
+116
+00:11:22,040 --> 00:11:31,480
+might instead decide to use a type of regular expression that has wider support.
+
+117
+00:11:31,480 --> 00:11:37,720
+Getting back to our hypothetical Austin novel, the neglected sister would probably be driven
+
+118
+00:11:37,720 --> 00:11:44,320
+to a bad end, to be only spoken of afterward in hushed whispers.
+
+119
+00:11:44,320 --> 00:11:46,320
+Don't let that happen.
+
+120
+00:11:46,320 --> 00:11:52,320
+Whenever you need to search for a string, but don't require the power of regular expressions,
+
+121
+00:11:52,320 --> 00:11:56,600
+get into the habit of calling on F-Grepp.
+
+122
+00:11:56,600 --> 00:12:02,680
+She can be very helpful and deserves more intention than she gets.
+
+123
+00:12:02,680 --> 00:12:07,120
+You'll save yourself the trouble of worrying about medic characters, and maybe some running
+
+124
+00:12:07,120 --> 00:12:10,920
+time as well.
+
+125
+00:12:10,920 --> 00:12:16,360
+Thanks for listening, and keep an eye out for our next Unix Curio, which will be about
+
+126
+00:12:16,360 --> 00:12:21,920
+the base name utility here on Hacker Public Radio.
+
+127
+00:12:21,920 --> 00:12:27,880
+If you have a question, or a suggestion for a future topic, please comment on this episode
+
+128
+00:12:27,880 --> 00:12:29,200
+on the HPR website.
+
+129
+00:12:30,000 --> 00:12:35,560
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+
+130
+00:12:35,960 --> 00:12:39,600
+Today's show was contributed by a HPR listener like yourself.
+
+131
+00:12:39,600 --> 00:12:46,800
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+
+132
+00:12:47,240 --> 00:12:58,360
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+
+133
+00:12:58,360 --> 00:13:08,680
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.
+

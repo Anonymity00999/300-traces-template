@@ -1,0 +1,114 @@
+# 300 条痕迹 · 维护指南
+
+## 日常入口
+
+在含有 `package.json` 的目录中操作。使用 Node.js 24.x。前两个命令可直接运行，默认只读，不访问远端。
+
+| 要做的事 | 运行命令 |
+| --- | --- |
+| 看七天素材数、出处缺项和视频空位 | `node scripts/maintain.mjs` |
+| 单独看主片和两支彩蛋的地址 | `node scripts/videos.mjs` |
+| 修改后更新清单中的统计与视频字段 | `node scripts/maintain.mjs --refresh` |
+| 核对清单与代码，发现不一致时报错 | `node scripts/maintain.mjs --check` |
+| 在本机试改页面 | 首次安装用 `npm ci`，然后 `npm run dev` |
+| 发布前依次验证内容、编译、交互和浏览器布局 | `npm run test:release` |
+
+`--refresh` 只合并可计算的字段。挑选公开文件、复核来源和许可、维护 `publicAssetFiles` 仍需逐项处理。统计可播放数量时检查链接配置，外站的实际可用性需要另测。更改后审阅差异，避免把无关资料放进 `public/`。
+
+## 两种工作副本
+
+[GitHub 模板](https://github.com/Anonymity00999/300-traces-template)与正式站共享阅读器、数据结构、公开素材及主要接口。模板默认请求部署者自己的同源 API，不带原站存储配置。只读展示可直接使用静态构建。跨设备进度、投稿、审核和反馈需要独立的服务端与存储。完整维护包另含原站配置和内部资料，保存在私有工作区。
+
+修改前记下上一个可用版本的 `releaseId`，保留对应源码、锁文件、构建产物和部署入口。每次只处理一组相关改动。改源文件后重新构建，直接修改 `dist/` 会在下次构建时丢失。
+
+## 换主片或两个彩蛋的链接
+
+运行 `node scripts/videos.mjs` 查看现有入口。先在未登录的浏览器里确认每个视频的片名、版本和可见性。使用正式视频页地址，去掉分享跟踪参数。
+
+| 选项 | 对应入口 | 配置位置 |
+| --- | --- | --- |
+| `--main` | 正式主片的哔哩哔哩视频页 | [film-entrance.ts](app/data/film-entrance.ts) 的 `MAIN_BILIBILI_URL` |
+| `--vimeo` | 同一主片的 Vimeo 视频页 | 同文件的 `MAIN_VIMEO_URL` |
+| `--one` | 彩蛋一《蓝调时刻纯享》 | [scratch-films.ts](app/data/scratch-films.ts) 的 `film-one` |
+| `--two` | 彩蛋二《在海边哼歌》 | 同文件的 `film-two` |
+
+只传需要改的选项。把下例引号中的文字换成实际地址，先预览。核对无误后去掉 `--dry-run` 再运行一次，随后重新列出入口并核对文件差异。没有正式链接的入口保持空白。彩蛋 ID 关联已有阅读记录，避免互换或改名。
+
+```sh
+node scripts/videos.mjs --main '主片哔哩哔哩地址' --dry-run
+node scripts/videos.mjs --one '彩蛋一地址' --two '彩蛋二地址' --dry-run
+node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
+```
+
+修改视频后运行 `node scripts/maintain.mjs --refresh`。脚本只写本地配置，每个文件单独替换。发生中断时先重新查看全部入口。工具不上传视频或发布网站。
+
+两条主片线路齐备时，中文默认打开哔哩哔哩，英文默认使用 Vimeo。分别测试切换、哔哩哔哩外链和 Vimeo 嵌入播放。若剪辑或时长变化，连同 [播放器](app/film-player.tsx)、[同步逻辑](app/film-logic.ts)、[描述时间轴](app/data/film-description.ts)、[字幕与文字稿](public/accessibility/transcripts/) 和 [双语描述音轨](public/accessibility/film-description/) 一起更新，核对片头、拖动后和片尾是否同步。
+
+## 修改中英文文字
+
+- 常用界面文字在 [page-copy.ts](app/page-copy.ts)。找不到时按原句搜索 `app/`。若刷新后又出现旧文案，查 `editableKeys`、[公开快照](app/data/public-snapshot.json) 的 `settings` 和 [设置加载逻辑](app/use-archive-data.ts) 中的 `/api/site-settings`。
+- 先看 [文案约定](AGENTS.md)。同步处理两种语言、按钮的读屏名称和删除后遗留的空容器。保留原话、专名、出处及有意的语言差异。维护说明留在文档中。
+- 痕迹正文在 `app/data/trace-data-0.json` 至 `trace-data-2.json`，英文标题见 [title-translations.ts](app/data/title-translations.ts)。更正原记录时保留 `sourceId`，避免断开阅读记录。按实有条目维护，不为凑满 300 条补写缺失内容。
+
+## 维护七天的图像、声音和版权
+
+按 [日期配置](app/data/archive-config.ts) 逐日核对 2026 年 3 月 16 日至 22 日。每项用唯一且稳定的 `id`，填写展示日期 `date`、原始日期 `sourceDate`、日期依据 `dateBasis`、来源名称和原始页面 `sourceUrl`。
+
+**图像**　新增条目放在 [period-image-additions.json](app/data/period-image-additions.json)，获准使用的文件放在 `public/period-images/`。旧条目也可能在 [period-images.ts](app/data/period-images.ts)。分清拍摄、事件发生、事件开始和发布日期。填写中英文图注、替代文字及署名。若英文未更新，检查 `PERIOD_IMAGE_ENGLISH` 的同名 ID 和来源译名表。
+
+**声音**　在 [period-audio.ts](app/data/period-audio.ts) 填写出版或播出日期、双语标题和简介。在 [media-alternatives.ts](app/data/media-alternatives.ts) 用同一 ID 和来源地址填写可访问内容，如实区分节目简介、预告、逐字稿和声音描述。
+
+- 仅确认来源页时保留来源链接，省略播放和下载字段。
+- 使用发布方音频流时填写 `publisherStream.url` 与 `evidenceUrl`，按 [媒体校验](app/media.ts) 核对域名和实际播放来源。
+- 许可允许本地提供的文件放入 `public/period-audio/`，按许可范围设置 `playbackUrl` 和 `downloadUrl`。核对作者、许可名称、许可链接和双语改动说明，并展开[来源 / Credits](app/media-credits.tsx) 查看实际显示。
+
+素材核对后才设为 `approved`。`candidate` 只影响列表展示，`public/` 文件仍可能直接访问，前端数据也可能随构建分发。未获授权的素材、授权凭证、密钥和参与者私密资料留在公开包之外。
+
+## 前后端各改哪里
+
+| 需求 | 主要入口 | 改后检查 |
+| --- | --- | --- |
+| 版式、首屏、导航 | [全局样式](app/globals.css)、[样式模块](app/styles/)、[首屏](app/film-player.tsx)、[导航](app/reader-header.tsx) | 中英文、触屏、放大字号和键盘焦点 |
+| 阅读与跨设备进度 | [本机记录](app/use-reading-progress.ts)、[合并服务](server/progress-service.ts)、[进度接口](api/progress.ts) | 两台设备并发、断网重试、空响应和旧版本导入 |
+| 个人导出 | [导出逻辑](app/reader-export.ts)、[数据结构](app/participant-data.ts) | 保留稳定 ID 和四个顶层字段，使用虚构记录往返检查 |
+| 投稿与审核 | [观众表单](app/contributions.tsx)、[审核页](app/contribution-review.tsx)、[路由](vercel.json) | 只在独立测试环境验证投稿、审批、撤回与权限 |
+| 版本与回退 | [构建清单](build/release-files.ts)、[版本核验](scripts/verify-release.mjs) | 文件、记录总数、数据摘要、线上入口与上版部署 |
+
+### 部署与数据
+
+1. Vercel 使用仓库根目录的 `vercel.json`，构建命令为 `npm run build:vercel`，输出到 `dist`。本机 `npm run start` 只提供静态预览。
+2. 自行部署时配置自己的私有 Blob。只在服务端设置 `BLOB_READ_WRITE_TOKEN` 与独立的 `ARCHIVE_ADMIN_KEY`。不将值写入 Git、浏览器变量或日志。公开入口可设置 `VITE_PUBLIC_ARCHIVE_URL`。同源部署让 `VITE_ARCHIVE_API_BASE` 保持空白。模板的分享图使用站内路径，正式对外分享前为两个 HTML 入口核对完整的封面网址。
+3. 正式发布后用无登录窗口复核首页、`/instruction-library`、`/watch-room`、`/review` 和 `/api/health`。管理页面可打开与具有审批权限是两件事。线上只读检查不能证明已完成真实写入。
+4. 阅读足迹有浏览器记录与云端同步两层。更改保存期之前，先确定起算日、既有记录、退出或删除方式、备份到期与旧设备重连策略，并在测试环境验证。不承诺永久保存或精确到期删除。
+
+## 本地验收与回退
+
+使用 Node.js 24.x、npm 和 Google Chrome。新副本或依赖变更后先运行 `npm ci`。用 `npm run dev` 预览改动，再执行以下命令。
+
+```sh
+npm run test:release
+npm run start
+```
+
+`test:release` 依次检查内容、类型和单元测试，构建并核对版本，再跑本地浏览器测试。`start` 预览构建结果。清点素材时区分候选和已展示数量，核对 [素材清单](materials/catalog.json)。遇到数量或链接断言失败，先核实来源及预期变动，保留有效校验。
+
+- 用手机和桌面宽度切换语言，检查七日图片、出处和声音。试播、暂停、跨日和播放主片，确认音轨不会重叠。
+- 用两份独立测试记录各试一个彩蛋。检查刮开 42% 后揭晓、旋转屏幕不丢进度、键盘直接揭晓和刷新后仍保留选择。
+- 用键盘打开工具菜单及弹窗，关闭后检查焦点。验证阅读记录和导出时只用虚构数据。静态预览和模拟接口无法验证真实外站播放、跨设备同步或线上存储。
+
+发布获准后，对照 `dist/version.json` 与站点 `/version.json` 的 `releaseId` 和 `sourceHash`。若托管平台构建产生不同版本号，逐项比对上传源文件、线上 `sourceFiles` 和 `datasetHash`，记录差异后再判定。复查首屏、主片、彩蛋和阅读入口。发现阻断问题时，由有权限的维护者切回上一个已验收的部署，再核对版本和上述功能。代码回退时保留期间新增的阅读、参与和反馈数据，数据恢复另行评估。
+
+## 提交公开模板
+
+先审阅拟公开的源代码和素材，排除私有部署绑定、原片、后台文档、密钥和参与记录。历史文档记录当时的设计。当前验收以本指南和自动化测试为准。`functions/` 和 `worker/` 是历史兼容实现，常规 Vercel 发布不部署这两处。
+
+`npm run test:release` 通过后，逐项暂存已复核的改动，执行下列检查。校验清单按 Git 暂存区生成。每次重新暂存文件后需重新生成。命令只在本地操作，不提交、不推送、不发布。
+
+```sh
+git diff --cached --stat
+node scripts/checksums.mjs --write
+git add checksums.sha256
+node scripts/checksums.mjs
+```
+
+更新 GitHub 只代表仓库同步。正式站发布单独核对部署目标和域名。

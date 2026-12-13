@@ -1,0 +1,42 @@
+/* Keep these focus, language and motion rules last, including on narrow screens. */
+/* Reader-surface safeguards: generous touch targets, a quieter clock, and a clear original-language fallback. */
+.language-switch,
+.quiet-link,
+.feedback-header-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+.feedback-dialog:focus {
+  outline: none;
+}
+.trace-excerpt.is-original {
+  color: var(--muted);
+}
+.translation-origin {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--faint);
+  font-family: var(--archive-font-ui);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.surreal-clock-field {
+  opacity: 0.11;
+}
+.media-entrance {
+  z-index: 1;
+}
+@media (max-width: 580px) {
+  .language-switch,
+  .quiet-link,
+  .feedback-header-entry {
+    min-height: 36px;
+    font-size: 10px;
+  }
+  .surreal-clock-field {
+    opacity: 0.08;
+  }
+}

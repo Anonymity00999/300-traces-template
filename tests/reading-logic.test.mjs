@@ -1,9 +1,72 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { traceId,traceIsRead,traceCandidates,nextDistinctId,nextTraceId,periodSelection,hasTraceExcerpt,translationFor } from "../app/reading-logic.ts";
+import { readFile, readdir } from "node:fs/promises";
+import { traceId,traceIsRead,traceCandidates,nextDistinctId,nextTraceId,ensurePeriodImage,periodImageSelection,periodSelection,hasTraceExcerpt,translationFor } from "../app/reading-logic.ts";
+import { PERIOD_IMAGES } from "../app/data/period-images.ts";
+import { createHash } from "node:crypto";
 
 const traces=Array.from({length:8},(_,i)=>({id:i+1,sourceId:`source-${i+1}`,type:i===7?"idea":"article",title:`Article ${i+1}`,excerpt:"A real excerpt",sourceUrl:`https://example.com/${i+1}`}));
+test("storage hydration cannot consume two initial images before either is rendered",()=>{
+  const pool=[{id:"a"},{id:"b"},{id:"c"}];
+  const first=ensurePeriodImage(pool,new Set(),{currentId:null,cycleIds:[]});
+  assert.equal(first.cycleIds.length,1);
+  assert.equal(ensurePeriodImage(pool,new Set([first.currentId]),first),first);
+  assert.deepEqual(ensurePeriodImage([],new Set(),first),{currentId:null,cycleIds:[]});
+});
+test("each of the seven days has at least seven distinct bilingual images with local assets and exact source dates",async()=>{
+  const images=PERIOD_IMAGES.filter(image=>image.status==="approved");
+  assert.equal(new Set(images.map(image=>image.id)).size,images.length);
+  const hashes=new Set();
+  for(const image of images){
+    assert.equal(image.date,image.sourceDate);
+    assert.match(image.sourceUrl,/^https:\/\//);
+    assert.ok(image.caption && image.captionEn && image.alt && image.altEn);
+    assert.match(image.imageUrl,/^\/period-images\//);
+    const bytes=await readFile(new URL(`../public${image.imageUrl}`,import.meta.url));
+    const isPNG=bytes.subarray(0,8).toString("hex")==="89504e470d0a1a0a";
+    const isJPEG=bytes.subarray(0,3).toString("hex")==="ffd8ff";
+    const isWebP=bytes.toString("ascii",0,4)==="RIFF" && bytes.toString("ascii",8,12)==="WEBP";
+    assert.ok((isPNG && image.imageUrl.endsWith(".png")) || (isJPEG && /\.jpe?g$/.test(image.imageUrl))
+      || (isWebP && image.imageUrl.endsWith(".webp")), `image file type must match URL: ${image.id}`);
+    const hash=createHash("sha256").update(bytes).digest("hex");
+    assert.ok(!hashes.has(hash),`duplicate image bytes: ${image.id}`);hashes.add(hash);
+  }
+  for(let day=16;day<=22;day++)assert.ok(images.filter(image=>image.date===`2026-03-${day}`).length>=7);
+  assert.equal(images.some(image=>image.id==="tehran-nowruz-flowers-2026-03-19"),false);
+});
+test("the Jurong dragon dance retains the exact credited photograph in one correctly named PNG",async()=>{
+  const directory=new URL("../public/period-images/",import.meta.url);
+  const names=(await readdir(directory)).filter(name=>name.startsWith("dragon-dance-2026-03-20"));
+  assert.deepEqual(names,["dragon-dance-2026-03-20.png"]);
+  const photo=PERIOD_IMAGES.find(i=>i.id==="dragon-dance-2026-03-20");
+  assert.equal(photo.imageUrl,"/period-images/"+names[0]);
+  const bytes=await readFile(new URL(names[0],directory));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),
+    "5024d28b74e0a3818e5f72deedbaf6bf5025defa4a754fab14623de3fbb5d51e");
+});
+test("image refresh leaves the last unread card even before its seen effect commits",()=>{
+  const pool=[{id:"a"},{id:"b"},{id:"c"}];
+  const next=periodImageSelection(pool,new Set(["a","b"]),{currentId:"c",cycleIds:["c"]},()=>0);
+  assert.notEqual(next.currentId,"c");
+});
+test("image draws finish every daily cycle without early repeats, including batched clicks and returning visitors",()=>{
+  const pool=Array.from({length:8},(_,i)=>({id:`image-${i}`}));
+  for(const seen of [new Set(),new Set(pool.map(x=>x.id))]) {
+    let state={currentId:null,cycleIds:[]};
+    for(let cycle=0;cycle<5;cycle++) {
+      const ids=[];
+      for(let i=0;i<pool.length;i++){const last=state.currentId;state=periodImageSelection(pool,seen,state,()=>0);assert.notEqual(state.currentId,last);ids.push(state.currentId);}
+      assert.equal(new Set(ids).size,pool.length);
+    }
+  }
+});
+test("image draws prioritise not-yet-encountered images and handle empty, single and switched-day pools",()=>{
+  const pool=[{id:"a"},{id:"b"},{id:"c"}];
+  assert.equal(periodImageSelection(pool,new Set(["a","b"]),{currentId:"a",cycleIds:["a"]},()=>0).currentId,"c");
+  assert.deepEqual(periodImageSelection([],new Set(),{currentId:"a",cycleIds:["a"]}),{currentId:null,cycleIds:[]});
+  assert.equal(periodImageSelection([{id:"a"}],new Set(),{currentId:"a",cycleIds:["a"]}).currentId,"a");
+  assert.equal(periodImageSelection([{id:"other-day"}],new Set(),{currentId:"a",cycleIds:["a"]}).currentId,"other-day");
+});
 test("the seven article entries can be encountered without an early repeat",()=>{
   const seen=new Set(),read=new Set();let current="";
   for(let i=0;i<7;i++) {
@@ -74,11 +137,12 @@ test("prepared data preserves supplied English titles and brightness does not er
   assert.doesNotMatch(shader,/vec3\(1\.,\.974,\.903\)/);
 });
 test("main film defaults by language and only mounts Vimeo on its selected path",async()=>{
-  const source=await readFile(new URL("../app/trace-archive.tsx",import.meta.url),"utf8");
-  const entrance=source.slice(source.indexOf("function MediaEntrance("),source.indexOf("function RelatedLinksSection("));
-  assert.match(entrance,/影像即将抵达/);
+  const entrance=await readFile(new URL("../app/film-player.tsx",import.meta.url),"utf8");
+  assert.match(entrance,/className="media-status".*text\.mediaUnavailable/);
+  assert.doesNotMatch(entrance,/影像即将抵达|coming to Bilibili/);
   assert.match(entrance,/href=\{bilibiliVideoUrl\}/);
-  assert.match(entrance,/locale === "en" \? "vimeo" : "bilibili"/);
+  assert.match(entrance,/preferredFilmRoute\(locale, vimeoUrl, bilibiliVideoUrl\)/);
+  assert.match(entrance,/bilibiliVideoUrl && <button/);
   assert.match(entrance,/route === "vimeo" && embed/);
   assert.match(entrance,/event.source !== iframe.current\?\.contentWindow/);
   assert.doesNotMatch(entrance,/<video|zhihuVideoUrl/);
@@ -94,13 +158,14 @@ test("desktop depth and dated reading layout do not override the mobile surface"
   assert.match(css,/\.trace-card h3 \{ max-width:720px; font-size:clamp\(24px,2\.15vw,31px\)/);
   assert.doesNotMatch(css,/held-arrival/);
 });
-test("the dated image and article stages keep stable geometry while content changes",async()=>{
+test("dated images keep their ratio while articles can grow without clipping titles or actions",async()=>{
   const css=await readFile(new URL("../app/held-water.css",import.meta.url),"utf8");
   assert.match(css,/period-image-stack \{ position:relative; align-self:start; width:100%; min-height:0; aspect-ratio:4 \/ 3/);
   assert.match(css,/period-image-stack > \.period-image-primary \{ position:absolute; inset:0;[^}]*aspect-ratio:auto/);
-  assert.match(css,/@media \(min-width:761px\)[\s\S]*period-fragments \{[^}]*grid-template-rows:repeat\(3,150px\)[^}]*height:450px/);
-  assert.match(css,/period-fragment-main strong \{[^}]*-webkit-line-clamp:2/);
+  assert.match(css,/@media \(min-width:761px\)[\s\S]*period-fragments \{[^}]*grid-auto-rows:minmax\(150px,auto\)[^}]*min-height:450px/);
+  assert.match(css,/period-fragment-main strong \{[^}]*display:block;[^}]*overflow-wrap:anywhere/);
+  assert.doesNotMatch(css,/period-fragments \{[^}]*overflow:hidden/);
   assert.match(css,/period-fragment-main \.period-fragment-excerpt \{[^}]*-webkit-line-clamp:1/);
   assert.match(css,/period-timeline-date \{[^}]*white-space:nowrap;[^}]*word-break:keep-all/);
-  assert.match(css,/@media \(max-width:760px\)[\s\S]*period-fragments \{[^}]*grid-template-rows:repeat\(3,180px\)[^}]*height:540px/);
+  assert.match(css,/@media \(max-width:760px\)[\s\S]*period-fragments \{[^}]*grid-auto-rows:minmax\(180px,auto\)[^}]*min-height:540px/);
 });

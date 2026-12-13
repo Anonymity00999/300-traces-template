@@ -139,9 +139,9 @@ test("soft material fields do not intercept input or leave a second clock runnin
   const css=await readFile(new URL("../app/held-water.css",import.meta.url),"utf8");
   const page=await readFile(new URL("../app/trace-archive.tsx",import.meta.url),"utf8");
   assert.match(css,/period-sound-layer\)::before[^}]*pointer-events:none[^}]*mask-image:linear-gradient/);
-  assert.match(page,/<SurrealClockField active=\{false\} \/>/);
-  assert.match(page,/if \(!active \|\| window\.matchMedia/);
-  assert.match(page,/if \(!active\) return null/);
+  assert.doesNotMatch(page,/<SurrealClockField|className="surreal-clock-field"/);
+  const startup=await readFile(new URL("../app/reader-clock.tsx",import.meta.url),"utf8");
+  assert.match(startup,/cancelAnimationFrame/);
 });
 
 test("scent uses the existing clock lifecycle and does not add a network or input layer", async () => {

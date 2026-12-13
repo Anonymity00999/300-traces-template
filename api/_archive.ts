@@ -217,23 +217,6 @@ function publicWitness(item: ApprovedWitness): PublicCommunityIndex["traces"][nu
   };
 }
 
-function publicGuestbook(item: ApprovedGuestbook): PublicCommunityIndex["guestbook"][number] {
-  return {
-    id: item.id,
-    schemaVersion: item.schemaVersion,
-    recordKind: "guestbook",
-    message: item.message,
-    ...(item.name ? { name: item.name } : {}),
-    ...(item.url ? { url: item.url } : {}),
-    ...(item.title ? { title: item.title } : {}),
-    ...(item.excerpt ? { excerpt: item.excerpt } : {}),
-    ...(item.publishedAt ? { publishedAt: item.publishedAt } : {}),
-    ...(item.sourceLabel ? { sourceLabel: item.sourceLabel } : {}),
-    createdAt: item.createdAt,
-    status: item.status,
-  };
-}
-
 function publicEvent(item: ApprovedEvent): PublicCommunityIndex["events"][number] {
   return {
     id: item.id,

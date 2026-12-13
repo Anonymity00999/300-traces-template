@@ -1,0 +1,83 @@
+.contribution-dialog {
+  max-width: 38rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.contribution-dialog form {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+.contribution-dialog label {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  color: #314e56;
+}
+.contribution-dialog input,
+.contribution-dialog select,
+.contribution-dialog textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #99aaab;
+  border-radius: 2px;
+  background: #f4f2eb;
+  color: #263f46;
+  font: inherit;
+}
+.contribution-dialog textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+.contribution-dialog form > .read-button {
+  justify-self: start;
+  margin-top: 1rem;
+  min-height: 44px;
+}
+.contribution-error {
+  color: #873c32;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.contribution-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.contribution-receipt p {
+  flex-basis: 100%;
+  color: #294b52;
+}
+.week-contributions {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #b6c4c3;
+  scroll-margin-top: 6rem;
+}
+.week-contributions h3 {
+  margin: 0 0 1rem;
+}
+.contribution-dialog :focus-visible {
+  outline: 2px solid #245966;
+  outline-offset: 4px;
+}
+@media (max-width: 540px) {
+  .contribution-dialog {
+    padding: 1.5rem 1.2rem;
+    max-height: calc(100dvh - 1rem);
+  }
+  .contribution-dialog h2 {
+    padding-right: 1.5rem;
+  }
+  .contribution-dialog input,
+  .contribution-dialog select,
+  .contribution-dialog textarea {
+    font-size: 1rem;
+  }
+}

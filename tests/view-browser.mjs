@@ -1,0 +1,306 @@
+// Run from a clean build: node tests/view-browser.mjs [dist] [optional comparison dist]
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { serve } from "./serve-build.mjs";
+const [target = "dist", reference] = process.argv.slice(2);
+const widths = (process.env.VIEW_WIDTHS || "320,390,768,1440").split(",").map(Number);
+async function isolate(context, origin, locale) {
+  await context.addInitScript((lang) => {
+    localStorage.setItem("trace-archive-locale-v1", lang);
+    localStorage.setItem("trace-archive-passport-v1", "offline-view-check-pass");
+    Math.random = () => 0.3729;
+    Object.defineProperty(window, "Translator", {
+      value: undefined,
+      configurable: true,
+    });
+  }, locale);
+  await context.route("**/*", (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin !== origin) return route.abort("blockedbyclient");
+    if (!url.pathname.startsWith("/api/")) return route.continue();
+    if (req.method() === "POST" && url.pathname === "/api/contributions") {
+      const { id } = req.postDataJSON();
+      return route.fulfill({
+        status: 201,
+        json: { id, accepted: true, createdAt: "2026-03-20T10:00:00Z" },
+      });
+    }
+    if (req.method() === "POST" && url.pathname === "/api/guestbook")
+      return route.fulfill({ status: 201, json: { ok: true } });
+    const mocks = {
+      "/api/progress": { found: true, ids: [], readingTime: {} },
+      "/api/contributions": { items: [] },
+      "/api/community": { traces: [], guestbook: [], events: [], media: [] },
+    };
+    return route.fulfill({ json: mocks[url.pathname] || {} });
+  });
+}
+
+async function inspect(browser, origin, width, locale) {
+  const mobile = width < 500;
+  const context = await browser.newContext({
+    viewport: { width, height: width === 320 ? 568 : 900 },
+    hasTouch: mobile,
+    isMobile: mobile,
+    serviceWorkers: "block",
+    reducedMotion: "reduce",
+  });
+  try {
+    await isolate(context, origin, locale);
+    const page = await context.newPage();
+    const issues = [];
+    page.on("pageerror", (err) => issues.push(err.message));
+    page.on("response", (r) => {
+      if (r.status() >= 400) issues.push(r.status() + " " + new URL(r.url()).pathname);
+    });
+    page.setDefaultTimeout(7000);
+    const snapshots = {},
+      boxes = {};
+    async function capture(name, selector) {
+      const region = page.locator(selector);
+      await region.waitFor({
+        state: selector === ".archive-footer" ? "attached" : "visible",
+      });
+      const details = await region.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          text: element.innerText.replace(/\s+/g, " ").trim(),
+          bounds: [rect.left, rect.top + scrollY, rect.width, rect.height],
+          overflow: Math.max(
+            document.documentElement.scrollWidth - innerWidth,
+            element.getAttribute("role") === "dialog" ? element.scrollWidth - element.clientWidth : 0,
+          ),
+        };
+      });
+      assert.ok(details.overflow <= 1, `${width} ${locale} ${name}: overflow ${details.overflow}px`);
+      snapshots[name] = details.text;
+      boxes[name] = details.bounds;
+    }
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
+    await page.locator(".archive-shell.is-ready").waitFor();
+    await page.locator(".period-image-primary img").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const zh = locale === "zh";
+    const header = page.locator(".header-tools");
+    const names = zh
+      ? ["EN", "阅读凭证", "指令", "投稿", "现场二维码", "反馈", "无障碍设置"]
+      : [
+          "中文",
+          "Reading pass",
+          "Instruction",
+          "Contribute",
+          "On-site QR",
+          "Feedback",
+          "Accessibility settings",
+        ];
+    const menu = header.locator(".reader-tools");
+    const toggle = menu.locator("summary");
+    const panel = menu.locator(".reader-tools-panel");
+    assert.ok(await toggle.isVisible());
+    assert.equal(await panel.isVisible(), false);
+    for (const i of [0, 6]) {
+      assert.ok(await header.getByRole("button", { name: names[i], exact: true }).isVisible());
+    }
+    await toggle.press("Enter");
+    await panel.waitFor();
+    assert.equal(await panel.getByRole("button").count(), 5);
+    for (let i = 1; i <= 5; i++) {
+      const button = panel.getByRole("button", { name: names[i], exact: true });
+      assert.ok(await button.isVisible());
+      assert.equal(
+        await button.evaluate((e, n) => e === e.parentElement.querySelectorAll("button")[n], i - 1),
+        true,
+      );
+    }
+    await capture("tools", ".reader-tools-panel");
+    await panel.locator("button").first().press("Escape");
+    assert.ok(await toggle.evaluate((e) => e === document.activeElement && !e.parentElement.open));
+    assert.equal(await page.locator("h1").count(), 1);
+    const title = page.locator("#media-entrance-heading");
+    assert.match(await title.innerText(), zh ? /为三月的第三个星期/ : /Bearing witness/);
+    const titleBox = await title.boundingBox();
+    assert.ok(titleBox.y + titleBox.height < page.viewportSize().height);
+    const jump = page.locator(".film-reading-link");
+    assert.ok(await jump.isVisible());
+    const cover = await page.locator(".media-entrance").evaluate((e) => getComputedStyle(e).backgroundImage);
+    assert.match(cover, /\/media\/ocean-video-still-background\.jpg/);
+    await jump.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "encounter-heading");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    for (const selector of [".site-header", ".intro-block", ".encounter-section", ".archive-footer"])
+      await capture(selector, selector);
+    snapshots.headerNames = await header.ariaSnapshot();
+    snapshots.reading = await page.locator(".encounter-section").ariaSnapshot();
+    assert.equal(await page.locator(".trace-card").getByRole("button").count(), 0, "No extra read toggle");
+    async function checkFooter(language) {
+      const section = page.locator(".country-acknowledgement");
+      const reference = page.locator('a[href="https://www.indigenous.gov.au/acknowledgement-country"]');
+      if (language === "zh") {
+        assert.equal(await section.count(), 0);
+        assert.equal(await page.locator(".country-flag-pair, .country-flag-mark").count(), 0);
+        assert.equal(await reference.count(), 0);
+        assert.equal(await page.locator("#scratch-films + .archive-footer").count(), 1);
+        assert.doesNotMatch(await page.locator("main").innerText(), /Gadigal Country|原住民土地致意/);
+        return;
+      }
+      assert.equal(
+        await page.locator("#scratch-films + .country-acknowledgement + .archive-footer").count(),
+        1,
+      );
+      assert.equal(await section.getByRole("heading").innerText(), "Acknowledgement of Country");
+      assert.match(await section.innerText(), /This website was built on Gadigal Country/);
+      assert.equal(await section.getByRole("img").count(), 2);
+      assert.ok(await reference.isVisible());
+    }
+    await checkFooter(locale);
+    if (!zh) await capture(".country-acknowledgement", ".country-acknowledgement");
+    const first = await page.locator(".trace-card .open-button").getAttribute("href");
+    assert.match(first, /^https:\/\//);
+    await page.locator(".encounter-section > .draw-button").click();
+    assert.notEqual(await page.locator(".trace-card .open-button").getAttribute("href"), first);
+    await capture("nextTrace", ".trace-card");
+    // Exercise the real click handler without navigating to the linked article.
+    const progress = page.getByRole("progressbar");
+    const count = Number(await progress.getAttribute("aria-valuenow"));
+    const article = page.locator(".trace-card .open-button");
+    snapshots.currentUrl = await article.getAttribute("href");
+    await article.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault()));
+    await article.press("Enter");
+    await page.waitForFunction(
+      (next) => Number(document.querySelector('[role="progressbar"]').getAttribute("aria-valuenow")) === next,
+      count + 1,
+    );
+    await article.press("Enter");
+    assert.equal(Number(await progress.getAttribute("aria-valuenow")), count + 1);
+    assert.equal(await page.getByRole("tab").count(), 7);
+    let soundCount = 0;
+    for (let day = 16; day <= 22; day++) {
+      const id = "date-tab-2026-03-" + day;
+      await page.locator("#" + id).click();
+      await page.waitForFunction(
+        (tab) =>
+          document.querySelector("#period-content")?.getAttribute("aria-labelledby") === tab &&
+          document.querySelectorAll(".period-fragment-main").length === 3 &&
+          document.querySelector(".period-image-primary img")?.naturalWidth > 0,
+        id,
+      );
+      assert.equal(await page.locator("#" + id).getAttribute("aria-selected"), "true");
+      await capture("day" + day, "#period-content");
+      await capture("audio" + day, "#sound-section");
+      snapshots["links" + day] = await page
+        .locator("#period-content a, #sound-section a")
+        .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+      soundCount += await page.locator(".period-sound-card").count();
+    }
+    assert.equal(soundCount, 37);
+    const dialog = page.getByRole("dialog");
+    for (const i of [1, 2, 3, 4, 5, 6]) {
+      if (i !== 6 && !(await panel.isVisible())) await toggle.press("Enter");
+      const trigger = header.getByRole("button", {
+        name: names[i],
+        exact: true,
+      });
+      await trigger.press("Enter");
+      await dialog.waitFor();
+      await page.waitForFunction(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement));
+      if (i === 4) await dialog.locator("img").evaluate((img) => img.decode());
+      await capture("dialog" + i, '[role="dialog"]');
+      snapshots["dialogNames" + i] = await dialog.ariaSnapshot();
+      if (i === 2) assert.equal(await dialog.getByRole("link").getAttribute("href"), "/instruction-library");
+      if (i === 3) {
+        assert.equal(await dialog.getByRole("combobox").inputValue(), "2026-03-22");
+        assert.equal(await dialog.locator("option").count(), 7);
+        await dialog.locator('input[type="url"]').fill("https://example.org/trace");
+        await dialog.locator('button[type="submit"]').click();
+        await dialog.locator(".contribution-receipt").waitFor();
+        await capture("receipt", ".contribution-receipt");
+      }
+      if (i === 4) assert.equal(await dialog.locator("img").evaluate((img) => img.naturalWidth), 720);
+      if (i === 5) {
+        assert.equal(await dialog.getByRole("radio").count(), 5);
+        await dialog.getByRole("radio").nth(2).press("Space");
+        await dialog.locator("textarea").fill("Offline test");
+        await dialog.locator('button[type="submit"]').click();
+        await dialog.locator(".feedback-received").waitFor();
+        await capture("thanks", ".feedback-received");
+      }
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await trigger
+        .evaluate(
+          (button) =>
+            new Promise((resolve) => requestAnimationFrame(() => resolve(button === document.activeElement))),
+        )
+        .then((ok) => assert.ok(ok, "Return focus: " + names[i]));
+    }
+    await header.locator(".language-switch").press("Enter");
+    await header.getByRole("button", { name: zh ? "中文" : "EN", exact: true }).waitFor();
+    assert.equal(await panel.isVisible(), false);
+    await toggle.press("Enter");
+    await panel.getByRole("button", { name: zh ? "Contribute" : "投稿", exact: true }).waitFor();
+    await toggle.press("Escape");
+    await checkFooter(zh ? "en" : "zh");
+    assert.equal(await page.locator("#date-tab-2026-03-22").getAttribute("aria-selected"), "true");
+    assert.equal(await article.getAttribute("href"), snapshots.currentUrl);
+    assert.deepEqual(issues, []);
+    return { snapshots, boxes };
+  } finally {
+    await context.close();
+  }
+}
+
+function compare(actual, expected) {
+  const diffs = [];
+  let max = 0;
+  for (const [key, text] of Object.entries(actual.snapshots)) {
+    if (JSON.stringify(expected.snapshots[key]) !== JSON.stringify(text)) {
+      const a = JSON.stringify(text),
+        b = JSON.stringify(expected.snapshots[key]);
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      diffs.push({
+        key,
+        old: b.slice(Math.max(0, i - 25), i + 65),
+        current: a.slice(Math.max(0, i - 25), i + 65),
+      });
+    }
+  }
+  for (const [key, bounds] of Object.entries(actual.boxes)) {
+    const delta = Math.max(...bounds.map((v, i) => Math.abs(v - expected.boxes[key][i])));
+    max = Math.max(max, delta);
+    if (delta > 1) diffs.push({ key, delta, old: expected.boxes[key], current: bounds });
+  }
+  return { diffs, max };
+}
+const browser = await chromium.launch({
+  channel: "chrome",
+  headless: true,
+  args: ["--mute-audio", "--disable-background-networking"],
+});
+const servers = [];
+try {
+  for (const dir of [target, reference].filter(Boolean)) servers.push(await serve(dir));
+  for (const width of widths)
+    for (const locale of ["zh", "en"]) {
+      const [current, old] = await Promise.all(
+        servers.map(({ origin }) => inspect(browser, origin, width, locale)),
+      );
+      const { max, diffs } = old ? compare(current, old) : { diffs: [] };
+      console.log({
+        width,
+        locale,
+        textAndControls: Object.keys(current.snapshots).length,
+        boxes: Object.keys(current.boxes).length,
+        maxDeltaPx: max,
+        differences: diffs.length,
+      });
+      if (diffs.length) {
+        console.error(diffs.slice(0, 8));
+        process.exitCode = 1;
+      }
+    }
+} finally {
+  for (const { server } of servers) server.close();
+  await browser.close();
+}

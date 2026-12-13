@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><title>Player fixture</title><body><button id="play">Play</button><script>
+let seconds=0,anchor=performance.now(),playing=false,muted=false;
+const clock=()=>Math.min(243.8827,seconds+(playing?(performance.now()-anchor)/1000:0));
+const send=d=>parent.postMessage(JSON.stringify(d),'*');
+const pause=()=>{seconds=clock();playing=false;send({event:'pause'});};
+const play=()=>{if(!playing){playing=true;anchor=performance.now();}send({event:'play'});};
+document.querySelector('#play').onclick=play;
+send({event:'ready'});
+addEventListener('message',e=>{try{
+const d=typeof e.data==='string'?JSON.parse(e.data):e.data;
+if(d.method==='ping')send({method:'ping'});
+if(d.method==='setCurrentTime'){seconds=d.value;anchor=performance.now();send({method:'setCurrentTime',value:seconds});send({event:'seeked',data:{seconds}});}
+if(d.method==='play')play();
+if(d.method==='pause')pause();
+if(d.method==='getPaused')send({method:'getPaused',value:!playing});
+if(d.method==='getCurrentTime')send({method:'getCurrentTime',value:clock()});
+if(d.method==='setMuted'){muted=d.value;send({method:'setMuted',value:muted});}
+if(d.method==='getMuted')send({method:'getMuted',value:muted});
+}catch{}});
+</script></body></html>

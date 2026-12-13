@@ -54,3 +54,42 @@ export function personalExport(userCode: string, materials: Record<string, unkno
     witnesses: witnesses.map(safeWitness),
   };
 }
+
+/** Human-readable companion to the same four-field, privacy-filtered export. */
+export function personalExportMarkdown(data: ReturnType<typeof personalExport>, locale: "zh" | "en", counts: { total: number; images: number; articles: number }, emptyText: string, incompleteText = "") {
+  const zh = locale === "zh";
+  const labels = zh ? { title: "300条痕迹 · 我的足迹与见证", code: "阅读凭证", progress: "阅读足迹", total: "总痕迹", images: "按日期浏览的图片", articles: "按日期浏览的文章", browsing: "我遇见过的内容", kind: "类型", id: "编号", first: "首次打开", last: "最近打开", unknown: "未知", source: "来源链接", image: "图片文件", playback: "播放链接", download: "下载链接", witnesses: "我留下的见证", witness: "见证", date: "时间", link: "链接", excerpt: "摘要", reason: "添加理由", message: "留言" }
+    : { title: "300 Traces · My traces and witnesses", code: "Reading pass", progress: "Reading traces", total: "Opened items", images: "Dated images", articles: "Dated articles", browsing: "Content I encountered", kind: "Type", id: "ID", first: "First opened", last: "Last opened", unknown: "Unknown", source: "Source link", image: "Image file", playback: "Playback link", download: "Download link", witnesses: "My witnesses", witness: "Witness", date: "Date", link: "Link", excerpt: "Excerpt", reason: "Reason", message: "Message" };
+  const kinds: Record<string, string> = zh
+    ? { trace: "痕迹", "period-article": "日期文章", image: "图片", event: "事件", audio: "声音", film: "影像", link: "链接" }
+    : { trace: "Trace", "period-article": "Article by date", image: "Image", event: "Event", audio: "Sound", film: "Film", link: "Link" };
+  const kindLabel = (key: unknown, fallback: string) =>
+    typeof key === "string" && Object.hasOwn(kinds, key) ? kinds[key] : fallback;
+  const lines = [`# ${labels.title}`, "", `${labels.code}：${data.userCode}`, "", `## ${labels.progress}`, "", `- ${labels.total}: ${counts.total}`, `- ${labels.images}: ${counts.images}`, `- ${labels.articles}: ${counts.articles}`, "", `## ${labels.browsing}`, ""];
+  if (!data.browsingData.length) lines.push(zh ? "还没有阅读足迹。" : "No reading traces yet.");
+  for (const item of data.browsingData) {
+    const kind = kindLabel(item.kind, kinds.trace);
+    const mainTitle = item.kind === "film" && item.id === "main"
+      ? (zh ? "为三月的第三个星期作见证" : "Bearing witness to the third week of March")
+      : "";
+    const title = (zh ? item.titleZh || item.titleEn : item.titleEn || item.titleZh) || mainTitle || kind;
+    const key = `${item.kind === "period-article" ? "trace" : item.kind}-${item.id}`;
+    const times = data.readingTime[key];
+    lines.push(`### ${String(title)}`, "", `- ${labels.kind}: ${kind}`, `- ${labels.id}: ${String(item.id)}`, `- ${labels.first}: ${times?.firstOpenedAt || labels.unknown}`, `- ${labels.last}: ${times?.lastOpenedAt || labels.unknown}`);
+    for (const [field, label] of [["sourceUrl", labels.source], ["imageUrl", labels.image], ["playbackUrl", labels.playback], ["downloadUrl", labels.download]]) {
+      if (item[field]) lines.push(`- ${label}: ${String(item[field])}`);
+    }
+    lines.push("");
+  }
+  lines.push(`## ${labels.witnesses}`, "");
+  if (incompleteText) lines.push(incompleteText, "");
+  else if (!data.witnesses.length) lines.push(emptyText);
+  for (const witness of data.witnesses) {
+    lines.push(`### ${kindLabel(witness.kind, labels.witness)} · ${witness.title || witness.message || witness.url || witness.id}`, "", `- ${labels.date}: ${witness.createdAt || ""}`);
+    for (const [field, label] of [["url", labels.link], ["excerpt", labels.excerpt], ["reason", labels.reason], ["message", labels.message]]) {
+      if (witness[field]) lines.push(`- ${label}: ${witness[field]}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}

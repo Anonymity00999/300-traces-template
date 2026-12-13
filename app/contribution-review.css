@@ -1,0 +1,159 @@
+.contribution-review {
+  max-width: 1040px;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 6rem;
+  margin: 0 auto;
+  color: #293f46;
+  background: #eeece5;
+  min-height: 100dvh;
+}
+.contribution-review header,
+.contribution-review header > div {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.contribution-review h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin: 3rem 0 2rem;
+}
+.contribution-review a {
+  color: #28596a;
+  text-underline-offset: 0.3em;
+  overflow-wrap: anywhere;
+}
+.review-unlock {
+  max-width: 28rem;
+  display: grid;
+  gap: 1rem;
+}
+.contribution-review input,
+.contribution-review select,
+.contribution-review textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.4rem;
+  padding: 0.7rem;
+  border: 1px solid #9aabab;
+  border-radius: 2px;
+  background: #f7f5ef;
+  color: #243e46;
+  font: inherit;
+}
+.review-unlock button {
+  justify-self: start;
+}
+.review-filters,
+.review-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.review-filters button[aria-pressed="true"] {
+  color: #214e5b;
+  border-bottom: 2px solid currentColor;
+}
+.review-filters span {
+  margin-left: 0.3rem;
+  opacity: 0.75;
+}
+.review-notice {
+  min-height: 1.8em;
+  color: #27575a;
+  line-height: 1.6;
+}
+.review-card {
+  padding: 1.7rem 0 2.2rem;
+  margin-top: 1rem;
+  border-top: 1px solid #b2c0bd;
+}
+.review-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.review-card h2 {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 0 0 0.6rem;
+}
+.review-card-heading span {
+  font-size: 0.85rem;
+}
+.review-source {
+  display: inline-flex;
+  gap: 1rem;
+  align-items: baseline;
+  margin: 0.6rem 0 1.2rem;
+}
+.review-source span {
+  font-size: 0.85rem;
+}
+.review-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+}
+.review-fields label {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.review-wide {
+  grid-column: 1/-1;
+}
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 1.3rem;
+}
+.review-actions button,
+.review-tools button,
+.review-filters button {
+  min-height: 44px;
+}
+.review-actions a {
+  padding: 0.7rem 0;
+}
+.review-error {
+  position: sticky;
+  bottom: 1rem;
+  background: #f4eee7;
+  border: 1px solid #aa7970;
+  padding: 1rem;
+  margin-top: 1.5rem;
+}
+.contribution-review :focus-visible {
+  outline: 2px solid #28596a;
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .review-fields {
+    grid-template-columns: 1fr;
+  }
+  .review-wide {
+    grid-column: auto;
+  }
+  .review-card-heading {
+    display: block;
+  }
+  .contribution-review input,
+  .contribution-review textarea,
+  .contribution-review select {
+    font-size: 1rem;
+  }
+  .review-filters {
+    gap: 0.4rem;
+  }
+  .review-actions {
+    gap: 0.65rem 1rem;
+  }
+}

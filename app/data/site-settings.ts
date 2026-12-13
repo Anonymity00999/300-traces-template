@@ -62,7 +62,8 @@ export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
     const titleZh = typeof source.titleZh === "string" ? source.titleZh.trim().slice(0, 160) : "";
     const titleEn = typeof source.titleEn === "string" ? source.titleEn.trim().slice(0, 160) : "";
     const activityId = typeof source.activityId === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(source.activityId) ? source.activityId : "";
-    const omitNote = id === "zhihu-moliere-viewing" || id === "zhihu-fruit-world";
+    // The title already identifies each work or guide, including in older snapshots.
+    const omitNote = ["zhihu-moliere-viewing", "zhihu-fruit-world", "sooon-introduction", "sooon-exploration-guide"].includes(id);
     if (!titleZh && !titleEn) return [];
     seen.add(id);
     return [{

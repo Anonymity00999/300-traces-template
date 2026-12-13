@@ -1,0 +1,365 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { archiveRequest } from "./archive-service";
+import { useModalDialog } from "./accessibility";
+import {
+  CONTRIBUTION_DATES,
+  contributionName,
+  contributionTitle,
+  type ContributionInput,
+  type PublicContribution,
+} from "./contribution-logic";
+import "./contributions.css";
+
+type Draft = ContributionInput & { id: string };
+type Receipt = { id: string; createdAt: string };
+import { CHANNEL } from "./contribution-channel";
+const copy = {
+  zh: {
+    title: "投稿",
+    close: "关闭投稿",
+    url: "外部链接",
+    date: "属于哪一天",
+    name: "昵称（选填，公开显示）",
+    heading: "标题（选填）",
+    excerpt: "想分享的事（选填）",
+    send: "提交审核",
+    sending: "正在提交…",
+    sent: "投稿已收到，等待审核。",
+    another: "再投一条",
+    failed: "尚未确认收到投稿，请重试。",
+    invalid_url: "请填写可公开访问的完整网页链接。",
+    invalid_date: "请选择3月16日至22日中的一天。",
+    invalid_fields: "请检查链接和文字长度。",
+    rate_limited: "投稿较频繁，请稍后再试。",
+    submission_conflict: "这份投稿的内容有变化，请修改后重试。",
+  },
+  en: {
+    title: "Contribute",
+    close: "Close contribution",
+    url: "External link",
+    date: "Which day?",
+    name: "Nickname (optional, shown publicly)",
+    heading: "Title (optional)",
+    excerpt: "What would you like to share? (optional)",
+    send: "Submit for review",
+    sending: "Submitting…",
+    sent: "Received and awaiting review.",
+    another: "Contribute another",
+    failed: "We couldn’t confirm receipt. Please try again.",
+    invalid_url: "Enter a complete link to a public webpage.",
+    invalid_date: "Choose a day from 16 to 22 March.",
+    invalid_fields: "Check the link and text lengths.",
+    rate_limited: "Too many submissions. Please try again later.",
+    submission_conflict: "This contribution has changed. Edit it and try again.",
+  },
+};
+export function useContributions() {
+  const [items, setItems] = useState<PublicContribution[]>([]);
+  useEffect(() => {
+    let live = true,
+      last = 0;
+    const refresh = async (force = false) => {
+      if (!force && Date.now() - last < 60_000) return;
+      last = Date.now();
+      const revision = new URLSearchParams(location.search).get("publication");
+      try {
+        const response = await archiveRequest(
+          `/api/contributions${revision || force ? `?revision=${encodeURIComponent(revision || String(Date.now()))}` : ""}`,
+          { cache: revision || force ? "no-store" : "default" },
+        );
+        if (!response.ok) return;
+        const data = await response.json();
+        if (live && Array.isArray(data.items))
+          setItems(
+            data.items.filter(
+              (item: PublicContribution) =>
+                item?.id && item?.url && CONTRIBUTION_DATES.includes(item.date),
+            ),
+          );
+      } catch {
+        /* Static archive and the last verified contributions stay usable. */
+      }
+    };
+    void refresh();
+    const focus = () => {
+      if (!document.hidden) void refresh();
+    };
+    const update = (event: StorageEvent) => {
+      if (event.key === CHANNEL) void refresh(true);
+    };
+    window.addEventListener("focus", focus);
+    document.addEventListener("visibilitychange", focus);
+    window.addEventListener("storage", update);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", focus);
+      document.removeEventListener("visibilitychange", focus);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
+  return items;
+}
+
+export function ContributionDialog({
+  locale,
+  date,
+  participantKey,
+  onClose,
+  onSubmitted,
+}: {
+  locale: "zh" | "en";
+  date: string;
+  participantKey: string;
+  onClose: () => void;
+  onSubmitted: (draft: Draft, receipt: Receipt) => void;
+}) {
+  const t = copy[locale],
+    key = `trace-archive-contribution-draft:${participantKey}`;
+  const blank = useCallback(
+    (): Draft => ({
+      id: crypto.randomUUID(),
+      date,
+      url: "",
+      name: "",
+      title: "",
+      excerpt: "",
+      participantKey,
+    }),
+    [date, participantKey],
+  );
+  const [draft, setDraft] = useState<Draft>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved && saved.id && typeof saved.url === "string" && CONTRIBUTION_DATES.includes(saved.date))
+        return { ...blank(), ...saved, participantKey };
+    } catch {
+      /* Start with the selected day. */
+    }
+    return blank();
+  });
+  const [busy, setBusy] = useState(false),
+    [sent, setSent] = useState(false),
+    [error, setError] = useState("");
+  const dialog = useRef<HTMLElement>(null),
+    errorRef = useRef<HTMLParagraphElement>(null),
+    receiptRef = useRef<HTMLParagraphElement>(null),
+    submitting = useRef(false),
+    alive = useRef(true);
+  useModalDialog(dialog, true, onClose);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!sent)
+      try {
+        localStorage.setItem(key, JSON.stringify(draft));
+      } catch {
+        /* In-memory draft remains available. */
+      }
+  }, [draft, key, sent]);
+  useEffect(() => {
+    if (error) errorRef.current?.focus({ preventScroll: true });
+  }, [error]);
+  useEffect(() => {
+    if (sent) receiptRef.current?.focus({ preventScroll: true });
+  }, [sent]);
+  const update = (field: keyof ContributionInput, value: string) => {
+    setError("");
+    setDraft((previous) => ({ ...previous, [field]: value, id: crypto.randomUUID() }));
+  };
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    const submitted = { ...draft, participantKey };
+    try {
+      const response = await archiveRequest("/api/contributions", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-archive-submission-id": submitted.id },
+        body: JSON.stringify(submitted),
+      });
+      const result = await response.json();
+      if (!response.ok || result.accepted !== true || result.id !== submitted.id || !result.createdAt)
+        throw new Error(result.code || "failed");
+      onSubmitted(submitted, result);
+      try {
+        if (JSON.parse(localStorage.getItem(key) || "null")?.id === submitted.id)
+          localStorage.removeItem(key);
+      } catch {
+        /* A later draft must not be erased by an earlier reply. */
+      }
+      if (alive.current) setSent(true);
+    } catch (reason) {
+      if (alive.current) {
+        const code = reason instanceof Error ? reason.message : "failed";
+        setError(t[code as keyof typeof t] || t.failed);
+      }
+    } finally {
+      submitting.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  return (
+    <div
+      className="dialog-backdrop contribution-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.currentTarget === event.target) onClose();
+      }}
+    >
+      <section
+        ref={dialog}
+        className="passport-dialog contribution-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contribution-title"
+        tabIndex={-1}
+      >
+        <button className="dialog-close" type="button" onClick={onClose} aria-label={t.close}>
+          ×
+        </button>
+        <h2 id="contribution-title">{t.title}</h2>
+        {sent ? (
+          <div className="contribution-receipt">
+            <p ref={receiptRef} role="status" tabIndex={-1}>
+              {t.sent}
+            </p>
+            <button
+              className="read-button"
+              type="button"
+              onClick={() => {
+                setDraft(blank());
+                setSent(false);
+                requestAnimationFrame(() => document.getElementById("contribution-url")?.focus());
+              }}
+            >
+              {t.another}
+            </button>
+            <button className="quiet-link" type="button" onClick={onClose}>
+              {locale === "zh" ? "收起" : "Close"}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} aria-busy={busy}>
+            <label htmlFor="contribution-url">{t.url}</label>
+            <input
+              id="contribution-url"
+              name="url"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              maxLength={2048}
+              required
+              value={draft.url}
+              onChange={(event) => update("url", event.target.value)}
+              aria-describedby={error ? "contribution-error" : undefined}
+              disabled={busy}
+            />
+            <label htmlFor="contribution-date">{t.date}</label>
+            <select
+              id="contribution-date"
+              value={draft.date}
+              onChange={(event) => update("date", event.target.value)}
+              disabled={busy}
+            >
+              {CONTRIBUTION_DATES.map((day) => (
+                <option key={day} value={day}>
+                  {locale === "zh"
+                    ? `2026年3月${Number(day.slice(-2))}日`
+                    : `${Number(day.slice(-2))} March 2026`}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="contribution-heading">{t.heading}</label>
+            <input
+              id="contribution-heading"
+              maxLength={160}
+              value={draft.title}
+              onChange={(event) => update("title", event.target.value)}
+              disabled={busy}
+            />
+            <label htmlFor="contribution-story">{t.excerpt}</label>
+            <textarea
+              id="contribution-story"
+              rows={3}
+              maxLength={500}
+              value={draft.excerpt}
+              onChange={(event) => update("excerpt", event.target.value)}
+              disabled={busy}
+            />
+            <label htmlFor="contribution-name">{t.name}</label>
+            <input
+              id="contribution-name"
+              maxLength={50}
+              autoComplete="nickname"
+              value={draft.name}
+              onChange={(event) => update("name", event.target.value)}
+              disabled={busy}
+            />
+            {error && (
+              <p
+                id="contribution-error"
+                ref={errorRef}
+                className="contribution-error"
+                role="alert"
+                tabIndex={-1}
+              >
+                {error}
+              </p>
+            )}
+            <button className="read-button" type="submit" disabled={busy}>
+              {busy ? t.sending : t.send}
+            </button>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
+export function ContributionLayer({
+  items,
+  locale,
+  onOpen,
+}: {
+  items: PublicContribution[];
+  locale: "zh" | "en";
+  onOpen: (id: string) => void;
+}) {
+  if (!items.length) return null;
+  return (
+    <section
+      className="week-contributions"
+      id="week-contributions"
+      aria-labelledby="week-contributions-title"
+    >
+      <h3 id="week-contributions-title" className="eyebrow">
+        {locale === "zh" ? "村民见闻" : "From the village"}
+      </h3>
+      <div className="period-event-list">
+        {items.map((item) => (
+          <article className="period-event" key={item.id}>
+            <a
+              className="period-event-main"
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => onOpen(item.id)}
+            >
+              <span className="period-fragment-meta">{contributionName(item.name, locale)}</span>
+              <strong>{contributionTitle(item, locale)}</strong>
+              {(locale === "en" ? item.excerptEn || item.excerpt : item.excerpt) && (
+                <span>{locale === "en" ? item.excerptEn || item.excerpt : item.excerpt}</span>
+              )}
+              <b>{locale === "zh" ? "穿梭" : "Traverse"} ↗</b>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

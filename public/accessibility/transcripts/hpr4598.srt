@@ -1,0 +1,1360 @@
+1
+00:00:00,000 --> 00:00:13,200
+This is Hacker Public Radio Episode 4598, for 2026-03-18
+
+2
+00:00:13,200 --> 00:00:16,400
+Today's show is entitled, "Recording good audio using open source tools"
+
+3
+00:00:16,400 --> 00:00:20,040
+The host is Shane - StrandedOutput and the duration is 00:40:24
+
+4
+00:00:20,040 --> 00:00:22,080
+The flag is Explicit, and the license is CC-BY-SA
+
+5
+00:00:22,080 --> 00:00:27,320
+The summary is "This is my advice from several years of podcasting and tinkering with audio software."
+
+6
+00:00:40,000 --> 00:00:47,440
+Hello and welcome to another episode of HPR. My name is Shane. I have recorded an episode
+
+7
+00:00:47,440 --> 00:00:54,640
+before. I'll include a link to that in the show notes accompanying this episode. That was my
+
+8
+00:00:54,640 --> 00:01:01,120
+introductory episode. If you'd like to get to know a bit more about me. This episode is intended
+
+9
+00:01:01,120 --> 00:01:09,920
+to be a part of a series about being creative on Linux and open source software. But not
+
+10
+00:01:09,920 --> 00:01:17,520
+necessarily limited to those things. So this episode in particular is going to be about recording
+
+11
+00:01:17,520 --> 00:01:26,160
+good audio in the context of recording a podcast basically. So I'll cover several things. So I
+
+12
+00:01:26,160 --> 00:01:33,360
+will cover kind of the sort of philosophical angle of it, which I'm very fond of. I'll cover
+
+13
+00:01:33,360 --> 00:01:40,960
+the hardware that you need. I'll cover the technique of actually speaking into the microphone.
+
+14
+00:01:41,920 --> 00:01:47,360
+And I will then go briefly because it's a very dense topic. I will cover
+
+15
+00:01:48,400 --> 00:01:55,120
+editing the podcast. The software you used to record, et cetera, et cetera. Today I'm focusing purely
+
+16
+00:01:55,200 --> 00:02:02,240
+on creating good audio and creating good podcasts audio specifically. Now this doesn't
+
+17
+00:02:02,800 --> 00:02:09,280
+necessarily have to be just podcasts. This could be voiceover work. This could be narration for a
+
+18
+00:02:09,280 --> 00:02:17,760
+story that's then incorporated into a video. This could be an audio book, whatever. You know,
+
+19
+00:02:17,760 --> 00:02:24,560
+anything where the speaker speaks into a microphone needs to sound very present and very
+
+20
+00:02:25,200 --> 00:02:34,400
+authoritative and the tone of the voice catches your attention. That's kind of the that's the
+
+21
+00:02:34,400 --> 00:02:38,800
+point when it comes to this kind of thing. When you're talking about like I don't know if there's
+
+22
+00:02:38,800 --> 00:02:44,480
+a specific term for this, but I would say single speaker audio. That's how I would phrase it.
+
+23
+00:02:45,520 --> 00:02:52,320
+Before I get into specifics, what gives me the right to talk about all this? I have been on
+
+24
+00:02:52,320 --> 00:02:58,560
+a Linux podcast called Linux Lads for the last seven and a bit years. We have gone through the
+
+25
+00:02:58,560 --> 00:03:04,720
+trials and tribulations over the years of improving our audio piecemeal. And I think we've gotten
+
+26
+00:03:04,720 --> 00:03:10,000
+to a point where we sound quite professional. I myself have actually recorded a voiceover real
+
+27
+00:03:10,560 --> 00:03:16,720
+professionally in a studio and gotten some coaching on that. I have had some experience with
+
+28
+00:03:17,120 --> 00:03:23,360
+audio editing and sound engineering, not professional, but you know, self-taught. I do have
+
+29
+00:03:23,360 --> 00:03:30,480
+enough information to be dangerous, as they say. So I'll start with some tips for just speaking
+
+30
+00:03:30,480 --> 00:03:36,240
+into the microphone, which I am not following at all. The reason I'm not following those tips is because
+
+31
+00:03:36,240 --> 00:03:42,720
+I'm just on my own speaking into what microphone and I'm very used to having at least two or three
+
+32
+00:03:42,800 --> 00:03:46,720
+co-hosts. I'm also aware there's a dog barking in the background. There's probably
+
+33
+00:03:46,720 --> 00:03:54,000
+sirens in the background, but as many of you may know, we're having a bit of a heat wave in Western
+
+34
+00:03:54,000 --> 00:04:00,160
+Europe over the last few weeks. And it's just too warm to keep the window closed and air conditioning
+
+35
+00:04:00,160 --> 00:04:05,600
+is not a thing in this part of the world. So this advice that I'm not following myself right now
+
+36
+00:04:05,600 --> 00:04:14,480
+is breathing. So you need to sit upright, you need to have your chest cavity, be as big as possible,
+
+37
+00:04:15,120 --> 00:04:21,840
+so that you're not struggling to breathe as you talk. So I would recommend that before you start to speak
+
+38
+00:04:21,840 --> 00:04:27,520
+you're in a comfortable position, you're upright, you're not hunched over, you're not leaning
+
+39
+00:04:27,520 --> 00:04:33,680
+too far back, you're just in the middle in a very natural position. As I'm saying this, I'm starting to do
+
+40
+00:04:34,560 --> 00:04:42,800
+it. So you're in this position, your lungs can fill with air, they can empty air without much effort.
+
+41
+00:04:42,800 --> 00:04:50,000
+That makes your voice sound a bit more natural and that bit more professional because that's how
+
+42
+00:04:50,000 --> 00:04:54,400
+the professionals do it. Someone's on TV, they're standing up with a microphone, they're up,
+
+43
+00:04:54,400 --> 00:05:02,480
+bolt upright, they're breathing naturally, they're they're sounding pretty good. In a radio show,
+
+44
+00:05:02,480 --> 00:05:08,560
+you've probably seen video feeds of radio shows where they're sitting upright in their chair
+
+45
+00:05:08,560 --> 00:05:14,560
+or they're leaning slightly forward, talking into the mic and it just makes them sound obviously,
+
+46
+00:05:14,560 --> 00:05:19,600
+they have professional audio equipment and stuff as well to make them sound great and they have
+
+47
+00:05:19,600 --> 00:05:27,040
+years of experience. But that's where the breathing comes in, isn't it? Like they know how to
+
+48
+00:05:27,440 --> 00:05:36,640
+measure their words and they know how to breathe so that they can sound as good as possible.
+
+49
+00:05:36,640 --> 00:05:41,840
+So they don't sound like they're choking on their words like I'm a little bit myself right now.
+
+50
+00:05:41,840 --> 00:05:47,040
+There can be nerves that come into it. So you know your breathing can be a little bit shallow and
+
+51
+00:05:47,040 --> 00:05:54,480
+you're really, you know, you're a bit unsure of what you're saying. So you're kind of, you know,
+
+52
+00:05:54,480 --> 00:06:00,160
+you're not really taking in the breaths and letting them out in a nice calm manner.
+
+53
+00:06:01,120 --> 00:06:06,640
+Because I myself am not following that advice right now, I'm not going to spend too much time
+
+54
+00:06:06,640 --> 00:06:12,240
+speaking about that and I'm going to get to what I really know. As I said, I'm used to speaking
+
+55
+00:06:12,240 --> 00:06:19,840
+with other people on a podcast. So when I'm doing it solo, it's that bit more nerve-wracking.
+
+56
+00:06:19,840 --> 00:06:27,200
+I wanted to leave that in just to demonstrate the importance of that breathing. So let's talk
+
+57
+00:06:27,200 --> 00:06:33,840
+about the fun stuff hardware. A lot of HPR episodes would tend to be recorded by people who
+
+58
+00:06:35,200 --> 00:06:42,400
+don't have the same experience with audio recording and audio editing as other people who
+
+59
+00:06:42,400 --> 00:06:48,000
+maybe do that on a more regular basis, which is completely fine. I mean, once the content is good,
+
+60
+00:06:48,080 --> 00:06:54,480
+it doesn't really matter. If you do want that spit and polish on your recording and you do want
+
+61
+00:06:54,480 --> 00:07:02,400
+that extra little bit of professionalism, then there are some very easy steps and some very
+
+62
+00:07:03,200 --> 00:07:11,120
+cheap purchases you can make to make that happen. So first of all, don't record on a webcam
+
+63
+00:07:11,120 --> 00:07:17,440
+mic because it's just going to sound absolutely terrible. Don't record on a phone mic, unless you
+
+64
+00:07:17,520 --> 00:07:25,360
+have a particularly good phone. If you can get a USB microphone, make sure it's not the cheapest
+
+65
+00:07:25,360 --> 00:07:34,720
+one you can find off Amazon. I would not recommend anything by Blue Yeti. Personally, I just don't
+
+66
+00:07:34,720 --> 00:07:40,880
+think they sound very good for the money that they cost. I don't know how much they cost these days.
+
+67
+00:07:41,200 --> 00:07:47,520
+When I last checked, it was in and around a hundred euro, which I just don't think it's a
+
+68
+00:07:47,520 --> 00:07:54,240
+product that's worth a hundred euro. It doesn't have the audio quality. If you already have one,
+
+69
+00:07:55,120 --> 00:08:03,200
+okay, fine. What I will say though is the environment that you record in is incredibly important.
+
+70
+00:08:03,200 --> 00:08:07,680
+Probably more important than your microphone and I'll come back to microphones and recording
+
+71
+00:08:07,840 --> 00:08:15,200
+equipment in just a moment because I think it is also important. But the environment that you
+
+72
+00:08:15,200 --> 00:08:24,080
+record in is incredibly important. So if you're recording in your kitchen with tiles and hard wood
+
+73
+00:08:24,080 --> 00:08:33,280
+and bare walls, it's going sound echoey and tinny and rubbish. If you're recording in a bedroom with
+
+74
+00:08:33,360 --> 00:08:40,480
+lovely soft pillows and a big duvet and shelves and clothes and wardrobes, that's going to sound
+
+75
+00:08:40,480 --> 00:08:46,320
+better, obviously because it absorbs the sound and there's not as much echo. It's not going
+
+76
+00:08:46,320 --> 00:08:54,880
+to sound as hollow and echoey. Currently, I am in my office slash future child's room with
+
+77
+00:08:55,840 --> 00:09:04,720
+there's three bedrooms or three bedrooms. My god, there's three doors on a wardrobe here and I
+
+78
+00:09:04,720 --> 00:09:09,840
+have basically opened the doors and wedged blankets into the top. So I've just three blankets
+
+79
+00:09:09,840 --> 00:09:16,160
+draped over the top of these bed wardrobe doors and then I have the the baby's future caught,
+
+80
+00:09:16,160 --> 00:09:21,120
+which I haven't gotten around to assembling properly and I have my dressing gown and some pillows
+
+81
+00:09:21,120 --> 00:09:27,440
+draped over that. So that's created quite a nice sound environment and there's probably still a
+
+82
+00:09:27,440 --> 00:09:31,920
+bit of echo and there's probably some incidental sounds from outside because I had the window
+
+83
+00:09:31,920 --> 00:09:38,960
+a jar because it's a bit warm. But the point is is that you have to do the best with what you have,
+
+84
+00:09:38,960 --> 00:09:45,280
+you know and I'm sure if you have an apartment or a house you're going to have one very small room.
+
+85
+00:09:46,000 --> 00:09:52,320
+I'll share with you an anecdote from the early days of recording Linux Lads. So I was living
+
+86
+00:09:52,320 --> 00:10:04,720
+in a rental house with a housemate and my housemate was an artist and she had a spare room or a
+
+87
+00:10:04,720 --> 00:10:12,320
+boxroom as we'd say. Just full of just other shit, just wardrobe full of old clothes that she
+
+88
+00:10:12,320 --> 00:10:23,200
+used in art projects and boxes and boxes of them just random random rubbish. That was the best room
+
+89
+00:10:23,200 --> 00:10:32,400
+to record it. I had a blue snowball microphone which is a very bad microphone, don't buy it and
+
+90
+00:10:33,840 --> 00:10:39,600
+it was what I had at the time though so I used it. What I would do with that microphone as they place
+
+91
+00:10:39,680 --> 00:10:47,680
+it on a cardboard box, get another cardboard box with one of the sides cut out, place it on top,
+
+92
+00:10:47,680 --> 00:10:54,160
+place a towel on top of that to stop it from rustling too much and then honkered down
+
+93
+00:10:55,440 --> 00:11:03,440
+nearly on the floor and speak into the little hole in the box and that's the only way I could get
+
+94
+00:11:03,440 --> 00:11:12,320
+this to sound in any way good was by entoming it in cardboard and towels. So that's the lengths
+
+95
+00:11:12,320 --> 00:11:19,840
+you would go to and that was in a small room with a lot of clothes and boxes and soft material in it
+
+96
+00:11:19,840 --> 00:11:26,800
+and it still didn't sound very good. Your hardware does sort of matter even if your environment is
+
+97
+00:11:27,280 --> 00:11:34,240
+you know it's kind of a 50-50 as far as I'm concerned. Your environment matters about 50%
+
+98
+00:11:34,960 --> 00:11:41,840
+and then what you're recording through matters the other 50% and then of course there's editing
+
+99
+00:11:41,840 --> 00:11:48,800
+and etc etc but I don't think that has quite as much of an impact you know it's as they say like
+
+100
+00:11:48,800 --> 00:11:55,600
+you can only take things out in editing you can't put them in you can't make bad audio sound good
+
+101
+00:11:56,560 --> 00:12:03,040
+you can make good audio sound bad but you can't do it the other way around so to get to the good
+
+102
+00:12:03,040 --> 00:12:11,360
+stuff hardware what would I recommend my first I would say decent sounding audio setup was
+
+103
+00:12:12,320 --> 00:12:18,800
+the microphone I currently using actually know that's not true sorry my first good microphone was
+
+104
+00:12:18,800 --> 00:12:27,040
+an audio technique at 80 2020 the thing with that was was that it was a condenser microphone so
+
+105
+00:12:27,040 --> 00:12:36,080
+a condenser microphone is very very good for recording vocals from music in a very well-treated
+
+106
+00:12:36,080 --> 00:12:43,040
+audio environment in a studio so it's actually not the best mic to use for podcasting unless
+
+107
+00:12:43,120 --> 00:12:49,760
+you are literally in a phone booth with styrofoam all around you yes your voice will sound great
+
+108
+00:12:50,240 --> 00:12:57,200
+but also the dog barking 6 doors down will also sound great so a dynamic mic is the way to go
+
+109
+00:12:57,200 --> 00:13:02,160
+for most people because you're going to be in a domestic situation you're going to be
+
+110
+00:13:02,160 --> 00:13:09,360
+unless you live out in the woods then you're going to be in an apartment close to or in a city
+
+111
+00:13:10,240 --> 00:13:15,440
+or even in a house I'm in a house but I am quite close to a city there's a busy road nearby there's
+
+112
+00:13:15,440 --> 00:13:21,520
+there's a hospital or two nearby there's dogs and everything there's cats fighting so
+
+113
+00:13:22,800 --> 00:13:29,040
+you know I'm going to pick up ambulances and police cars and cats and dogs and people shouting
+
+114
+00:13:29,040 --> 00:13:36,640
+on the street coming home from the pub so you know you pick up all that stuff and so I'd recommend
+
+115
+00:13:36,640 --> 00:13:43,120
+a dynamic mic and a dynamic mic is what people use when they're on stage so that literally picks up
+
+116
+00:13:43,920 --> 00:13:50,960
+the zone just around it it's not quite as sensitive as a as a condenser mic so just to get
+
+117
+00:13:50,960 --> 00:13:59,440
+down to brass tax and give you actual recommendations here mine is a sure SM58 so that's a pretty
+
+118
+00:13:59,440 --> 00:14:06,240
+common microphone that's that's a bit of a standard you know so many people use that same microphone
+
+119
+00:14:06,320 --> 00:14:13,280
+I got a mic stand for about 20 quid in my local music shop it's it's if anyone's curious it's a
+
+120
+00:14:13,280 --> 00:14:19,920
+stag desktop mic stand so it's got a very heavy metal bass and then a little poll that juts up
+
+121
+00:14:20,720 --> 00:14:25,600
+and you can just slot the microphone into it and it's because the bass is like made of solid metal
+
+122
+00:14:25,600 --> 00:14:30,640
+and it's very heavy it doesn't move it doesn't rattle it's and create any additional noise and
+
+123
+00:14:30,640 --> 00:14:35,280
+then I have some acoustic tiles on the desk that I picked up years and years ago from a whole
+
+124
+00:14:35,360 --> 00:14:43,360
+sailor for almost nothing and they just sit on the desk and just absorb any additional reflections
+
+125
+00:14:43,360 --> 00:14:48,320
+that come off the bare walls in here the thing is though if you have like a stage microphone like
+
+126
+00:14:48,320 --> 00:14:55,520
+a dynamic mic phone or a condenser you need an audio interface because the connector for that is an
+
+127
+00:14:55,520 --> 00:15:03,360
+XLR which is a big beefy circular connector that doesn't fit into a computer so you'll need an
+
+128
+00:15:03,440 --> 00:15:11,680
+audio interface thankfully those are cheapest chips the one I'm using did cost me about a hundred
+
+129
+00:15:11,680 --> 00:15:18,240
+quid but I got it second hand and it's a bit more than I really need it's got four inputs and four
+
+130
+00:15:18,240 --> 00:15:24,960
+outputs so that means you can plug four instruments or microphones into it I do also
+
+131
+00:15:25,760 --> 00:15:30,720
+play guitar sometimes and I mess around with synthesizers and stuff so that's why I have this
+
+132
+00:15:31,680 --> 00:15:39,120
+but it's it's still more than I need really so the audio interface that I started out with was the
+
+133
+00:15:39,120 --> 00:15:51,760
+barringer u4ia um2 so that's u-4ia um2 so that is a single input audio interface the thing is
+
+134
+00:15:53,120 --> 00:16:00,320
+very very cheap I actually had it I got it for nothing actually because my partner is a singer
+
+135
+00:16:01,040 --> 00:16:08,480
+and she was given it as a gift by by a friend in the past but if you were to buy it
+
+136
+00:16:08,480 --> 00:16:14,560
+second hand or even new in some places it would cost you only about 20 or 30 quid it's a very
+
+137
+00:16:14,560 --> 00:16:21,280
+plasticy light piece of equipment it's got three knobs on it and a couple of buttons you can plug
+
+138
+00:16:21,280 --> 00:16:26,400
+your microphone your XLR microphone into it you can plug your headphones into it it does direct
+
+139
+00:16:26,400 --> 00:16:32,400
+monitoring so that you can push about and then you can hear what's going into your input so you
+
+140
+00:16:32,400 --> 00:16:38,000
+can just make sure that it sounds alright it's got a couple of knobs there so you can you can
+
+141
+00:16:38,000 --> 00:16:46,240
+adjust the gain so that's like how much amplification is on your input you can adjust the volume
+
+142
+00:16:46,240 --> 00:16:53,520
+on the headphones etc so lovely little piece of equipment and great for traveling you can plug it into
+
+143
+00:16:53,520 --> 00:16:59,600
+a laptop it's completely USB powered as well you don't have to plug it in separately so if I was
+
+144
+00:16:59,600 --> 00:17:05,680
+to recommend anyone just like right at the beginning starting out who just wants some decent audio
+
+145
+00:17:05,680 --> 00:17:16,240
+I would say I sure SM58 a barangir u4ia um2 and then the only extra fancy stuff that you need is
+
+146
+00:17:16,240 --> 00:17:23,040
+an XLR cable which can be picked up for a five or ten quid and obviously the USB cable for the
+
+147
+00:17:23,120 --> 00:17:29,920
+audio interface which is similar to what you would have for a printer it's that big square
+
+148
+00:17:29,920 --> 00:17:35,520
+square USB one I don't know what the name of that standard is but I'm sure you can find out
+
+149
+00:17:35,520 --> 00:17:43,360
+online I'll put it in the show notes if I if I if I find out now I will say the sure SM58
+
+150
+00:17:43,360 --> 00:17:49,120
+has gone up in price over the last few years when I bought it it was only about 60 euro
+
+151
+00:17:50,000 --> 00:17:56,480
+these days I don't know if it's just become quite popular because it's quite a capable microphone
+
+152
+00:17:56,480 --> 00:18:02,160
+for the price and maybe inflation and cost living has pushed up the price at a bit I don't really
+
+153
+00:18:02,160 --> 00:18:11,360
+know but it's now retailing for about a hundred quid I don't know why the price has gone up maybe
+
+154
+00:18:11,360 --> 00:18:15,600
+sure I actually thought oh wait this square to popular microphone let's jack up the price a bit
+
+155
+00:18:16,320 --> 00:18:26,160
+who knows but um yeah but honestly dynamic microphone don't spend less than 50 or 60
+
+156
+00:18:26,960 --> 00:18:34,960
+units of your own currency be that dollars pounds euro guineas you know boolean whatever I don't know
+
+157
+00:18:34,960 --> 00:18:42,960
+just get something that's not very cheap but not very expensive and I think you'll be all right
+
+158
+00:18:43,760 --> 00:18:50,320
+it's going to sound better than any USB microphone that you will buy now that said there are
+
+159
+00:18:50,320 --> 00:18:59,200
+good USB microphones out there but I don't think you're going to get one for cheap you know I think
+
+160
+00:18:59,200 --> 00:19:07,840
+if you buy that barrenger audio interface you buy the kind of mid range dynamic microphone
+
+161
+00:19:08,080 --> 00:19:17,440
+then I think you're just going to get better audio done with those USB microphones like a blue
+
+162
+00:19:17,440 --> 00:19:24,000
+yetty just for comparison here just just to illustrate what I'm talking about here so I'm looking
+
+163
+00:19:24,000 --> 00:19:34,560
+at a website here a blue yetty USB microphone is 145 euro now that's on the higher end I suppose but
+
+164
+00:19:34,720 --> 00:19:40,800
+you're looking at a hundred to a hundred and fifty quit for that one microphone which honestly
+
+165
+00:19:40,800 --> 00:19:48,160
+is not a good microphone it does not sound good it does have some features that might appeal to
+
+166
+00:19:48,160 --> 00:19:56,400
+people who don't really care about audio they just want to start streaming a game or they just
+
+167
+00:19:56,400 --> 00:20:02,800
+want to record some audio very quickly and they just want to know for solution with no extra
+
+168
+00:20:02,800 --> 00:20:07,520
+equipment or cables they can plug it with USB into their computer and they're they're away
+
+169
+00:20:08,720 --> 00:20:17,360
+yeah fine I get it but the audio is just very bad it's not good it doesn't sound good for the
+
+170
+00:20:17,360 --> 00:20:28,560
+price you can spend 20 or 30 quit less and get in my opinion better sound so I don't know
+
+171
+00:20:29,280 --> 00:20:35,440
+maybe it comes down to space convenience who knows but that's my two cents on the
+
+172
+00:20:35,440 --> 00:20:41,520
+issue I think if you get a cheap audio interface a cheap condenser no sorry no condenser a cheap
+
+173
+00:20:41,520 --> 00:20:49,520
+dynamic microphone then you are going to get superior audio quality done one of those USB stream
+
+174
+00:20:49,520 --> 00:20:57,440
+or microphones unless there is some product these days that is completely blowing everyone's minds
+
+175
+00:20:57,440 --> 00:21:05,040
+and I'm just not aware of it so as I talked about earlier you could record on your phone
+
+176
+00:21:05,040 --> 00:21:12,960
+you could record on your iPad you could record on your on like a little dictifone if you want to be
+
+177
+00:21:12,960 --> 00:21:20,400
+really old school if you do want to follow what I'm saying here and you want to record on a very basic
+
+178
+00:21:20,480 --> 00:21:27,600
+XLR mic setup you know with your sure SM58 and your barringer audio interface I just want to
+
+179
+00:21:27,600 --> 00:21:32,560
+stress though those are not the only options I'm just saying that those are those are very solid
+
+180
+00:21:32,560 --> 00:21:38,800
+options if you're looking for a low price point that will give you the best bang for your book
+
+181
+00:21:39,520 --> 00:21:45,920
+obviously if you spend more you'll get more unless it comes to USB microphones of course
+
+182
+00:21:46,880 --> 00:21:52,560
+but what I'm saying is that spend more on the microphone yeah there's better microphones
+
+183
+00:21:52,560 --> 00:21:57,440
+there's there's there's there's other sure models and there's 18 models like audio technique
+
+184
+00:21:57,440 --> 00:22:06,080
+and stuff that do offer you like really really buttery sound that really sound really nice
+
+185
+00:22:08,560 --> 00:22:14,720
+I would say though if you're in a very poor noise environment always go for dynamic mics
+
+186
+00:22:14,880 --> 00:22:22,480
+just avoid condenser mics some condenser mics can actually handle a poor noise environment
+
+187
+00:22:22,480 --> 00:22:30,560
+better than others but I would say if you're a podcaster you know if it's a single speaker
+
+188
+00:22:30,560 --> 00:22:37,760
+kind of in deal that you're trying to accomplish you know a podcast or narration or a voice over
+
+189
+00:22:38,560 --> 00:22:44,640
+I would say stick to a dynamic microphone especially if you're in a house with other people
+
+190
+00:22:44,960 --> 00:22:51,440
+or you have kids or you have pets or you have you know you live in a built up neighborhood
+
+191
+00:22:51,440 --> 00:22:59,520
+I would say just stick to dynamic microphone so when it goes to the software that you used to record
+
+192
+00:22:59,520 --> 00:23:07,120
+I'm I'm gonna focus on Linux honestly because I have not been a Windows user for
+
+193
+00:23:07,920 --> 00:23:13,760
+I want to say six or seven years I've been a Linux daily driver for for quite some time
+
+194
+00:23:14,640 --> 00:23:20,080
+so the only recommendations I can authoritatively give here are in an express
+
+195
+00:23:22,240 --> 00:23:28,480
+I would just say use audacity audacity might seem a bit intimidating for the average person
+
+196
+00:23:29,040 --> 00:23:37,040
+but it really isn't you look at the top you see pause play stop skip back skip forward record loop
+
+197
+00:23:37,840 --> 00:23:43,040
+those are the big square buttons on the top I think a monkey could figure that out you know
+
+198
+00:23:43,680 --> 00:23:49,120
+you hit record you record you hit play you play hit stop you stop you hit pause you pause
+
+199
+00:23:49,760 --> 00:23:54,640
+these are buttons that have been on every remote control for the past 40 years so
+
+200
+00:23:55,440 --> 00:24:00,000
+and longer probably so I think audacity is the way to go
+
+201
+00:24:00,320 --> 00:24:08,320
+one thing I would make sure to do is to click the audio setup button
+
+202
+00:24:10,080 --> 00:24:15,120
+if you're recording for a podcast it's a very good idea to record in mono
+
+203
+00:24:15,760 --> 00:24:21,440
+by default it will assume you're recording music and record in stereo
+
+204
+00:24:22,160 --> 00:24:24,160
+so that's two channels left and right
+
+205
+00:24:25,040 --> 00:24:34,880
+mono records on just the left channel so if you don't record in mono or sorry if you record
+
+206
+00:24:34,880 --> 00:24:41,280
+mono into a stereo track and then you listen back to it you will only hear it in your left ear
+
+207
+00:24:42,240 --> 00:24:48,560
+because it's only on the left channel that's just one little thing to be aware of it's
+
+208
+00:24:48,960 --> 00:24:55,760
+a simple enough matter to just go to tracks mix and then mix stereo down to mono
+
+209
+00:24:56,640 --> 00:25:02,880
+but not everyone will be aware of that and those are menu options you know audacity just
+
+210
+00:25:02,880 --> 00:25:10,160
+to be clear so you go tracks mix stereo down to mono and that will take your two stereo tracks
+
+211
+00:25:10,160 --> 00:25:18,160
+and mush them into one so all that does is basically take the left ear of the stereo track
+
+212
+00:25:18,160 --> 00:25:24,400
+and put it on both the left on the right it makes no difference whether you record in mono
+
+213
+00:25:24,400 --> 00:25:29,600
+or you record in stereo on the left channel and then mix it down to mono it really doesn't matter
+
+214
+00:25:31,120 --> 00:25:36,800
+some very seasoned audio engineers might have a different opinion I don't know but yeah it doesn't
+
+215
+00:25:37,520 --> 00:25:44,800
+but I would say just for your own kind of convenience just record in mono so you know you'll
+
+216
+00:25:44,800 --> 00:25:51,440
+see it in audacity when you're recording you'll have two lines moving across the screen
+
+217
+00:25:51,440 --> 00:25:57,600
+and you'll only see one of them produce a waveform produced of the bumpy bumps and the one
+
+218
+00:25:57,600 --> 00:26:05,040
+below it will produce nothing and that's an easy way to tell if you're recording in mono you'll only see
+
+219
+00:26:05,120 --> 00:26:13,040
+one line and that will have the bumpy bumps on it so I'm trying to make this as
+
+220
+00:26:13,920 --> 00:26:24,800
+simplest possible for people so that there isn't any confusion here editing your audio is another
+
+221
+00:26:24,800 --> 00:26:33,680
+thing entirely to share a bit of my journey on Linux lives on the podcast I started out editing
+
+222
+00:26:33,760 --> 00:26:39,680
+podcasts in audacity audacity has changed quite a bit over the years when I originally started
+
+223
+00:26:39,680 --> 00:26:48,080
+using it it didn't have non-destructive editing so non-destructive means that when you delete or
+
+224
+00:26:48,080 --> 00:26:55,360
+change a part of the audio in the track that you've recorded it it doesn't completely delete it let's
+
+225
+00:26:55,360 --> 00:27:02,000
+say for instance there was a cough or a fumble in the audio or someone said something and then
+
+226
+00:27:02,080 --> 00:27:08,240
+ten seconds later said oh no I want to do that again something like that with destructive
+
+227
+00:27:08,240 --> 00:27:14,400
+audio editing which which was audacity at the time you would have to go back you would have to control
+
+228
+00:27:14,400 --> 00:27:20,160
+Z you would have to undo every single action and you would have to go back and say you made a mistake
+
+229
+00:27:20,160 --> 00:27:25,520
+in the editing you have to keep control Z control Z control Z keep on doing everything you did
+
+230
+00:27:25,520 --> 00:27:31,120
+for the past five minutes until you got to a point where that little piece of audio reappeared
+
+231
+00:27:31,200 --> 00:27:37,520
+and wasn't deleted anymore with non-destructive audio editing you can trim clips you can
+
+232
+00:27:37,520 --> 00:27:45,520
+like basically drag them from the edge and you know shorten them or lengthen them or you know split
+
+233
+00:27:45,520 --> 00:27:50,960
+them into new tracks but then when you split them into new tracks you can shorten them or lengthen
+
+234
+00:27:50,960 --> 00:27:56,560
+them again and all the audio on either side of that little clip that you have produced will still
+
+235
+00:27:56,640 --> 00:28:03,520
+be there it's all still there so you have a lot more flexibility in terms of editing so my work flow
+
+236
+00:28:03,520 --> 00:28:08,800
+when I first started Benix Lads when I was the editor I'm not the editor anymore we have another editor
+
+237
+00:28:08,800 --> 00:28:18,880
+who is not a host thank god what I would do was in my little workflow in audacity was to import
+
+238
+00:28:18,960 --> 00:28:26,640
+everyone's audio track into audacity run the noise removal tool so it would take 10 seconds
+
+239
+00:28:26,640 --> 00:28:34,480
+at the start of the episode to just basically say nothing I would take that 10 seconds of silence
+
+240
+00:28:34,480 --> 00:28:41,520
+run it through their little noise removal algorithm which is actually incredibly good I'll get to
+
+241
+00:28:41,520 --> 00:28:48,000
+this later but other audio programs don't seem to have as good a noise removal algorithm and I don't
+
+242
+00:28:48,080 --> 00:28:55,840
+understand why and just remove the background kind of falls in the room you know the room tone
+
+243
+00:28:55,840 --> 00:29:02,400
+as they call it and that would just give your audio just a little bit of a level up so if you just
+
+244
+00:29:02,400 --> 00:29:10,560
+capture 10 seconds of just the background noise of the room obviously if a dog barks or an ambulance
+
+245
+00:29:10,560 --> 00:29:16,800
+goes by it completely ruins it because it's going to identify that frequency and it's going to
+
+246
+00:29:16,800 --> 00:29:24,880
+cut that frequency out from everything else in the recording so you have to be selective about
+
+247
+00:29:26,000 --> 00:29:31,920
+period of audio that you select for your noise removal because it's going to sample that audio and
+
+248
+00:29:31,920 --> 00:29:38,800
+think right this is the background noise this is what we don't want and then if I apply this to
+
+249
+00:29:38,800 --> 00:29:44,480
+the rest of the track it's just going to remove all of those frequencies it's happened on several
+
+250
+00:29:44,560 --> 00:29:51,280
+occasions where there was something left in that little sample for the noise removal algorithm
+
+251
+00:29:51,280 --> 00:29:58,640
+and then it removed that frequency from a person's audio for the rest of the recording and it sounded
+
+252
+00:29:58,640 --> 00:30:06,720
+really weird I used to do the entire podcast in audacity but then what I started doing later on was
+
+253
+00:30:06,800 --> 00:30:14,320
+because the editing experience in audacity was not great since then it has introduced
+
+254
+00:30:15,200 --> 00:30:22,960
+just non-destructive editing so that means you can resize and you know adjust the length of clips
+
+255
+00:30:22,960 --> 00:30:29,760
+split them up transfer them to different tracks increase or decrease the length without
+
+256
+00:30:29,760 --> 00:30:37,600
+deleting anything so as I got used to audacity I started to notice pain points and friction
+
+257
+00:30:38,720 --> 00:30:45,360
+so I moved on to ardor so I will say that even though I moved on to ardor audacity's noise
+
+258
+00:30:45,360 --> 00:30:52,400
+removal tool was still fantastic and I would even to this day I would still use it because I
+
+259
+00:30:52,400 --> 00:30:59,120
+have not found an equivalent in other applications and I know other podcasters who still
+
+260
+00:30:59,120 --> 00:31:05,680
+swear by it they say the noise removal tool and audacity is fantastic and they just cannot
+
+261
+00:31:05,680 --> 00:31:12,720
+father musing anything else it's one of a kind the ease of use with ardor though is in the editing
+
+262
+00:31:13,440 --> 00:31:20,160
+it has it has always had non-destructive editing right from the beginning and even having used
+
+263
+00:31:20,160 --> 00:31:27,440
+more recent versions of audacity that do have non-destructive editing now I would say that ardor
+
+264
+00:31:28,160 --> 00:31:36,320
+ardor's workflow is still far superior they've made not to throw shade audacity they've made
+
+265
+00:31:36,320 --> 00:31:45,360
+great strides there but ardor's editing workflow is just miles ahead still it's just a different
+
+266
+00:31:45,360 --> 00:31:50,880
+animal in terms of audio editing software audacity's definitely aimed at a more
+
+267
+00:31:51,280 --> 00:31:58,560
+beginner kind of market and ardor is definitely aimed more of a professional market you know
+
+268
+00:31:58,560 --> 00:32:07,520
+them audacity's like a sound recorder with some additional features and it's thoroughly meant to be
+
+269
+00:32:07,520 --> 00:32:15,520
+more of an entry level to mid level kind of tool whereas ardor is targeting more of a professional
+
+270
+00:32:15,600 --> 00:32:23,360
+audience so they're both very good for what they are so it's good to use them in tandem you know
+
+271
+00:32:23,360 --> 00:32:30,560
+let like I used to we we we now have an editor for the next lads and I don't do the editing
+
+272
+00:32:30,560 --> 00:32:38,800
+myself anymore which is good because I personally don't enjoy audio editing but yeah audacity
+
+273
+00:32:39,840 --> 00:32:45,040
+is great for the initial treatment and you know trimming kind of the silence at the start the
+
+274
+00:32:45,040 --> 00:32:52,960
+silence at the end just getting all your tracks ready for editing and removing the noise
+
+275
+00:32:52,960 --> 00:33:01,440
+doing the initial treatment and then exporting them as kind of a lossless format like flag or
+
+276
+00:33:01,440 --> 00:33:09,840
+something and then plugging them into ardor for like chopping them up and you know putting fades
+
+277
+00:33:09,840 --> 00:33:14,960
+on the end of things and the beginning of things and making everything sound good so
+
+278
+00:33:15,360 --> 00:33:23,840
+while you're editing in ardor the whole point is to cut out all the fath and the fumbles and
+
+279
+00:33:23,840 --> 00:33:32,000
+the things that people didn't mean to say and like let me repeat that and that and that
+
+280
+00:33:33,920 --> 00:33:40,160
+cutting all that like awkward stuff out entirely depends on your style but if you
+
+281
+00:33:40,880 --> 00:33:47,120
+want to leave some of that in just for humanity and character that's also fine but
+
+282
+00:33:47,760 --> 00:33:51,520
+if you leave too much of that stuff in it's going to sound a bit
+
+283
+00:33:52,640 --> 00:33:58,240
+on professional and rubbish if it sounds like something you know your
+
+284
+00:33:59,520 --> 00:34:07,040
+cousin or your brother might have recorded on their laptop then it's not something that people are
+
+285
+00:34:07,120 --> 00:34:12,000
+going to want to listen to again and again so if you're trying to produce like in our case
+
+286
+00:34:12,000 --> 00:34:18,080
+we're trying to produce a podcast that people want to listen to every two weeks you do want
+
+287
+00:34:18,080 --> 00:34:25,840
+a certain level of quality now there are other podcasts out there that do have that level of
+
+288
+00:34:25,840 --> 00:34:33,200
+quality and I think they they slightly exceed our level of quality they do take take that care and
+
+289
+00:34:33,200 --> 00:34:42,880
+attention to making audio that sounds quite good but on the next slides we kind of embrace more
+
+290
+00:34:42,880 --> 00:34:53,040
+of a ad hoc nature if you will so personally we're happy to leave in some of the imperfections
+
+291
+00:34:53,040 --> 00:35:02,800
+that said the audio needs to be listenable it cannot sound harsh or irritating to your ears
+
+292
+00:35:02,880 --> 00:35:13,440
+it cannot sound grainy or staticky or harsh or annoying or any of those things like it needs
+
+293
+00:35:13,440 --> 00:35:20,800
+you need to be able to listen to it for half an hour when I was publishing YouTube videos the advice
+
+294
+00:35:20,800 --> 00:35:26,960
+I always heard was people will put up with bad video but they will not put up with bad audio
+
+295
+00:35:27,920 --> 00:35:34,320
+and that's very true how many YouTube videos have you clicked on the video quality was terrible
+
+296
+00:35:34,960 --> 00:35:42,960
+put the audio quality was very good and you keep watching it I think that's what happens with
+
+297
+00:35:42,960 --> 00:35:51,360
+audio and video so with video you see an image and the image makes sense with less information
+
+298
+00:35:51,440 --> 00:35:57,120
+that's my theory anyway I think you need a lot more you need a lot more audio information to kind of
+
+299
+00:35:57,120 --> 00:36:07,120
+understand a scene then you do visual information all the things I've said don't necessarily mean
+
+300
+00:36:07,120 --> 00:36:14,800
+you have to live up to a certain standard nobody's expecting you to do that if you just want to
+
+301
+00:36:14,800 --> 00:36:21,120
+record something that you are passionate about and that you want to speak about don't worry about
+
+302
+00:36:21,120 --> 00:36:29,840
+audio quality just do it don't be too concerned with what people think of you or how professional
+
+303
+00:36:29,840 --> 00:36:37,280
+your audio sounds or any of the things I've just said I would thoroughly encourage anyone to just
+
+304
+00:36:37,360 --> 00:36:44,880
+record a HPore episode and just upload it and learn by experience and if you listen to it
+
+305
+00:36:44,880 --> 00:36:54,560
+and you want to improve your audio quality and you want to improve your sounds then by all means
+
+306
+00:36:54,560 --> 00:37:02,480
+use the advice I've given in this episode but what I would say is that don't aspire to a standard
+
+307
+00:37:02,480 --> 00:37:11,920
+that someone else has said the advice I'm giving here simply just if you do want to reach a certain
+
+308
+00:37:11,920 --> 00:37:19,760
+level and you want to sound a certain way then by all means follow my advice but if you're happy to
+
+309
+00:37:19,760 --> 00:37:26,640
+talk about a novel you love if you're happy to talk about your hobby or something on the internet
+
+310
+00:37:26,640 --> 00:37:32,320
+that interests you and you don't honestly care about how it sounds you just want to convey
+
+311
+00:37:33,520 --> 00:37:45,280
+what you enjoy then by all means go ahead so I'll finish on some very easy easy tips that you
+
+312
+00:37:45,280 --> 00:37:53,440
+can use so say you're using a webcam mic using a built-in mic on your laptop you're just using
+
+313
+00:37:53,440 --> 00:38:01,520
+something that you have and you're really not bothered buying new equipment or you're really not bothered
+
+314
+00:38:03,120 --> 00:38:11,760
+delving deep into audio editing or anything like that so what I would say is be in a small room
+
+315
+00:38:12,320 --> 00:38:18,480
+with some soft things around so be in a small room some cushions a bed things like that
+
+316
+00:38:19,200 --> 00:38:29,920
+and then record on your laptop you can maybe boost the effect a little bit by wearing a hoodie
+
+317
+00:38:30,640 --> 00:38:37,200
+you know I've often recorded with a hoodie on and the hoodie upper on my head that acts as a sort of
+
+318
+00:38:37,760 --> 00:38:44,480
+audio booth effect almost it it's surprisingly effective if you really want to go the whole
+
+319
+00:38:44,480 --> 00:38:52,240
+hog I would say get a blanket and put it over your head on the microphone that's actually quite an
+
+320
+00:38:52,240 --> 00:38:57,760
+effective way to get your audio sound quite good the only danger there it though is that as the
+
+321
+00:38:57,760 --> 00:39:07,360
+microphone or as the blanket moves around it will rustle like that against the microphone
+
+322
+00:39:08,000 --> 00:39:13,440
+and against the microphone stand and against the laptop or against your clothes and it will sound
+
+323
+00:39:13,520 --> 00:39:24,000
+really bad so I don't know come up with your own solution there and just those are just some
+
+324
+00:39:24,000 --> 00:39:31,280
+easy suggestions you know just put some soft material around you to absorb the sound as much as possible
+
+325
+00:39:31,280 --> 00:39:38,400
+you would be quite surprised how good you can get a bad microphone sound in the right environment
+
+326
+00:39:38,480 --> 00:39:45,760
+contrary to what I said earlier in this episode yeah if it depends on the level of quality
+
+327
+00:39:45,760 --> 00:39:51,840
+that you're going for you can get it to it it's kind of a difference between getting its
+
+328
+00:39:51,840 --> 00:40:00,080
+sounding quote unquote professional and sounding not irritating to your listeners is the point I'm
+
+329
+00:40:01,040 --> 00:40:11,280
+so you can have poor quality audio but the sound that you're producing won't be abrasive in
+
+330
+00:40:11,280 --> 00:40:21,760
+anyway so I will come back with another episode on on this if you do have any suggestions or questions
+
+331
+00:40:22,320 --> 00:40:32,400
+please reach out to me on info at strandedoutput.com that's STR, A&D, E-D, O-U-T, P-U-T.com
+
+332
+00:40:34,400 --> 00:40:43,120
+you can also get my website on strandedoutput.com you can reach out to me on mastered on my handle there
+
+333
+00:40:43,120 --> 00:40:50,000
+is also stranded output I'm I'm happy to receive feedback I'm happy to receive messages feedback
+
+334
+00:40:50,640 --> 00:40:56,800
+criticisms insults whatever you have if you insult me I will hone you down and kill you though
+
+335
+00:40:57,520 --> 00:41:04,160
+just so you know other than that I will see you in the next one and thank you very much for listening
+
+336
+00:41:04,000 --> 00:41:09,560
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+
+337
+00:41:09,960 --> 00:41:13,600
+Today's show was contributed by a HPR listener like yourself.
+
+338
+00:41:13,600 --> 00:41:20,800
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+
+339
+00:41:21,240 --> 00:41:32,360
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+
+340
+00:41:32,360 --> 00:41:42,680
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.
+

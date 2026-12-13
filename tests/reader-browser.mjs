@@ -1,0 +1,295 @@
+// Run against a locally served build. All API calls and outbound navigation stay in memory.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+
+const url = new URL(process.env.READER_URL);
+assert.ok(
+  url.protocol === "http:" &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) &&
+    !url.username &&
+    !url.password,
+  "READER_URL must point to a local HTTP build",
+);
+import { chromium } from "playwright";
+import { SCRATCH_FILMS, SCRATCH_FILMS_ENABLED } from "../app/data/scratch-films.ts";
+const traces = (
+  await Promise.all(
+    [0, 1, 2].map(async (part) =>
+      JSON.parse(await readFile(new URL(`../app/data/trace-data-${part}.json`, import.meta.url), "utf8")),
+    ),
+  )
+).flat();
+const startPass = "reader-example-first-pass";
+const restoredPass = "reader-example-other-pass";
+const absentPass = "reader-example-missing-pass";
+const failedPass = "reader-example-server-error";
+const traceKey = (trace) => "trace-" + (trace.sourceId || trace.id);
+
+function record(ids = [], readingTime = {}, found = true) {
+  return { found, ids, browsingData: { ids, periodImageIds: [], periodArticleIds: [] }, readingTime };
+}
+
+async function until(predicate, message) {
+  const deadline = Date.now() + 6000;
+  while (!predicate()) {
+    if (Date.now() >= deadline) assert.fail(message);
+    await delay(40);
+  }
+}
+
+async function mockNetwork(context) {
+  // A pass with exactly one unseen trace makes the next draw deterministic after reload.
+  const records = new Map([[restoredPass, record(traces.slice(0, -1).map(traceKey))]]);
+  const network = { records, failSaves: false, failedSaves: 0, unexpectedWrites: [] };
+  await context.routeWebSocket("**/*", (socket) => socket.close());
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    const { origin, pathname } = new URL(request.url());
+    if (origin !== url.origin) {
+      if (request.isNavigationRequest() && request.method() === "GET") {
+        return route.fulfill({ contentType: "text/html", body: "<title>Offline source fixture</title>" });
+      }
+      return route.abort();
+    }
+    if (pathname === "/api/progress" && request.method() === "POST") {
+      const input = request.postDataJSON();
+      if (input.action === "read") {
+        if (input.key === failedPass) return route.fulfill({ status: 503, json: { error: "offline" } });
+        return route.fulfill({ json: records.get(input.key) || record([], {}, false) });
+      }
+      if (network.failSaves && input.ids.length) {
+        network.failedSaves++;
+        return route.abort("internetdisconnected");
+      }
+      const saved = record(input.ids, input.readingTime);
+      records.set(input.key, saved);
+      return route.fulfill({ json: saved });
+    }
+    if (request.method() !== "GET" && request.method() !== "HEAD") {
+      network.unexpectedWrites.push(pathname);
+      return route.abort();
+    }
+    if (pathname.startsWith("/api/")) {
+      return route.fulfill({ json: { items: [], traces: [], events: [], guestbook: [], records: [] } });
+    }
+    const asset = await route.fetch({ maxRedirects: 0, maxRetries: 3 }).catch(() => null);
+    if (!asset || (asset.status() >= 300 && asset.status() < 400)) return route.abort();
+    return route.fulfill({ response: asset });
+  });
+  return network;
+}
+
+async function localProgress(page) {
+  return page.evaluate(() => {
+    const key = localStorage.getItem("trace-archive-passport-v1");
+    const saved = JSON.parse(localStorage.getItem("trace-archive-personal-v3:" + key));
+    return { key, ids: saved?.browsingData?.ids || [], times: saved?.readingTime || {} };
+  });
+}
+
+async function checkSurprise(page, locale, touch) {
+  if (!SCRATCH_FILMS_ENABLED) return;
+  // Each browser context represents a different reader. Never open the external video.
+  const index = touch ? 1 : 0;
+  const film = SCRATCH_FILMS[index];
+  const choice = page.locator(".scratch-film-choice").nth(index);
+  if (touch) await choice.tap();
+  else await choice.press("Enter");
+  const direct = page.locator(".scratch-film-access button");
+  if (touch) await direct.tap();
+  else await direct.press("Enter");
+  const revealed = page.locator(".scratch-film-reveal");
+  const title = locale === "zh" ? film.titleZh : film.titleEn;
+  await revealed.waitFor();
+  assert.equal(await revealed.getAttribute("aria-label"), title);
+  assert.equal(await page.locator(".scratch-film-choice").count(), 0);
+  if (film.url) {
+    await page.evaluate(() => {
+      window.open = (...args) => { window.openedFilm = args; return null; };
+    });
+    await revealed.locator(":scope > button").click();
+    assert.deepEqual(await page.evaluate(() => window.openedFilm), [film.url, "_blank", "noopener,noreferrer"]);
+  } else {
+    assert.equal(await revealed.locator(":scope > button").count(), 0);
+    assert.ok(await revealed.locator(":scope > [role=status]").isVisible());
+  }
+  await page.reload();
+  await revealed.waitFor();
+  assert.equal(await revealed.getAttribute("aria-label"), title);
+  assert.equal(await page.locator(".scratch-film-choice").count(), 0);
+}
+
+async function checkReader(browser, locale, touch) {
+  const label = locale + (touch ? " touch" : " desktop");
+  const context = await browser.newContext({
+    viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 920 },
+    hasTouch: touch,
+    isMobile: touch,
+    reducedMotion: "reduce",
+    serviceWorkers: "block",
+  });
+  const activate = (locator) => (touch ? locator.tap() : locator.click());
+  const failures = [];
+  try {
+    const network = await mockNetwork(context);
+    await context.addInitScript(
+      ({ origin, locale, startPass }) => {
+        if (location.origin !== origin) return;
+        localStorage.setItem("trace-archive-locale-v1", locale);
+        if (!localStorage.getItem("trace-archive-passport-v1")) {
+          localStorage.setItem("trace-archive-passport-v1", startPass);
+          localStorage.setItem("trace-archive-passport-seen-v1", "yes");
+        }
+      },
+      { origin: url.origin, locale, startPass },
+    );
+    const page = await context.newPage();
+    page.setDefaultTimeout(6000);
+    page.on("pageerror", (error) => failures.push(error.message));
+    await page.goto(url.href);
+    const ready = page.locator(".archive-shell.is-ready");
+    await ready.waitFor();
+    assert.equal(await page.locator("html").getAttribute("lang"), locale === "zh" ? "zh-CN" : "en");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+
+    const header = page.locator(".header-tools");
+    const openTools = async () => {
+      if (!(await header.locator(".reader-tools-panel").isVisible())) {
+        await activate(header.locator("summary"));
+      }
+    };
+    await openTools();
+    await activate(
+      header.getByRole("button", { name: locale === "zh" ? "投稿" : "Contribute", exact: true }),
+    );
+    const form = page.locator(".contribution-dialog");
+    await form.waitFor();
+    assert.equal(await form.locator("input:required").count(), 1);
+    assert.ok(await form.locator("#contribution-url:required").isVisible());
+    assert.equal(await form.locator("#contribution-date option").count(), 7);
+    await activate(form.locator(".dialog-close"));
+    await form.waitFor({ state: "detached" });
+
+    const mode = () => page.locator("html").getAttribute("data-reading-enabled");
+    assert.equal(await mode(), "off");
+    await activate(header.locator(".accessibility-entry"));
+    const toggle = page.getByRole("checkbox", {
+      name: locale === "zh" ? "开启无障碍模式" : "Enable accessibility mode",
+      exact: true,
+    });
+    await activate(toggle);
+    await page.waitForFunction(() => document.documentElement.dataset.readingEnabled === "on");
+    await activate(page.locator(".accessibility-dialog .dialog-close"));
+
+    const card = page.locator(".trace-card");
+    const source = card.locator("a.open-button");
+    assert.equal(await card.getByRole("button").count(), 0, "No manual read toggle on the reading card");
+    assert.match(await source.innerText(), locale === "zh" ? /穿梭/ : /Traverse/);
+    const sourceUrl = await source.getAttribute("href");
+    const current = traces.find((trace) => trace.sourceUrl === sourceUrl);
+    assert.ok(current);
+    const expected = traceKey(current);
+    const total = page.locator(".progress-total strong");
+    assert.equal(await total.innerText(), "0");
+    network.failSaves = true;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const [popup] = await Promise.all([page.waitForEvent("popup"), activate(source)]);
+      await popup.waitForLoadState("domcontentloaded");
+      assert.equal(await popup.title(), "Offline source fixture");
+      await popup.close();
+      assert.equal(await total.innerText(), "1");
+      const local = await localProgress(page);
+      assert.deepEqual(local.ids, [expected]);
+      assert.deepEqual(Object.keys(local.times), [expected]);
+    }
+    await until(() => network.failedSaves > 0, "The offline save was not attempted");
+    await context.setOffline(true);
+    await page.waitForFunction(() => !navigator.onLine);
+    network.failSaves = false;
+    await context.setOffline(false);
+    try {
+      await until(
+        () => network.records.get(startPass)?.ids.includes(expected),
+        "Reconnect did not retry the pending save",
+      );
+      assert.deepEqual(network.records.get(startPass).ids, [expected]);
+    } catch (error) {
+      failures.push(error.message);
+    }
+
+    const passDialog = page.locator(".passport-dialog:not(.contribution-dialog)");
+    const openPass = async () => {
+      await openTools();
+      await activate(header.locator(".reader-tools-panel .quiet-link").first());
+      await passDialog.waitFor();
+    };
+    const restore = async (value) => {
+      await passDialog.locator("input").fill(value);
+      await activate(passDialog.locator(".open-button"));
+    };
+    const checkRejected = async (value) => {
+      const previous = await localProgress(page);
+      await openPass();
+      await restore(value);
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector(".passport-dialog");
+        return !dialog || !!dialog.querySelector('[role="status"], [role="alert"]')?.textContent.trim();
+      });
+      assert.deepEqual(
+        await localProgress(page),
+        previous,
+        "Rejected pass must preserve this device's footprints",
+      );
+      assert.equal(await passDialog.locator("code").textContent(), previous.key);
+      assert.equal(await page.locator(".notice").count(), 0, "Pass errors stay inside their dialog");
+      assert.match(await passDialog.locator("[role=status]").innerText(), locale === "zh" ? /核对凭证/ : /Check the pass/);
+      await activate(passDialog.locator(".dialog-close"));
+    };
+    await checkRejected("short");
+    await checkRejected(failedPass);
+    await openPass();
+    await restore(restoredPass);
+    await passDialog.waitFor({ state: "detached" });
+    const restored = await localProgress(page);
+    assert.equal(restored.key, restoredPass);
+    assert.equal(restored.ids.length, traces.length - 1);
+    await page.reload();
+    await ready.waitFor();
+    assert.equal(await mode(), "off", "Accessibility preferences must not auto-enable after reload");
+    assert.equal(await total.innerText(), String(traces.length - 1));
+    await activate(page.locator(".encounter-section .draw-button"));
+    assert.equal(
+      await source.getAttribute("href"),
+      traces.at(-1).sourceUrl,
+      "Draw the sole unread trace after reloading",
+    );
+    try {
+      await checkRejected(absentPass);
+    } catch (error) {
+      failures.push("A missing pass must not replace local progress. " + error.message.split("\n")[0]);
+    }
+    await checkSurprise(page, locale, touch);
+    assert.deepEqual(network.unexpectedWrites, []);
+    assert.deepEqual(failures, [], label);
+    console.log("PASS", label);
+  } finally {
+    // Reload can leave a local asset response in flight. Drain it before disposal.
+    await context.unrouteAll({ behavior: "wait" });
+    await context.close();
+  }
+}
+
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  const cases = ["zh", "en"].flatMap((locale) => [false, true].map((touch) => [locale, touch]));
+  const results = await Promise.allSettled(
+    cases.map(([locale, touch]) => checkReader(browser, locale, touch)),
+  );
+  const errors = results.flatMap((result, i) =>
+    result.status === "rejected" ? [cases[i].join("/") + " " + result.reason.stack] : [],
+  );
+  if (errors.length) throw new Error(errors.join("\n"));
+} finally {
+  await browser.close();
+}

@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { clockSurfacePath, clockViewportFit, spatialClockFrame, scentFrame } from "./spatial-clock";
 import { ScentField } from "./scent-field";
+import { useAccessibility } from "./accessibility";
+import { CLOCK_CONTACT_COPY, createClockEcho } from "./clock-contact";
+import { useExclusivePlayback } from "./media-coordination";
 
 const clockRing = (radius: number) => clockSurfacePath(Array.from({ length: 97 }, (_, i) => [Math.sin(i / 96 * Math.PI * 2) * radius, Math.cos(i / 96 * Math.PI * 2) * radius]));
 const fallbackHands = spatialClockFrame(0);
@@ -12,12 +15,66 @@ const handPath = (angle: number, length: number) => clockSurfacePath(Array.from(
  * Reduced motion retains a static clock. No wall time or personal data is read.
  */
 export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
+  const { preferences, reducedMotion } = useAccessibility();
   const id = useId().replace(/:/g, "");
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   const refreshMotion = useRef<(() => void) | null>(null);
+  const touchSurface = useRef<((x: number, y: number) => void) | null>(null);
+  const echo = useRef<ReturnType<typeof createClockEcho> | null>(null);
+  const responseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const settledTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const contactSequence = useRef(0);
+  const lastContact = useRef(-Infinity);
+  const [responding, setResponding] = useState(false);
+  const [response, setResponse] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+  const copy = CLOCK_CONTACT_COPY[locale];
+  const stopContact = () => {
+    contactSequence.current++;
+    echo.current?.stop();
+    clearTimeout(responseTimer.current); clearTimeout(settledTimer.current);
+    setResponding(false); setResponse(""); setAnnouncement("");
+  };
+  useExclusivePlayback("clock-contact", stopContact);
+  useEffect(() => {
+    stopContact();
+    const hidden = () => { if (document.hidden) stopContact(); };
+    const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stopContact(); }) : null;
+    if (host.current) observer?.observe(host.current);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      contactSequence.current++; observer?.disconnect();
+      clearTimeout(responseTimer.current); clearTimeout(settledTimer.current);
+      document.removeEventListener("visibilitychange", hidden);
+      echo.current?.dispose(); echo.current = null;
+    };
+  }, [preferences.enabled, locale]);
+  async function contact(x: number, y: number) {
+    if (document.hidden || performance.now() - lastContact.current < 1600) return;
+    lastContact.current = performance.now();
+    const sequence = ++contactSequence.current;
+    touchSurface.current?.(x, y);
+    setResponding(true); setAnnouncement(""); setResponse("");
+    clearTimeout(responseTimer.current); clearTimeout(settledTimer.current);
+    settledTimer.current = setTimeout(() => setResponding(false), 1500);
+    if (!preferences.enabled) return;
+    // A clock contact never pauses a programme just to play its small resonance.
+    const programme = Array.from(document.querySelectorAll<HTMLMediaElement>("audio, video")).some(media => !media.paused && !media.ended)
+      || document.querySelector('.media-entrance[data-playing="true"]');
+    let message: string = copy.held;
+    if (!programme) {
+      echo.current ??= createClockEcho();
+      const played = await echo.current.play();
+      message = played ? copy.response : copy.silent;
+    }
+    if (sequence !== contactSequence.current) return;
+    setResponse(message);
+    // Let the brief echo settle before requesting a screen-reader announcement.
+    responseTimer.current = setTimeout(() => setAnnouncement(message), programme ? 0 : 1500);
+  }
   useEffect(() => {
     const element = host.current, surface = canvas.current;
     if (!element || !surface) return;
@@ -109,6 +166,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         "varying vec3 v_position;",
         "varying vec2 v_uv;",
         "uniform vec3 u_clock;",
+        "uniform float u_pixel;",
         "float line(vec2 p, float angle, float reach, float thickness) {",
         " vec2 tip=vec2(sin(angle),cos(angle))*reach;",
         " float along=clamp(dot(p,tip)/dot(tip,tip),-.12,1.);",
@@ -121,29 +179,36 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         " if(mask<.005) discard;",
         " vec3 n = normalize(v_normal);",
         " vec3 eye = normalize(vec3(0.,0.,3.9)-v_position);",
-        " float fresnel = pow(1.-abs(dot(n,eye)),2.);",
-        " float rim = smoothstep(.925,.987,boundary);",
-        " float lip = exp(-pow((boundary-.987)*180.,2.));",
+        // An analytic sky and shoreline run through the glass. The middle
+        // transmits more light than the rounded edge and its second reflection.
+        " float facing = clamp(abs(dot(n,eye)),0.,1.);",
+        " float fresnel = (1.-facing)*(1.-facing);",
+        " float rim = smoothstep(.916,.987,boundary);",
+        " vec3 ray = refract(-eye,faceforward(n,-eye,n),1./1.49);",
+        " vec2 behind = q + ray.xy*(.36+.34*rim);",
+        " float shore = behind.y-.19*behind.x+.08*sin(behind.x*4.4)-.06;",
+        " float water = 1.-smoothstep(-.12,.07,shore);",
+        " float horizon = exp(-abs(shore)*37.);",
+        " float reflection = exp(-abs(dot(n,normalize(vec3(.7,.45,1.)))-.78)*20.);",
         " float side = .5+.5*dot(n,normalize(vec3(-.9,.6,1.)));",
-        " float reflection = exp(-pow((dot(n,normalize(vec3(.7,.45,1.)))-.78)*15.,2.));",
-        " float horizon = exp(-pow((v_uv.y-.46+n.x*.065)*48.,2.));",
-        // Sea-glass / cooled wax: diffuse body, fixed fine striations, no white bloom.
-        " float current = sin(q.y*19.+sin(q.x*4.4)*1.6+q.x*1.8);",
-        " float striation = sin(q.y*61.+sin(q.x*7.)*2.5);",
+        " float current = sin(behind.y*19.+sin(behind.x*4.4)*1.6+behind.x*1.8);",
+        " float striation = sin(behind.y*61.+sin(behind.x*7.)*2.5);",
         " float grain = sin(q.x*135.+sin(q.y*41.)*1.8)*sin(q.y*151.+sin(q.x*19.));",
         " float texture = current*.018+striation*.009+grain*.008;",
-        " float shade = .72 - .12*fresnel - .07*rim + .035*reflection - texture;",
-        " vec3 sea = vec3(shade*.965,shade*1.01,shade*1.015);",
-        " vec3 wax = vec3(shade*1.055,shade*1.005,shade*.94);",
-        " vec3 color = mix(sea,wax,.32+.25*smoothstep(.3,.95,v_uv.y));",
-        " color = mix(color,vec3(.87,.845,.795),reflection*.16);",
-        " color -= horizon*.07;",
-        " color = mix(color,vec3(.88,.87,.83),lip*.32);",
-        " color = mix(color,vec3(.42,.40,.36),rim*(1.-side)*.35);",
-        " float alpha = (.57+.18*fresnel+.17*rim+.04*reflection+.05*lip)*mask;",
-        " float angle=atan(q.x,q.y);",
-        " float tick=1.-smoothstep(.032,.063,abs(sin(angle*30.)));",
-        " float major=1.-smoothstep(.012,.027,abs(sin(angle*6.)));",
+        " vec3 color = mix(vec3(.81,.785,.70),vec3(.44,.61,.62),water*.74+.19*fresnel);",
+        " color += texture + .14*reflection + .10*horizon - .15*fresnel;",
+        " float lip = exp(-abs(boundary-.987)*147.);",
+        " float bevel = exp(-abs(boundary-(.942+.016*side))*95.);",
+        " float glint = smoothstep(-.53,.78,dot(q,vec2(-.68,.74)));",
+        " color = mix(color,vec3(.20,.35,.36),rim*(.47+.35*side));",
+        " color = mix(color,vec3(.98,.965,.88),bevel*(.17+.73*glint));",
+        " color = mix(color,vec3(.99,.97,.9),lip*(.78-.50*glint));",
+        " float alpha = (.57-.26*(1.-rim)+.18*fresnel+.09*reflection+.20*bevel+.19*lip)*mask;",
+        " float angle=atan(q.x,q.y+.00001);",
+        // Angular distance scaled by the radius. Soften edges by one
+        // device pixel to keep hairline engravings continuous on phones.
+        " float tick=1.-smoothstep(.001,.001+u_pixel,abs(sin(angle*30.))*.028);",
+        " float major=1.-smoothstep(.0026,.0026+u_pixel,abs(sin(angle*6.))*.138);",
         " float ticks=max(tick*smoothstep(.825,.835,boundary),major*smoothstep(.76,.77,boundary))*(1.-smoothstep(.879,.889,boundary));",
         " float dial=(1.-smoothstep(.003,.008,abs(boundary-.911)))*.26;",
         " float hours=line(q,u_clock.x,.49,.010);",
@@ -152,11 +217,16 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         " float pivot=1.-smoothstep(.022,.031,boundary);",
         " float marks=max(ticks*.70,dial);",
         " float ink=max(marks,max(hours*.95,minutes*.88));",
-        " color=mix(color,vec3(.39,.36,.32),max(marks,minutes*.88));",
+        // A narrow offset etch under the hands separates metal from glass.
+        " float etch=max(line(q+vec2(.002,.009),u_clock.x,.49,.009),line(q+vec2(.002,.009),u_clock.y,.72,.006));",
+        " color=mix(color,vec3(.98,.97,.91),etch*.72);",
+        " alpha=max(alpha,etch*.65*mask);",
+        " color=mix(color,vec3(.28,.34,.32),max(marks,minutes*.88));",
         " color=mix(color,vec3(.25,.24,.22),hours*.95);",
         " color=mix(color,vec3(.57,.36,.25),seconds*.78);",
         " color=mix(color,vec3(.25,.24,.22),pivot*.95);",
-        " alpha=max(alpha,max(max(ink,pivot*.95),seconds*.62))*mask;",
+        " color=mix(color,vec3(.89,.76,.55),1.-smoothstep(.008,.016,boundary));",
+        " alpha=min(1.,max(alpha,max(max(ink,pivot*.95),seconds*.72)))*mask;",
         " gl_FragColor = vec4(color,alpha);",
         "}"
       ].join("\n")));
@@ -182,8 +252,9 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       const fit = context.getUniformLocation(program,"u_fit");
       const ripple = context.getUniformLocation(program,"u_ripple");
       const clock = context.getUniformLocation(program,"u_clock");
+      const pixel = context.getUniformLocation(program, "u_pixel");
       const breath = context.getUniformLocation(program,"u_breath");
-      const still = () => motion.matches || pausedRef.current;
+      const still = () => reducedMotion || motion.matches || pausedRef.current;
       const draw = (timestamp: number) => {
         frame = 0;
         if (lost || !visible || document.hidden) return;
@@ -226,6 +297,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         width=Math.max(1,Math.round(rect.width*ratio));
         height=Math.max(1,Math.round(rect.height*ratio));
         surface.width=width; surface.height=height;
+        context.uniform1f(pixel, Math.min(.013, 3.7 / (height * clockViewportFit(width, height))));
         request();
       };
       const disturb = (clientX: number, clientY: number, animate: boolean) => {
@@ -242,6 +314,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         }
         rippleStarted=elapsed;request();return true;
       };
+      touchSurface.current = (x, y) => { if (!still() && visible) disturb(x, y, true); };
       const move = (event: PointerEvent) => {
         if (still() || !finePointer.matches || !visible) return;
         const rect=scope.getBoundingClientRect();
@@ -296,6 +369,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       motion.addEventListener("change",preference);
       surface.addEventListener("webglcontextlost",onLost);
       return () => {
+        touchSurface.current=null;
         refreshMotion.current=null;
         cancelAnimationFrame(frame);observer.disconnect();sizeObserver.disconnect();
         scope.removeEventListener("pointermove",move);scope.removeEventListener("pointerleave",leave);
@@ -309,22 +383,32 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       element.dataset.renderer="fallback";
       context.deleteBuffer(buffer);context.deleteProgram(program);shaders.forEach(shader=>context.deleteShader(shader));
     }
-  }, []);
-  return <div className="spatial-clock-stage has-visual-scent">
+  }, [reducedMotion]);
+  return <div className="spatial-clock-stage has-visual-scent" data-contact={responding ? "active" : "idle"} data-clock-paused={paused ? "true" : "false"}>
     <div className="spatial-glass" ref={host} aria-hidden="true" data-renderer="fallback" data-motion="static" data-scent="on">
     <ScentField />
     <div className="spatial-depth-lines"><i /><i /><i /></div>
     <div className="spatial-shadow" />
     <svg className="spatial-fallback" viewBox="0 0 600 650" focusable="false">
       <defs>
-        <linearGradient id={id+"-glass"} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#c6c2b5" stopOpacity=".82" /><stop offset=".3" stopColor="#a5afae" stopOpacity=".62" />
-          <stop offset=".66" stopColor="#b8b3a5" stopOpacity=".56" /><stop offset=".91" stopColor="#968f7f" stopOpacity=".68" />
-          <stop offset="1" stopColor="#d9d5c8" stopOpacity=".8" />
+        <linearGradient id={id+"-bevel"} x1="0" y1="0" x2=".86" y2="1">
+          <stop stopColor="#fff8de" /><stop offset=".28" stopColor="#739491" />
+          <stop offset=".54" stopColor="#d7e4df" /><stop offset=".78" stopColor="#597573" />
+          <stop offset="1" stopColor="#f8e6cc" />
+        </linearGradient>
+        <linearGradient id={id+"-glass"} x1=".67" y1="0" x2=".31" y2="1">
+          <stop stopColor="#c6c2af" stopOpacity=".56" />
+          <stop offset=".28" stopColor="#ded7bc" stopOpacity=".31" />
+          <stop offset=".42" stopColor="#fffbea" stopOpacity=".56" />
+          <stop offset=".46" stopColor="#a2bbb4" stopOpacity=".31" />
+          <stop offset=".74" stopColor="#74938f" stopOpacity=".46" />
+          <stop offset="1" stopColor="#9cb6bc" stopOpacity=".58" />
         </linearGradient>
         <pattern id={id+"-grain"} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><path d="M0 2 H9 M0 7 H9" stroke="#626e6b" strokeWidth=".6" opacity=".12" /></pattern>
       </defs>
-      <path d={clockRing(.995)+" Z"} fill={"url(#"+id+"-glass)"} stroke="#9f917e" strokeOpacity=".64" />
+      <path d={clockRing(.995)+" Z"} fill={"url(#"+id+"-glass)"} stroke="#52706d" strokeOpacity=".62" strokeWidth="2" />
+      <path d={clockRing(.972)+" Z"} fill="none" stroke={"url(#"+id+"-bevel)"} strokeWidth="7" strokeOpacity=".66" />
+      <path d={clockRing(.942)+" Z"} fill="none" stroke="#52716b" strokeOpacity=".48" strokeWidth="1.3" />
       <path d={clockRing(.974)+" Z"} fill={"url(#"+id+"-grain)"} />
       <path d={clockRing(.976)} fill="none" stroke="#fffaf0" strokeOpacity=".85" strokeWidth="2" />
       <g fill="none" stroke="#62574c" strokeLinecap="round">
@@ -337,11 +421,25 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         <path d={handPath(fallbackHands.minute,.72)} stroke="#645c52" strokeWidth="1.8" />
         <path d={handPath(fallbackHands.second,.79)} stroke="#916044" strokeWidth="1" />
       </g>
-      <circle cx="300" cy="325" r="3.8" fill="#62574c" />
+      <circle cx="300" cy="325" r="4.6" fill="#51473d" />
+      <circle cx="299.5" cy="324.5" r="2.2" fill="#ddbf8f" />
     </svg>
     <canvas ref={canvas} className="spatial-canvas" />
     <span className="memory-vortex" />
     </div>
+    <button className="spatial-clock-contact" type="button" aria-label={preferences.enabled ? copy.echo : copy.touch} aria-describedby={preferences.enabled ? id+"-clock-description" : undefined}
+      onClick={event => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        void contact(event.detail === 0 ? rect.left + rect.width / 2 : event.clientX, event.detail === 0 ? rect.top + rect.height / 2 : event.clientY);
+      }}>
+      <span className="clock-contact-ring" aria-hidden="true" />
+      {preferences.enabled && <span className="clock-contact-cue" aria-hidden="true">{copy.cue}</span>}
+    </button>
+    {preferences.enabled && <>
+      <span id={id+"-clock-description"} className="sr-only">{copy.description}</span>
+      <span className="clock-contact-response" aria-hidden="true">{response}</span>
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
+    </>}
     <button className="spatial-clock-pause" type="button" aria-pressed={paused} aria-label={locale==="zh"?(paused?"继续时钟":"暂停时钟"):(paused?"Resume clock":"Pause clock")} onClick={()=>{pausedRef.current=!pausedRef.current;setPaused(pausedRef.current);refreshMotion.current?.();}}><span aria-hidden="true">{paused?"▷":"Ⅱ"}</span></button>
   </div>;
 }
@@ -364,8 +462,28 @@ export function PeriodTimeline({ entries, selected, locale, label, onSelect }: {
     onSelect(entries[next].date);
   }
   return <div className="period-timeline" role="tablist" aria-label={label}>
-    {entries.map((entry, index) => <button key={entry.date} className={entry.date === selected ? "is-active" : ""} type="button" role="tab" aria-selected={entry.date === selected} tabIndex={entry.date === selected ? 0 : -1} onClick={() => onSelect(entry.date)} onKeyDown={(event) => onKeyDown(event, index)}>
-      <span className="period-timeline-date">{locale === "zh" ? `3月${Number(entry.date.slice(-2))}日` : `Mar ${Number(entry.date.slice(-2))}`}</span><small>{entry.traces.length}</small>
-    </button>)}
+    {entries.map(({ date, traces }, index) => {
+      const active = date === selected;
+      const day = Number(date.slice(-2));
+      const fullDate = locale === "zh" ? `${Number(date.slice(5, 7))}月${day}日` : `Mar ${day}`;
+      return (
+        <button
+          key={date}
+          id={`date-tab-${date}`}
+          aria-controls="period-content"
+          aria-label={`${fullDate} ${traces.length}`}
+          className={active ? "is-active" : ""}
+          type="button"
+          role="tab"
+          aria-selected={active}
+          tabIndex={active ? 0 : -1}
+          onClick={() => onSelect(date)}
+          onKeyDown={(event) => onKeyDown(event, index)}
+        >
+          <span className="period-timeline-date">{day}</span>
+          <small>{traces.length}</small>
+        </button>
+      );
+    })}
   </div>;
 }

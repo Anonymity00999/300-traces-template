@@ -31,52 +31,38 @@ function database(): Promise<IDBDatabase> {
   });
 }
 
-async function store(mode: IDBTransactionMode) {
+async function queueTransaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>) {
   const db = await database();
-  return { db, objectStore: db.transaction(STORE_NAME, mode).objectStore(STORE_NAME) };
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, mode);
+      // A successful request can still roll back before its transaction commits.
+      transaction.onabort = () => reject(transaction.error || new Error("Submission queue transaction aborted"));
+      const request = run(transaction.objectStore(STORE_NAME));
+      transaction.oncomplete = () => resolve(request.result);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 export async function queueSubmission(path: string, body: SubmissionBody): Promise<QueuedSubmission> {
   const record: QueuedSubmission = { id: newId(), path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
-  const { db, objectStore } = await store("readwrite");
-  await new Promise<void>((resolve, reject) => {
-    const request = objectStore.put(record);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error || new Error("Submission could not be saved"));
-  });
-  db.close();
+  await updateSubmission(record);
   return record;
 }
 
 export async function listQueuedSubmissions(): Promise<QueuedSubmission[]> {
-  const { db, objectStore } = await store("readonly");
-  const records = await new Promise<QueuedSubmission[]>((resolve, reject) => {
-    const request = objectStore.getAll();
-    request.onsuccess = () => resolve((request.result as QueuedSubmission[]).sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
-    request.onerror = () => reject(request.error || new Error("Submission queue could not be read"));
-  });
-  db.close();
-  return records;
+  const records = await queueTransaction<QueuedSubmission[]>("readonly", (store) => store.getAll());
+  return records.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 async function updateSubmission(record: QueuedSubmission) {
-  const { db, objectStore } = await store("readwrite");
-  await new Promise<void>((resolve, reject) => {
-    const request = objectStore.put(record);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error || new Error("Submission queue could not update"));
-  });
-  db.close();
+  await queueTransaction("readwrite", (store) => store.put(record));
 }
 
 export async function removeQueuedSubmission(id: string) {
-  const { db, objectStore } = await store("readwrite");
-  await new Promise<void>((resolve, reject) => {
-    const request = objectStore.delete(id);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error || new Error("Submission queue could not remove"));
-  });
-  db.close();
+  await queueTransaction("readwrite", (store) => store.delete(id));
 }
 
 export function withSubmissionId(id: string, init: RequestInit = {}): RequestInit {

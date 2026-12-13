@@ -1,5 +1,6 @@
 // @ts-nocheck -- the legacy ingestion implementation is retained below an unreachable retirement response.
 import { ARCHIVE_SCHEMA_VERSION, bodyOf, existingSubmission, listJson, normaliseReferenceUrl, sendJson, softSubmissionRateLimited, submissionId, text, updatePublicCommunityIndex, validDate, writeJson } from "./_archive.js";
+import { contributionHandler } from "../server/contribution-handlers.js";
 
 export type ReferenceMetadata = {
   status: "fetched" | "unavailable" | "not-html";
@@ -131,6 +132,7 @@ function publicGuestbookReference(submission: Submission) {
 }
 
 export default async function handler(req: any, res: any) {
+  if (String(req.query?.contributions) === "1") return contributionHandler(req, res);
   if (req.method === "OPTIONS") return sendJson(res, 204, {});
   if (req.method !== "POST") return sendJson(res, 405, { error: "这个旧入口已经收起。" });
   return sendJson(res, 410, { error: "提交见证入口已经收起，请使用反馈入口。" });

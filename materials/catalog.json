@@ -14,6 +14,42 @@
     "app/data/period-events.ts"
   ],
   "publicAssetFiles": [
+    "public/accessibility/film-description/main-film-described.en.mp3",
+    "public/accessibility/film-description/main-film-described.en.srt",
+    "public/accessibility/film-description/main-film-described.en.vtt",
+    "public/accessibility/film-description/main-film-described.zh.mp3",
+    "public/accessibility/film-description/main-film-described.zh.srt",
+    "public/accessibility/film-description/main-film-described.zh.vtt",
+    "public/accessibility/transcripts/README.md",
+    "public/accessibility/transcripts/hpr4596.srt",
+    "public/accessibility/transcripts/hpr4596.txt",
+    "public/accessibility/transcripts/hpr4596.zh.srt",
+    "public/accessibility/transcripts/hpr4596.zh.txt",
+    "public/accessibility/transcripts/hpr4597.srt",
+    "public/accessibility/transcripts/hpr4597.txt",
+    "public/accessibility/transcripts/hpr4597.zh.srt",
+    "public/accessibility/transcripts/hpr4597.zh.txt",
+    "public/accessibility/transcripts/hpr4598.srt",
+    "public/accessibility/transcripts/hpr4598.txt",
+    "public/accessibility/transcripts/hpr4598.zh.srt",
+    "public/accessibility/transcripts/hpr4598.zh.txt",
+    "public/accessibility/transcripts/hpr4599.srt",
+    "public/accessibility/transcripts/hpr4599.txt",
+    "public/accessibility/transcripts/hpr4599.zh.srt",
+    "public/accessibility/transcripts/hpr4599.zh.txt",
+    "public/accessibility/transcripts/hpr4600.srt",
+    "public/accessibility/transcripts/hpr4600.txt",
+    "public/accessibility/transcripts/hpr4600.zh.srt",
+    "public/accessibility/transcripts/hpr4600.zh.txt",
+    "public/accessibility/transcripts/main-film.en.srt",
+    "public/accessibility/transcripts/main-film.en.txt",
+    "public/accessibility/transcripts/main-film.zh.srt",
+    "public/accessibility/transcripts/main-film.zh.txt",
+    "public/apple-touch-icon.png",
+    "public/favicon.svg",
+    "public/media/300-traces-share.jpg",
+    "public/media/blue-hour-portrait.webp",
+    "public/media/blue-hour-wide.webp",
     "public/media/ocean-video-still-background.jpg",
     "public/media/sea-sunrise-background.jpg",
     "public/media/vimeo-ocean-still.jpg",
@@ -31,8 +67,7 @@
     "public/period-images/bts-gwanghwamun-2026-03-21.jpg",
     "public/period-images/china-development-forum-2026-03-22.jpg",
     "public/period-images/darvaza-crater-2026-03-19.jpg",
-    "public/period-images/dragon-dance-2026-03-20-verified.jpg",
-    "public/period-images/dragon-dance-2026-03-20.jpg",
+    "public/period-images/dragon-dance-2026-03-20.png",
     "public/period-images/elder-robot-2026-03-18.jpg",
     "public/period-images/forest-sunlight-2026-03-18.jpg",
     "public/period-images/francophonie-flags-2026-03-20.jpg",
@@ -83,14 +118,54 @@
     "defaults": {
       "en": "vimeo",
       "zh": "bilibili"
-    }
+    },
+    "effectiveFallbackWhenBilibiliMissing": "vimeo"
   },
   "scratchVideos": {
     "config": "app/data/scratch-films.ts",
-    "status": "awaiting-two-user-bilibili-urls"
+    "status": "awaiting-two-user-bilibili-urls",
+    "enabled": true,
+    "urls": {
+      "film-one": null,
+      "film-two": null
+    }
   },
   "originalDocuments": "Separate local source-materials ZIP; not part of public deployment.",
   "rights": "Original sources and credits remain in data records. Third-party material is not relicensed by this package.",
   "originalDocumentCount": 335,
-  "matchedArchiveRecords": 294
+  "matchedArchiveRecords": 294,
+  "accessibility": {
+    "textAlternativeData": "app/data/media-alternatives.ts",
+    "filmDescriptionData": "app/data/film-description.ts",
+    "default": "ordinary mode; auxiliary tools require opt-in",
+    "externalSoundSummaryCount": 29,
+    "fullBilingualHprCount": 5,
+    "rawDocxIncluded": false
+  },
+  "sounds": {
+    "data": "app/data/period-audio.ts",
+    "total": 40,
+    "published": 37,
+    "playable": 31,
+    "publisherHosted": 23,
+    "localFiles": 8,
+    "sourceOnly": 6,
+    "previewsHeldBack": 2,
+    "newChina": 9,
+    "newOtherRegions": 5,
+    "updatedOn": "2026-10-22",
+    "outOfWeekHeldBack": 1
+  },
+  "images": {
+    "published": 56,
+    "minimumPerDay": 7,
+    "newPhotographs": 20,
+    "duplicateHeldBack": 1,
+    "catalog": "app/data/period-images.ts",
+    "additions": "app/data/period-image-additions.json",
+    "total": 57
+  },
+  "events": {
+    "published": 22
+  }
 }

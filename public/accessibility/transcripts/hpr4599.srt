@@ -1,0 +1,260 @@
+1
+00:00:00,000 --> 00:00:13,200
+This is Hacker Public Radio Episode 4599, for 2026-03-19
+
+2
+00:00:13,200 --> 00:00:16,400
+Today's show is entitled, "Women in digital and games event"
+
+3
+00:00:16,400 --> 00:00:20,040
+The host is Dave Hingley and the duration is 00:03:48
+
+4
+00:00:20,040 --> 00:00:22,080
+The flag is Clean, and the license is CC-BY-SA
+
+5
+00:00:22,080 --> 00:00:27,320
+The summary is "Raising awareness of a forthcoming event to encourage more women into digital and games"
+
+6
+00:00:40,000 --> 00:00:47,000
+Hello and welcome to a new episode of Hacker Public Radio.
+
+7
+00:00:47,000 --> 00:00:53,000
+I'm still in the middle of a field with a dog recording this on my phone.
+
+8
+00:00:53,000 --> 00:01:01,000
+So if it's here lots of wind noises and pops and apologies but there we go.
+
+9
+00:01:01,000 --> 00:01:08,000
+It's the first of March and yesterday.
+
+10
+00:01:08,000 --> 00:01:17,000
+It's the first of March and yesterday my original plan was to go to a Cambridge Raspberry Jam.
+
+11
+00:01:17,000 --> 00:01:19,000
+But they saw that at tickets.
+
+12
+00:01:19,000 --> 00:01:24,000
+So we did our next best thing which was we decided we went to the Centre for Public Computing.
+
+13
+00:01:24,000 --> 00:01:28,000
+Also in Cambridge.
+
+14
+00:01:28,000 --> 00:01:30,000
+Great day.
+
+15
+00:01:30,000 --> 00:01:33,000
+Super fun time.
+
+16
+00:01:33,000 --> 00:01:37,000
+It was great seeing all computers I had as a kid.
+
+17
+00:01:37,000 --> 00:01:39,000
+Playing the games that I used to play.
+
+18
+00:01:39,000 --> 00:01:44,000
+And trying to work out why I could not get to the past level one of the neighborhoods.
+
+19
+00:01:44,000 --> 00:01:46,000
+I used to do that every time.
+
+20
+00:01:46,000 --> 00:01:49,000
+That was a kid.
+
+21
+00:01:49,000 --> 00:01:51,000
+I tried to code on a BBC micro.
+
+22
+00:01:51,000 --> 00:01:54,000
+And realizing that the keyboard layer is changed.
+
+23
+00:01:54,000 --> 00:01:59,000
+It's shift keys in the wrong place.
+
+24
+00:01:59,000 --> 00:02:01,000
+It's one figure that's what was there.
+
+25
+00:02:01,000 --> 00:02:06,000
+It was a lot of problems in the space about prominent women in computing.
+
+26
+00:02:06,000 --> 00:02:08,000
+And I think that was great.
+
+27
+00:02:08,000 --> 00:02:11,000
+It's great to read and learn about these pioneers.
+
+28
+00:02:11,000 --> 00:02:16,000
+Historically computing has some figure of an image problem.
+
+29
+00:02:16,000 --> 00:02:20,000
+It is seen by many as a boy's club.
+
+30
+00:02:20,000 --> 00:02:26,000
+And I really want people to challenge that notion.
+
+31
+00:02:26,000 --> 00:02:31,000
+There is nothing in parenting computing that sort of says this is just for girls or this is just for boys.
+
+32
+00:02:31,000 --> 00:02:36,000
+It's just a thing and you can get into it or not.
+
+33
+00:02:36,000 --> 00:02:42,000
+It's with that in mind that I'm going to plug and the event that's happening.
+
+34
+00:02:42,000 --> 00:02:45,000
+He will run here in various events.
+
+35
+00:02:46,000 --> 00:02:48,000
+27th of March 6 p.m.
+
+36
+00:02:48,000 --> 00:02:52,000
+That's the west of a college.
+
+37
+00:02:52,000 --> 00:02:56,000
+They've got an event called Women in Digital and Games.
+
+38
+00:02:56,000 --> 00:03:02,000
+So get ready to connect, learn and be inspired at this awesome in person event.
+
+39
+00:03:02,000 --> 00:03:05,000
+Celebrating amazing women in the digital and games industries.
+
+40
+00:03:05,000 --> 00:03:08,000
+Wherever you're a student, professional, just curious.
+
+41
+00:03:08,000 --> 00:03:11,000
+Come hang out, hear stories and boost your network.
+
+42
+00:03:11,000 --> 00:03:17,000
+Don't miss that on an empowering evening field of energy and inspiration.
+
+43
+00:03:17,000 --> 00:03:21,000
+And I'm going to say this sounds like it could be a very interesting event.
+
+44
+00:03:21,000 --> 00:03:26,000
+If you're young woman interested in getting into computing is unsure.
+
+45
+00:03:26,000 --> 00:03:31,000
+Then does literally no barrier to this.
+
+46
+00:03:31,000 --> 00:03:34,000
+The ticket is free, just turn up hear the stories.
+
+47
+00:03:34,000 --> 00:03:40,000
+Hear what people's experiences are like working in computing and in games and in technology.
+
+48
+00:03:41,000 --> 00:03:44,000
+I'm sure you're going to find it inspiring.
+
+49
+00:03:44,000 --> 00:03:47,000
+And this could be the stepping stone.
+
+50
+00:03:47,000 --> 00:03:52,000
+The thing that sets you up on your incredible careers.
+
+51
+00:03:52,000 --> 00:03:55,000
+As I mentioned, tick to free.
+
+52
+00:03:55,000 --> 00:03:58,000
+It's something to be able to come last for about two hours.
+
+53
+00:03:58,000 --> 00:04:04,000
+It takes a free links on the event, right links on the show notes.
+
+54
+00:04:04,000 --> 00:04:09,000
+And I hope if you do to attend that you have an inspiring evening.
+
+55
+00:04:09,000 --> 00:04:14,000
+And if you do so, maybe record an episode of faculty probably read you all about it.
+
+56
+00:04:14,000 --> 00:04:16,000
+In the meantime, take care.
+
+57
+00:04:16,000 --> 00:04:19,000
+Join some of our brand new episodes of faculty probably read you.
+
+58
+00:04:19,000 --> 00:04:21,000
+It's going to be about something completely different.
+
+59
+00:04:21,000 --> 00:04:24,000
+But what I do not know is not the thrill.
+
+60
+00:04:24,000 --> 00:04:26,000
+Anyway, take care. Bye now.
+
+61
+00:04:28,000 --> 00:04:33,560
+You have been listening to the Hacker Public Radio podcast, at hackerpublicradio.org.
+
+62
+00:04:33,960 --> 00:04:37,600
+Today's show was contributed by a HPR listener like yourself.
+
+63
+00:04:37,600 --> 00:04:44,800
+If you ever thought of recording a podcast, then visit the HPR site to find out how easy it really is.
+
+64
+00:04:45,240 --> 00:04:56,360
+Hosting for HPR has been kindly provided by anhonesthost.com, the Internet Archive, rsync.net, and the HPR Community Content Delivery Network.
+
+65
+00:04:56,360 --> 00:05:06,680
+Unless otherwise stated, today's show is released under a Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.
+

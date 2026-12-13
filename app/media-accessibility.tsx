@@ -1,0 +1,134 @@
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { captionAt, captionTime, parseSubtitles } from "./caption-logic";
+import { MEDIA_ALTERNATIVES, mediaTextAssets } from "./data/media-alternatives";
+import { useAccessibility } from "./accessibility";
+import { FILM_DESCRIPTION_AUDIO } from "./data/film-description";
+import { claimPlayback, useExclusivePlayback } from "./media-coordination";
+import { visibleSourceLabel, transcriptReadingText } from "./media";
+export { MEDIA_ALTERNATIVES } from "./data/media-alternatives";
+
+// Cache successful, public source text in memory only. Failed requests can retry.
+const resources = new Map<string, Promise<string>>();
+function readText(url: string) {
+  const existing = resources.get(url);
+  if (existing) return existing;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  const request = fetch(url, { signal: controller.signal }).then(async (response) => {
+    if (!response.ok) throw new Error("Text unavailable");
+    const value = await response.text();
+    if (value.trim().length < 3 || value.length > 1000000 || /<!doctype|<html/i.test(value.slice(0, 300))) throw new Error("Invalid text asset");
+    return value;
+  }).catch((error: unknown) => { resources.delete(url); throw error; }).finally(() => clearTimeout(timeout));
+  resources.set(url, request);
+  return request;
+}
+
+function useMediaText(url: string | undefined, enabled: boolean, retry: number) {
+  const [result, setResult] = useState({ url: "", text: "", failed: false });
+  useEffect(() => {
+    if (!enabled || !url) return;
+    let live = true;
+    setResult({ url, text: "", failed: false });
+    void readText(url).then((text) => { if (live) setResult({ url, text, failed: false }); }).catch(() => { if (live) setResult({ url, text: "", failed: true }); });
+    return () => { live = false; };
+  }, [url, enabled, retry]);
+  return result.url === url ? result : { text: "", failed: false };
+}
+
+function useAudioClock(playerRef: RefObject<HTMLAudioElement | null> | undefined) {
+  const [time, setTime] = useState(0);
+  useEffect(() => {
+    const player = playerRef?.current;
+    if (!player) return;
+    const update = () => setTime(player.currentTime);
+    update();
+    for (const event of ["timeupdate", "seeked", "emptied", "loadedmetadata"]) player.addEventListener(event, update);
+    return () => { for (const event of ["timeupdate", "seeked", "emptied", "loadedmetadata"]) player.removeEventListener(event, update); };
+  }, [playerRef]);
+  return time;
+}
+
+export function MediaTextAlternative({ id, locale, titleId, playerRef, active = false, onSeek, onRead, onAlternativePlay }: {
+  id: string; locale: "zh" | "en"; titleId?: string; playerRef?: RefObject<HTMLAudioElement | null>; active?: boolean; onSeek?: (seconds: number) => void; onRead?: () => void; onAlternativePlay?: () => void;
+}) {
+  const zh = locale === "zh", alternative = MEDIA_ALTERNATIVES[id];
+  const { preferences } = useAccessibility();
+  const [textLocale, setTextLocale] = useState(locale);
+  useEffect(() => setTextLocale(locale), [locale]);
+  const assets = mediaTextAssets(alternative, textLocale);
+  const independentAudio = useRef<HTMLAudioElement>(null);
+  useExclusivePlayback(`text-${id}`, () => independentAudio.current?.pause());
+  const [open, setOpen] = useState(false), [timed, setTimed] = useState(false), [retry, setRetry] = useState(0);
+  const recoveredText = useRef<HTMLDivElement>(null), retryFocus = useRef(false);
+  const transcript = useMediaText(assets?.transcriptUrl, preferences.enabled && open, retry);
+  const subtitles = useMediaText(assets?.subtitlesUrl, preferences.enabled && open && timed, retry);
+  useEffect(() => { if (!preferences.enabled) { setOpen(false); setTimed(false); retryFocus.current = false; } }, [preferences.enabled]);
+  useEffect(() => { const player = independentAudio.current; return () => { player?.pause(); }; }, [preferences.enabled, open]);
+  const cues = useMemo(() => parseSubtitles(subtitles.text), [subtitles.text]);
+  const time = useAudioClock(playerRef);
+  const current = active ? captionAt(cues, time) : undefined;
+  useEffect(() => {
+    if (open && retryFocus.current && (timed ? cues.length : transcript.text)) {
+      retryFocus.current = false; recoveredText.current?.focus({ preventScroll: true });
+    }
+  }, [open, timed, cues.length, transcript.text]);
+  const retryText = () => { retryFocus.current = true; setRetry(value => value + 1); };
+  const paragraphs = useMemo(() => {
+    if (alternative?.localizedAssets) return transcriptReadingText(transcript.text).split(/\n\s*\n/).filter(line => line.trim());
+    const lines = transcript.text.split(/\r?\n/).filter((line) => line.trim());
+    const result: string[] = [];
+    for (let i = 0; i < lines.length; i += 5) result.push(lines.slice(i, i + 5).join(" "));
+    return result;
+  }, [transcript.text, alternative]);
+  const available = Boolean(assets?.transcriptUrl);
+  // Never show an expandable control whose only content is "not ready".
+  if (!preferences.enabled) return null;
+  if (!alternative) return <span className="media-text-unavailable">{zh ? "文字稿暂缺" : "Transcript unavailable"}</span>;
+  const label = id === "main-film" ? (zh ? "主片文字稿" : "Film transcript") : available ? (zh ? "阅读全文" : "Read transcript") : alternative.kind === "programme-summary" ? (zh ? "节目内容提要" : "Programme summary") : alternative.kind === "event-preview" ? (zh ? "活动预告提要" : "Event preview") : (zh ? "声音文字" : "Sound in words");
+  return <details id={`media-text-${id}`} className="media-text-alternative" onToggle={(event) => { const next = event.currentTarget.open; setOpen(next); if (next) onRead?.(); }}>
+    <summary aria-labelledby={titleId ? `media-label-${id} ${titleId}` : undefined}><span id={`media-label-${id}`}>{label}</span></summary>
+    <div className="media-description-text" lang={locale} hidden={available}>{(zh ? alternative.textZh : alternative.textEn).split("\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+    {id === "main-film" && open && <div className="film-described-standalone" role="group" aria-label={zh ? "收听描述版" : "Listen to the described film"}><span>{zh ? "收听描述版" : "Listen to the described film"}</span><audio ref={independentAudio} controls preload="none" src={FILM_DESCRIPTION_AUDIO[locale]} aria-label={zh ? "主片音频描述 · 中文" : "Audio-described film · English"} onPlay={() => { claimPlayback(`text-${id}`); onAlternativePlay?.(); }} /></div>}
+    {available && <>
+      {alternative.localizedAssets?.zh && alternative.localizedAssets?.en && <div className="transcript-language" role="group" aria-label={zh ? "文字稿语言" : "Transcript language"}><button type="button" aria-pressed={textLocale === "zh"} onClick={() => setTextLocale("zh")}>{zh ? "中文" : "Chinese"}</button><button type="button" aria-pressed={textLocale === "en"} onClick={() => setTextLocale("en")}>English</button></div>}
+      <div className="transcript-tools">{assets?.subtitlesUrl && onSeek && <button type="button" aria-pressed={timed} onClick={() => setTimed((value) => !value)}>{timed ? (zh ? "段落阅读" : "Read as paragraphs") : (zh ? "按时间定位" : "Browse timestamps")}</button>}<a href={assets?.transcriptUrl} download>{zh ? "下载文字稿" : "Download transcript"}</a>{assets?.subtitlesUrl && <a href={assets.subtitlesUrl} download>{zh ? "下载字幕" : "Download subtitles"}</a>}</div>
+      {timed && onSeek ? cues.length ? <div ref={recoveredText} tabIndex={-1} className="transcript-cues" lang={assets?.language}>{cues.map((cue, index) => <button className="transcript-cue" type="button" key={`${cue.start}-${index}`} aria-current={current === cue ? "true" : undefined} onClick={() => onSeek(cue.start)}><span className="sr-only">{zh ? "播放 " : "Play from "}</span><time>{captionTime(cue.start)}</time><span>{cue.text}</span></button>)}</div> : <TextLoadState failed={subtitles.failed} zh={zh} onRetry={retryText} />
+        : transcript.text ? <div ref={recoveredText} tabIndex={-1} className="transcript-body" lang={assets?.language}>{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <TextLoadState failed={transcript.failed} zh={zh} onRetry={retryText} />}
+    </>}
+    <p className="transcript-provenance">{visibleSourceLabel(alternative.sourceLabel)}</p>
+    <a href={alternative.captionSourceUrl || alternative.sourceUrl} target="_blank" rel="noreferrer">{alternative.captionSourceUrl ? (zh ? "旁白来源" : "Narration source") : (zh ? "文字来源" : "Text source")} ↗</a>
+    {alternative.relatedText?.length ? <div className="media-related-text" role="group" aria-label={zh ? "相关文字" : "Related reading"}><h4>{zh ? "相关文字" : "Related reading"}</h4><ul>{alternative.relatedText.map(link => <li key={link.url}><a href={link.url} target="_blank" rel="noreferrer">{zh ? link.titleZh : link.titleEn} ↗</a></li>)}</ul></div> : null}
+  </details>;
+}
+
+function TextLoadState({ failed, zh, onRetry }: { failed: boolean; zh: boolean; onRetry: () => void }) {
+  return <div><p role="status">{failed ? (zh ? "文字稿未能加载。" : "The transcript could not load.") : (zh ? "正在加载文字稿…" : "Loading transcript…")}</p>{failed && <button className="transcript-retry" type="button" onClick={onRetry}>{zh ? "重试" : "Retry"}</button>}</div>;
+}
+
+export function AudioCaptions({ id, locale, playerRef }: { id: string; locale: "zh" | "en"; playerRef: RefObject<HTMLAudioElement | null> }) {
+  const { preferences, update } = useAccessibility();
+  const alternative = MEDIA_ALTERNATIVES[id];
+  const assets = mediaTextAssets(alternative, locale);
+  const subtitles = useMediaText(assets?.subtitlesUrl, preferences.enabled && preferences.captions, 0);
+  const cues = useMemo(() => parseSubtitles(subtitles.text), [subtitles.text]);
+  const time = useAudioClock(playerRef);
+  const cue = captionAt(cues, time);
+  if (!preferences.enabled || !assets?.subtitlesUrl) return null;
+  return <div className="audio-caption-controls"><button type="button" aria-pressed={preferences.captions} onClick={() => update({ captions: !preferences.captions })}>{locale === "zh" ? "CC · 字幕" : "CC · captions"}</button>{preferences.captions && <div className="audio-captions" role="region" aria-label={locale === "zh" ? "同步文字" : "Synchronized text"}>
+    <span className="audio-captions-label">{locale === "zh" ? "同步文字" : "Synchronized text"}</span>
+    <span lang={cue?.text ? assets.language : locale}>{cue?.text || (subtitles.failed ? (locale === "zh" ? "同步文字暂不可用，可下载文字稿。" : "Synchronized text unavailable. You can download the transcript.") : "…")}</span>
+  </div>}</div>;
+}
+
+export function FilmCaptions({ locale, seconds, enabled, described = false }: { locale: "zh" | "en"; seconds: number; enabled: boolean; described?: boolean }) {
+  const assets = mediaTextAssets(MEDIA_ALTERNATIVES["main-film"], locale);
+  const subtitles = useMediaText(described ? `/accessibility/film-description/main-film-described.${locale}.srt` : assets?.subtitlesUrl, enabled, 0);
+  const cues = useMemo(() => parseSubtitles(subtitles.text), [subtitles.text]);
+  const cue = captionAt(cues, seconds);
+  if (!enabled) return null;
+  return <div className="film-captions" role="region" aria-label={locale === "zh" ? "主片字幕" : "Film captions"}>
+    <span className="audio-captions-label">{described ? (locale === "zh" ? "音频描述与旁白 · 中文" : "Audio description & narration · EN") : (locale === "zh" ? "旁白与环境声 · 中文" : "Narration & environmental sound · EN")}</span>
+    <span lang={locale}>{cue?.text || (subtitles.failed ? (locale === "zh" ? "字幕未能加载，可打开主片文字稿。" : "Captions didn’t load. Open the film transcript.") : "…")}</span>
+  </div>;
+}

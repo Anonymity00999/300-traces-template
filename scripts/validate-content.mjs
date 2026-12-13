@@ -38,20 +38,24 @@ const referenceOnly=traces.filter(trace=>/^(想法|文章|回答|idea|article|an
 if (referenceOnly.length) warnings.push(`${referenceOnly.length} traces have placeholder-only excerpts; retain their original links, do not describe them as saved full text`);
 
 const periodImageSource = readFileSync(resolve(root, "app/data/period-images.ts"), "utf8");
-const imageUrls = [...periodImageSource.matchAll(/imageUrl:\s*"([^"]+)"/g)].map((match) => match[1]);
+const legacyImageRecords = [...periodImageSource.split("const RAW_PERIOD_IMAGES: PeriodImage[] = [")[1].split("\n];")[0].matchAll(/\{([\s\S]*?)\}/g)].map(match => Object.fromEntries([...match[1].matchAll(/(\w+):\s*"([^"]*)"/g)].map(field => [field[1], field[2]])));
+const imageRecords = [...legacyImageRecords, ...JSON.parse(readFileSync(resolve(root, "app/data/period-image-additions.json"), "utf8"))];
+const imageUrls = imageRecords.map(image => image.imageUrl);
 for (const imageUrl of imageUrls) {
   if (imageUrl.startsWith("/")) {
     const asset = resolve(root, "public", imageUrl.slice(1));
     if (!existsSync(asset)) hardErrors.push(`period image asset missing: ${imageUrl}`);
   }
 }
-const periodDates = [...periodImageSource.matchAll(/date:\s*"(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]);
+const periodDates = imageRecords.map(image => image.date);
 const allowedDates = new Set(Array.from({ length: 7 }, (_, index) => `2026-03-${String(16 + index).padStart(2, "0")}`));
 for (const date of periodDates) if (!allowedDates.has(date)) hardErrors.push(`period image has date outside 2026-03-16..22: ${date}`);
 for (const date of allowedDates) {
-  const count = periodDates.filter((value) => value === date).length;
-  if (count < 3) warnings.push(`${date}: only ${count} period images; preferred minimum is 3`);
+  const count = imageRecords.filter(image => image.status === "approved" && image.date === date).length;
+  if (count < 7) hardErrors.push(`${date}: only ${count} approved period images; minimum is 7`);
 }
+if (new Set(imageRecords.map(image => image.id)).size !== imageRecords.length) hardErrors.push("duplicate period image IDs");
+for (const image of imageRecords) if (image.date !== image.sourceDate) hardErrors.push(`period image date mismatch: ${image.id}`);
 if (imageUrls.length && periodDates.length < imageUrls.length) warnings.push("some period image records may be missing source-date metadata");
 
 const periodAudioSource = readFileSync(resolve(root, "app/data/period-audio.ts"), "utf8");
@@ -67,6 +71,15 @@ for (const route of playbackRoutes) {
   }
 }
 const localDownloadRoutes = [...periodAudioSource.matchAll(/downloadUrl:\s*"(\/[^\"]+)"/g)].map((match) => match[1]);
+// Publisher-hosted streams are not local copies. Each needs an explicit HTTPS evidence route.
+const publisherStreams = [...periodAudioSource.matchAll(/publisherStream:\s*\{\s*url:\s*"([^"]+)",\s*evidenceUrl:\s*"([^"]+)"\s*\}/g)];
+for (const [, url, evidenceUrl] of publisherStreams) {
+  for (const value of [url, evidenceUrl]) {
+    try { const parsed = new URL(value); if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw Error("unsafe"); }
+    catch { hardErrors.push(`invalid publisher audio evidence or route: ${value}`); }
+  }
+}
+if (publisherStreams.length !== [...periodAudioSource.matchAll(/publisherStream:\s*\{/g)].length) hardErrors.push("publisher audio stream is missing its exact evidence URL");
 for (const route of localDownloadRoutes) if (!existsSync(resolve(root, "public", route.slice(1)))) hardErrors.push(`period audio download asset missing: ${route}`);
 if (playbackRoutes.length && playbackRoutes.some((route) => !route.startsWith("/period-audio/"))) warnings.push("some approved sound playback routes are not using the same-origin period-audio directory");
 

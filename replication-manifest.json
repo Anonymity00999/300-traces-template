@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "project": "300 Traces",
-  "stage": "personal-archive-v3-and-replication-handoff",
-  "preparedAt": "2026-09-15T12:58:32.663Z",
-  "entrypoint": "docs/AI_DEPLOY_2026-09-15.md",
+  "stage": "bilingual-reader-and-independent-template",
+  "preparedAt": "2026-12-13T05:23:59.801125+00:00",
+  "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
   "materials": "materials/catalog.json",
@@ -14,7 +14,11 @@
     "install": "npm ci",
     "check": "npm run release:check",
     "preview": "npm run start",
-    "deploy": "Vercel import using vercel.json"
+    "deploy": "Vercel import using vercel.json",
+    "fullTest": "npm run test:release",
+    "inventory": "node scripts/maintain.mjs --check",
+    "videos": "node scripts/videos.mjs",
+    "checksums": "node scripts/checksums.mjs"
   },
   "personalData": {
     "topLevelFields": [
@@ -45,18 +49,27 @@
     "real Mainland network validation"
   ],
   "verification": {
-    "status": "passed-local-reproduction-and-production-api-roundtrip",
-    "checkedAt": "2026-09-15T13:27:30.459Z",
-    "tests": 35,
-    "mainProjectTests": 50,
+    "status": "passed-local-release-and-browser-checks",
+    "checkedAt": "2026-12-13T05:23:59.801125+00:00",
+    "tests": 124,
     "browserWidths": [
+      320,
       390,
-      1280
+      768,
+      1440
     ],
-    "fullArchiveSourceMatch": 294,
-    "rawDocxCount": 335,
-    "report": "docs/VERIFICATION_交接核验_2026-09-15.md",
-    "mainlandRealNetwork": "not-tested-this-turn"
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "archiveRecords": 294,
+    "releaseId": "global-85c8b16169f3",
+    "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
+    "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
+    "limitations": [
+      "Browser tests use local fixtures.",
+      "Storage and real-network access require separate validation on each deployment."
+    ]
   },
-  "sourcePolicy": "current reader and API source; clone API is strictly same-origin; public snapshot excludes audience records"
+  "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

@@ -1,0 +1,3 @@
+/* Isolate the review entry so its shared styles cannot reorder the reader cascade. */
+@import "./globals.css";
+@import "./contribution-review.css";

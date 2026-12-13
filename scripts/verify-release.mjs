@@ -1,26 +1,23 @@
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import { resolve } from "node:path";
-
+import { releaseIdentity } from "../build/release-files.ts";
+import { createHash } from "node:crypto";
 const root = resolve(import.meta.dirname, "..");
-const releaseFiles = [
-  "app/api-base.ts", "app/data/public-snapshot.json", "app/participant-data.ts", "api/participant-export.ts", "app/scratch-film.tsx", "app/scratch-film.css", "app/data/scratch-films.ts", "app/data/film-entrance.ts", "app/trace-archive.tsx", "app/archive-service.ts", "app/page-copy.ts",
-  "app/globals.css", "app/held-water.css", "app/held-water.tsx",
-  "app/spatial-clock.ts", "app/scent-field.tsx", "app/reading-logic.ts",
-  "app/data/trace-types.ts", "app/data/period-images.ts", "app/data/period-audio.ts",
-  "app/data/period-events.ts", "api/_archive.ts", "api/community.ts",
-  "api/progress.ts", "api/site-settings.ts", "vercel.json", "vite.static.config.ts",
-];
-
-const [manifestText, ...sources] = await Promise.all([
-  readFile(resolve(root, "dist/version.json"), "utf8"),
-  ...releaseFiles.map((file) => readFile(resolve(root, file))),
-]);
-const manifest = JSON.parse(manifestText);
-const sourceHash = createHash("sha256").update(Buffer.concat(sources)).digest("hex");
-
-if (manifest.region !== "global") throw new Error(`Expected a global release, received ${String(manifest.region)}.`);
-if (manifest.sourceHash !== sourceHash) throw new Error("dist/version.json does not match the current release source. Build again; do not deploy a hand-edited dist folder.");
-if (!manifest.traceCount || !manifest.datasetHash || !manifest.builtAt) throw new Error("The public release manifest is incomplete.");
-
-console.log(`Release ready: ${manifest.releaseId} · ${manifest.traceCount} traces · ${manifest.sourceHash.slice(0, 12)}`);
+const dist = resolve(root, process.argv[2] || "dist");
+const manifest = JSON.parse(readFileSync(resolve(dist, "version.json"), "utf8"));
+const { sourceHash, sourceFiles } = releaseIdentity(root);
+assert.equal(manifest.sourceHash, sourceHash, "Source changed after build");
+assert.deepEqual(manifest.sourceFiles, sourceFiles, "Release file list differs");
+const data = [0, 1, 2].map((i) => readFileSync(resolve(dist, "archive-data/trace-data-" + i + ".json")));
+assert.equal(manifest.datasetHash, createHash("sha256").update(Buffer.concat(data)).digest("hex"));
+assert.equal(manifest.traceCount, data.flatMap((bytes) => JSON.parse(bytes)).length);
+assert.ok(manifest.traceCount && manifest.builtAt);
+console.log(
+  "Verified release",
+  manifest.releaseId,
+  manifest.traceCount,
+  "traces",
+  Object.keys(sourceFiles).length,
+  "files",
+);

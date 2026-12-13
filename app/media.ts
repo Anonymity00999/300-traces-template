@@ -44,3 +44,47 @@ export function vimeoEmbedUrl(value: string) {
     return "";
   }
 }
+
+export function preferredFilmRoute(locale: "zh" | "en", vimeoUrl: string, bilibiliUrl: string): "vimeo" | "bilibili" {
+  if (locale === "zh" && bilibiliUrl) return "bilibili";
+  return vimeoUrl ? "vimeo" : "bilibili";
+}
+
+/** Keep technical licence terms in the credits, not the audience source label. */
+export function visibleSourceLabel(value: string) {
+  return value.split(/\s*·\s*/).filter(part => !/^(?:CC(?:0|\s|[-‐])|Public domain\b)/i.test(part.trim())).join(" · ");
+}
+
+/** Keep downloadable credit headers intact; the reading view starts with the programme. */
+export function transcriptReadingText(value: string) {
+  const blocks = value.split(/\r?\n\s*\r?\n/);
+  return blocks.length > 1 && /译文语言：/.test(blocks[0]) && /原作及本译文许可：/.test(blocks[0])
+    ? blocks.slice(1).join("\n\n") : value;
+}
+
+export function audioDuration(value: string | undefined, locale: "zh" | "en") {
+  if (!value || locale === "zh") return value;
+  if (value === "节目页面") return "Programme page";
+  if (value === "来源页面") return "Source page";
+  return value.replace(/分钟/g, " min").replace(/分/g, " min ").replace(/秒/g, " sec");
+}
+import type { PeriodAudio } from "./data/period-audio";
+
+// Curated publisher endpoints only. Public RSS is a playback route, not a licence to mirror.
+export const PUBLISHER_AUDIO_HOSTS = new Set([
+  "jt.ximalaya.com", "tk.wavpub.com", "dts-api.xiaoyuzhoufm.com",
+  "vscs.cctv.cn", "on-demand.radionz.co.nz", "flex.acast.com",
+  "audio.audiomeans.fr", "radionuevomundo.cl", "pinecast.com",
+  "mediacore-live-production.akamaized.net", "sbs-podcast.streamguys1.com",
+]);
+
+export function periodAudioUrl(entry: Pick<PeriodAudio, "playbackUrl" | "publisherStream">) {
+  if (entry.playbackUrl?.startsWith("/period-audio/") && !entry.playbackUrl.includes("..") && !entry.playbackUrl.includes("\\")) return entry.playbackUrl;
+  if (!entry.publisherStream) return "";
+  try {
+    const url = new URL(entry.publisherStream.url), evidence = new URL(entry.publisherStream.evidenceUrl);
+    if (url.protocol !== "https:" || url.username || url.password || evidence.protocol !== "https:" || evidence.username || evidence.password) return "";
+    return PUBLISHER_AUDIO_HOSTS.has(url.hostname) ? url.href : "";
+  } catch { return ""; }
+}
+

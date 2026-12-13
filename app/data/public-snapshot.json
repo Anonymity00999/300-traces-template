@@ -5,7 +5,7 @@
   "media": [],
   "settings": {
     "zh": {
-      "archive": "3.16-3.22日",
+      "archive": "3月16日 — 22日",
       "device": "记录存档码",
       "eyebrow": "",
       "footprint": "",
@@ -67,7 +67,6 @@
       "submissionPassTitle": "你的记录存档码已与这条见证绑定。",
       "submissionPassNote": "请复制并妥善保存它；以后可在“友情链接 → 我的足迹与见证”导出自己的记录，或在新设备上取回足迹。",
       "submissionPassExport": "现在导出我的足迹与见证",
-      "countryText": "本网站于 Gadigal Country 上建构。我们向 Gadigal 人及澳大利亚各地的 Aboriginal and Torres Strait Islander peoples 致意，尊重他们与 Country 的持续联系，并向过去与现在的长者致敬。",
       "adminEntry": "页面审核/编辑",
       "dialogClose": "关闭"
     },

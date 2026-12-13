@@ -55,18 +55,6 @@
 .held-water .archive-content { max-width:1080px; padding:0 40px 50px; }
 .held-water .intro-block { margin-bottom:100px; }
 
-/* The film remains the first full-width landscape. The long interval is intentional. */
-.held-water .media-entrance {
-  min-height:0; margin-bottom:clamp(290px,28vw,410px);
-  padding:46px max(32px,calc((100vw - 1000px) / 2)) 100px;
-  border:0; box-shadow:none;
-  background-color:#6b6d6c44; background-blend-mode:multiply;
-}
-.held-water .media-entrance::before {
-  background:linear-gradient(180deg,#23252544,#2325251a 45%,#252727a6);
-}
-.held-water .media-entrance .section-heading { align-items:baseline; margin-bottom:32px; }
-.held-water .media-entrance h2 { font-size:23px; }
 .held-water .bilibili-entrance .media-status { background:rgba(28,52,60,.55); color:#f1eee8; }
 .film-external-link { display:inline-block; padding:14px 26px; color:inherit; text-underline-offset:6px; }
 .film-route-options { display:flex; flex-wrap:wrap; gap:12px; }
@@ -74,7 +62,6 @@
 .film-route-options button[aria-pressed="true"] { background:#e6e6e41c; border-color:#e6e6e4bb; }
 .film-route-options button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 .film-route-footer { flex-wrap:wrap; }
-.held-water .media-entrance .eyebrow { margin-bottom:8px; color:#e3e4e2; font-size:9px; }
 .held-water .media-entrance .media-frame { min-height:0; aspect-ratio:16 / 9; border:1px solid #e6e6e433; box-shadow:0 20px 60px #1e1f1f33; }
 .held-water .media-entrance .vimeo-preview figcaption { padding-top:17px; color:#e6e6e5; font-size:11px; }
 .held-water .media-entrance :is(.vimeo-preview figcaption a,.cinema-actions button) { color:#e6e6e3; }
@@ -82,16 +69,30 @@
 .held-water .media-entrance .cinema-actions { gap:24px; }
 .held-water .archive-title-field { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:0; min-height:600px; }
 .held-water .title-copy { position:relative; z-index:2; padding-bottom:45px; }
-.held-water .title-copy h1 { max-width:670px; margin-bottom:38px; font:400 clamp(48px,5.9vw,78px)/1.03 var(--held-sans); letter-spacing:-.052em; text-wrap:pretty; }
-.held-water:lang(zh) .title-copy h1 { font-size:clamp(38px,4.8vw,62px); line-height:1.38; letter-spacing:-.045em; }
-.held-water .title-copy h1 em { color:var(--ink); font-style:normal; font-weight:400; }
-.held-water:lang(zh) .title-copy h1 em { display:block; font-style:normal; }
 .held-water .intro-copy { max-width:370px; color:var(--muted); font-size:15px; line-height:1.85; letter-spacing:-.012em; }
 .held-water .archive-title-field::before { content:""; position:absolute; z-index:-1; inset:9% -16px 6% 37%; pointer-events:none; background:radial-gradient(ellipse at 62% 52%,#d2c5b433,transparent 68%); }
 
 /* The glass is a spatial layer, not an opaque object. Text sits on a separate plane. */
 .held-water .spatial-clock-stage { position:relative; z-index:0; width:min(600px,50vw); height:min(650px,58vw); margin:-65px 0 -30px -64px; }
 .held-water .spatial-glass { position:relative; width:100%; height:100%; pointer-events:none; }
+.held-water .spatial-clock-contact { position:absolute; z-index:1; inset:13% 22% 20%; width:auto; min-height:44px; padding:0; border:0; border-radius:48%; background:transparent; color:#504b45; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.held-water .spatial-clock-contact:hover { background:transparent; }
+.held-water .spatial-clock-contact:focus-visible { outline:2px solid #39746b; outline-offset:7px; }
+.held-water .clock-contact-cue { position:absolute; bottom:0; left:50%; transform:translateX(-50%); color:var(--ink); font:12px/1.5 var(--held-sans); letter-spacing:.06em; }
+html[data-reading-size="large"] .held-water .clock-contact-cue { font-size:16px; }
+html[data-reading-size="larger"] .held-water .clock-contact-cue { font-size:18px; }
+.held-water .clock-contact-ring { position:absolute; inset:20% 12%; border:1px solid #39746b; border-radius:50%; opacity:0; pointer-events:none; }
+.held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:clock-contact-wave 1.5s ease-out both; }
+.held-water .clock-contact-response { position:absolute; top:100%; left:8%; right:8%; text-align:center; color:var(--muted); font:14px/1.6 var(--held-sans); pointer-events:none; }
+.held-water .spatial-clock-stage:has(.clock-contact-response) { margin-bottom:80px; }
+html[data-reading-size="large"] .held-water .clock-contact-response { font-size:18px; }
+html[data-reading-size="larger"] .held-water .clock-contact-response { font-size:20px; }
+.held-water .spatial-clock-pause { z-index:2; }
+@keyframes clock-contact-wave { from { opacity:.65; transform:scale(.5); } to { opacity:0; transform:scale(1.1); } }
+html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; }
+.held-water [data-clock-paused="true"][data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; }
+@media (prefers-reduced-motion:reduce) { .held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; } }
+@media (forced-colors:active) { .held-water .spatial-clock-contact:focus-visible { outline-color:Highlight; } .held-water .clock-contact-ring { border-color:ButtonText; } }
 .held-water .spatial-clock-pause { position:absolute; right:17%; bottom:5%; width:44px; height:44px; display:grid; place-items:center; border:1px solid #a899803d; border-radius:50%; background:transparent; color:#776d60; font-size:14px; }
 .held-water .spatial-clock-pause:hover { background:#ddd0bc40; }
 .held-water .spatial-clock-stage:has([data-renderer="fallback"]) .spatial-clock-pause { display:none; }
@@ -208,17 +209,18 @@
 .held-water .period-fragment + .period-fragment { border-top:1px solid #a8917b38; }
 .held-water .period-fragment:hover { background:transparent; }
 .held-water .period-fragment-main { gap:14px; }
-.held-water .period-fragment-main strong { overflow:hidden; display:-webkit-box; color:var(--ink); font-size:19px; line-height:1.65; font-weight:400; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-.held-water .period-fragment-main .period-fragment-excerpt { font-size:14px; line-height:1.85; -webkit-line-clamp:1; }
-.held-water .period-fragment-main .period-fragment-meta { color:var(--muted); font-size:10px; }
-.held-water .period-fragment-open { width:max-content; margin-top:3px; color:var(--accent-dark); font:10px/1.5 var(--held-sans); font-weight:400; letter-spacing:.04em; }
+.held-water .period-fragment-main strong { display:block; color:var(--ink); font-size:19px; line-height:1.65; font-weight:400; overflow-wrap:anywhere; }
+.held-water .period-fragment-main .period-fragment-excerpt { font-size:15px; line-height:1.8; -webkit-line-clamp:1; }
+.held-water .period-fragment-main .period-fragment-meta { color:var(--muted); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.held-water .period-fragment-open { width:max-content; min-height:24px; margin-top:3px; color:var(--accent-dark); font:12px/1.6 var(--held-sans); font-weight:400; letter-spacing:.025em; }
+.held-water .period-article-meta { font-size:12px; line-height:1.6; }
 .held-water .period-events { margin-top:46px; padding-top:32px; }
 .held-water .period-event-list { gap:24px; background:none; border:0; }
 .held-water .period-event { padding:22px 0; background:none; border:0; }
 .held-water .period-event + .period-event { border-top:1px solid #8d99932e; }
 .held-water .period-event-main { gap:12px; }
 .held-water .period-event-main strong { font-size:18px; line-height:1.6; font-weight:400; }
-.held-water .period-event-main > span:not(.period-fragment-meta) { font-size:14px; line-height:1.8; }
+.held-water .period-event-main > span:not(.period-fragment-meta) { max-width:60ch; font-size:15px; line-height:1.8; }
 
 /* The principal reading surface carries thickness at its edges, never over text. */
 .held-water .encounter-section { padding-top:30px; }
@@ -233,13 +235,13 @@
 .held-water .trace-number { color:#776a57; }
 .held-water .trace-card h3 { max-width:720px; font-size:clamp(24px,2.15vw,31px); line-height:1.38; letter-spacing:-.03em; }
 .held-water:lang(zh) .trace-card h3 { line-height:1.65; letter-spacing:.015em; }
-.held-water .trace-excerpt { max-width:660px; font-size:16px; line-height:1.95; color:#413e39; }
+.held-water .trace-excerpt { max-width:60ch; font-size:17px; line-height:1.85; color:#413e39; letter-spacing:0; overflow-wrap:anywhere; }
+.held-water .trace-excerpt:lang(zh) { max-width:30em; }
 .held-water .trace-card-actions { padding:16px 0 24px; border:0; }
 .held-water .open-button,.held-water .submit-button,.held-water-dialog .submit-button { min-height:44px; padding:12px 23px; border:1px solid #5f625f; border-radius:2px; background:#505351; color:#f7f7f5; font:12px/1.5 var(--held-sans); }
 .held-water .open-button:hover,.held-water-dialog .submit-button:hover { background:#404240; }
 .held-water .read-button { min-height:44px; border-color:#9c9e9b; color:var(--ink); font-size:12px; }
 .held-water .encounter-section > .draw-button { margin-top:30px; }
-.held-water .encounter-note { color:var(--muted); font-size:11px; line-height:1.8; margin-top:13px; }
 /* A new trace replaces the prior one at a stable reading scale. */
 
 /* Wide screens receive a denser glass body; narrow screens keep their lighter,
@@ -249,13 +251,13 @@
   .held-water .spatial-glass[data-renderer="webgl"] .spatial-canvas {
     filter:brightness(.78) contrast(1.08) saturate(.88);
   }
-  .held-water .period-fragments { grid-template-columns:1fr; grid-template-rows:repeat(3,150px); align-content:start; height:450px; min-height:0; gap:0; overflow:hidden; border:0; background:transparent; }
-  .held-water .period-fragment { display:block; height:150px; min-height:0; overflow:hidden; padding:25px 0; }
-  .held-water .period-fragment-main { display:grid; min-height:0; overflow:hidden; grid-template-columns:minmax(150px,19%) minmax(0,1fr); column-gap:30px; row-gap:6px; align-items:start; }
+  .held-water .period-fragments { grid-template-columns:1fr; grid-auto-rows:minmax(150px,auto); align-content:start; min-height:450px; gap:0; border:0; background:transparent; }
+  .held-water .period-fragment { display:block; min-height:150px; padding:25px 0; }
+  .held-water .period-fragment-main { display:grid; min-height:0; grid-template-columns:minmax(150px,19%) minmax(0,1fr); column-gap:30px; row-gap:6px; align-items:start; }
   .held-water .period-fragment-main .period-fragment-meta { grid-column:1; grid-row:1 / span 2; padding-top:4px; }
   .held-water .period-fragment-main strong,.held-water .period-fragment-main .period-fragment-excerpt,.held-water .period-fragment-main .period-fragment-open { grid-column:2; max-width:720px; }
   .held-water .period-fragment-main strong { font-size:22px; line-height:1.5; }
-  .held-water .period-fragment-main .period-fragment-excerpt { font-size:14px; line-height:1.8; }
+  .held-water .period-fragment-main .period-fragment-excerpt { font-size:15px; line-height:1.8; }
 }
 .held-water .period-sound-layer { position:relative; isolation:isolate; margin-top:122px; padding:34px 28px 26px; border:0; background:linear-gradient(104deg,#2b655912,transparent 76%); }
 .held-water .period-sound-layer::before { position:absolute; z-index:-1; top:0; right:0; left:0; height:1px; background:linear-gradient(90deg,transparent,#39746b93 16%,#39746b52 74%,transparent); content:""; pointer-events:none; }
@@ -270,6 +272,7 @@
 .held-water .period-sound-continuity { border:0; padding:28px 0 0; background:none; }
 .held-water .period-sound-continuity[hidden] { display:none; }
 .held-water .secondary-section { margin-top:90px; padding-top:28px; border-top:1px solid #81939766; }
+.held-water .secondary-heading { margin:0; }
 .held-water .secondary-toggle { min-height:70px; padding-bottom:22px; border:0; }
 .held-water .secondary-toggle strong { font-size:27px; }
 .held-water .secondary-panel { padding:12px 0 32px; border:0; background:none; gap:48px; }
@@ -326,20 +329,14 @@ html.is-cinema .held-water .media-entrance { z-index:5; }
 html.is-cinema .held-water .archive-title-field { opacity:.15; }
 
 @media (max-width:760px) {
-  .held-water .site-header { flex-wrap:wrap; gap:9px; min-height:0; padding:18px 24px 16px; }
-  .held-water .header-tools { width:100%; justify-content:space-between; gap:12px; }
   .held-water .archive-content { padding-inline:24px; }
-  .held-water .media-entrance { padding:28px 24px 68px; margin-bottom:230px; }
   .held-water .media-entrance .media-frame { aspect-ratio:16 / 9; min-height:0; }
-  .held-water .media-entrance .section-heading { margin-bottom:24px; }
   .held-water .media-entrance .vimeo-preview figcaption { flex-direction:row; flex-wrap:wrap; gap:12px 20px; }
   .held-water .archive-title-field { grid-template-columns:1fr; gap:0; min-height:0; }
   .held-water .archive-title-field::before { inset:30% -12px 3% 7%; }
   .held-water .spatial-clock-stage { width:min(420px,calc(100vw - 24px)); height:430px; margin:12px -12px -12px auto; }
   .held-water .title-copy { padding-bottom:0; }
   .held-water .spatial-depth-lines { inset:8% -6% 4% -12%; }
-  .held-water .title-copy h1 { max-width:540px; margin-bottom:30px; font-size:clamp(44px,8vw,64px); line-height:1.04; letter-spacing:-.045em; }
-  .held-water:lang(zh) .title-copy h1 { font-size:clamp(34px,7vw,46px); line-height:1.38; letter-spacing:-.04em; }
   .held-water .intro-copy { font-size:14px; max-width:340px; }
   .held-water .intro-block { margin-bottom:54px; }
   .held-water .trace-river { margin-bottom:62px; }
@@ -359,9 +356,9 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   .held-water .period-timeline button { flex-basis:65px; padding-inline:10px; }
   .held-water .period-article-heading { gap:4px; }
   .held-water .period-article-heading .draw-button { margin-top:4px; }
-  .held-water .period-fragments { grid-template-columns:1fr; grid-template-rows:repeat(3,180px); align-content:start; height:540px; min-height:0; gap:0; overflow:hidden; }
-  .held-water .period-fragment { height:180px; min-height:0; overflow:hidden; padding:24px 0; }
-  .held-water .period-fragment-main { min-height:0; overflow:hidden; }
+  .held-water .period-fragments { grid-template-columns:1fr; grid-auto-rows:minmax(180px,auto); align-content:start; min-height:540px; gap:0; }
+  .held-water .period-fragment { min-height:180px; padding:24px 0; }
+  .held-water .period-fragment-main { min-height:0; }
   .held-water .period-fragment-main strong { font-size:21px; }
   .held-water .period-event-list { grid-template-columns:1fr; gap:0; }
   .held-water .period-section { margin-bottom:65px; }
@@ -384,8 +381,7 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   .held-water-dialog .feedback-stars { gap:10px; }
 }
 @media (max-width:360px) {
-  .held-water .site-header,.held-water .archive-content { padding-inline:18px; }
-  .held-water .header-tools { gap:9px; }
+  .held-water .archive-content { padding-inline:18px; }
   .held-water :is(.language-switch,.quiet-link,.feedback-header-entry) { font-size:10px; }
   .held-water .trace-card-body { padding-inline:0; }
   .held-water-dialog .feedback-stars { gap:4px; }
@@ -401,4 +397,188 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   .held-water .river-name-set[aria-hidden="true"] { display:none; }
   .held-water .river-pause { display:none; }
   .held-water .river-name-set { padding-block:25px; }
+}
+
+/* Light transmitted through the bent rim. The same quiet contact shadow
+   supports the still SVG and the moving face. */
+.held-water .spatial-glass[data-renderer="webgl"] .spatial-canvas {
+  filter: saturate(.86) contrast(1.03);
+}
+.held-water .spatial-shadow {
+  left: 26%;
+  right: 14%;
+  bottom: 7%;
+  height: 10%;
+  background: radial-gradient(ellipse, #53655c42, #95897124 43%, transparent 71%);
+  transform: translate(var(--glass-x, 0px), var(--glass-y, 0px)) rotate(-5deg) scaleY(.53);
+}
+.held-water .spatial-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 32% 15% 30% 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fffcdfb5, transparent 69%);
+}
+.held-water :is(.spatial-clock-pause, .river-pause) {
+  color: #464e4b;
+  border-color: #626f6a66;
+  background: #f8f6f033;
+}
+.held-water :is(.river-pause, .spatial-clock-pause, .river-stage):focus-visible {
+  outline: 2px solid #39746b;
+  outline-offset: 4px;
+}
+
+/* The bends stay still, so the moving names retain a stable reading line. */
+.held-water .river-stage {
+  isolation: isolate;
+  min-height: 148px;
+  background:
+    radial-gradient(ellipse 70% 53% at 23% 46%, #c5d5d580, transparent),
+    radial-gradient(ellipse 65% 61% at 76% 54%, #d1d4c096, transparent),
+    linear-gradient(178deg, transparent 6%, #dfe6df6b 45%, #e5e8df63 74%, transparent 96%);
+}
+.held-water .river-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #66857e57;
+}
+.held-water .river-surface path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: .8px;
+}
+.held-water .river-surface path:nth-child(even) {
+  stroke: #fffef1c4;
+  stroke-width: 1.15px;
+}
+.held-water .river-glint {
+  top: 18%;
+  background: linear-gradient(90deg, transparent 24%, #fffef1ad, transparent 74%);
+}
+.held-water .river-name-set {
+  gap: clamp(30px, 4.2vw, 56px);
+  padding: 56px 22px;
+}
+.held-water .trace-river .river-name-set .river-name {
+  color: #303e3b;
+  opacity: 1;
+  font: 400 clamp(15px, 1.35vw, 17px)/1.65 var(--held-sans);
+  letter-spacing: .025em;
+  transform: translateY(var(--river-rise, 0px));
+}
+.held-water .river-name::before {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  right: calc(100% + clamp(13px, 2vw, 26px));
+  width: 3px;
+  height: 3px;
+  content: "";
+  background: #728983a3;
+  border-radius: 50%;
+}
+.held-water .river-stage.is-paused .river-glint,
+.held-water .river-stage:focus-visible .river-glint {
+  animation-play-state: paused;
+}
+html[data-reading-motion="reduced"] .held-water .river-pause { display: none; }
+html[data-reading-motion="reduced"] .held-water .river-name-set .river-name {
+  transform: none;
+  position: relative;
+}
+html[data-reading-size="large"] .held-water .trace-river .river-name-set .river-name { font-size: 20px; }
+html[data-reading-size="larger"] .held-water .trace-river .river-name-set .river-name { font-size: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .held-water .trace-river .river-name-set .river-name { transform: none; position: relative; }
+  .held-water .river-glint { animation: none; }
+  .held-water .trace-river .river-name-set { padding-block: 48px; }
+}
+
+/* Transient, non-interactive marginalia. Use the same lifetime as the
+   existing gesture and keep the advancing sand visible against pale paper. */
+.held-water .interaction-time-echo {
+  --echo-inset: clamp(10px, 2.2vw, 24px);
+  right: max(var(--echo-inset), env(safe-area-inset-right));
+  bottom: max(var(--echo-inset), env(safe-area-inset-bottom));
+  align-items: center;
+  gap: 7px;
+  max-width: min(238px, calc(100vw - 2 * var(--echo-inset)));
+  padding: 7px 14px 7px 10px;
+  background: linear-gradient(112deg, #f6f3e8f5, #e9ece5ed);
+  border: 1px solid #9fa9a266;
+  border-radius: 14px 4px 14px 4px;
+  box-shadow: inset 0 1px 0 #fffdf1, 0 5px 20px #36413c12;
+  pointer-events: none;
+}
+.held-water .interaction-time-echo[data-dock="top"] {
+  top: max(var(--echo-inset), env(safe-area-inset-top));
+  bottom: auto;
+}
+.held-water .interaction-time-echo > span {
+  max-width: 19ch;
+  padding: 0;
+  font: 400 13px/1.45 var(--held-sans);
+  letter-spacing: .01em;
+  color: #3e4944;
+}
+.held-water .interaction-hourglass,
+.held-water .candle-object {
+  flex: none;
+  zoom: .56;
+}
+.held-water .interaction-hourglass::before,
+.held-water .interaction-hourglass::after {
+  height: 5px;
+  border: 1px solid #635046;
+  border-radius: 3px;
+  background: linear-gradient(#c4ac88, #7f6450);
+}
+.held-water .echo-vessel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #b3cacb59;
+  stroke: #637b77;
+  stroke-width: 1.8;
+}
+.held-water .echo-vessel path + path { stroke: #fffdf6; fill: none; }
+.held-water .interaction-hourglass-glass { background: transparent; }
+.held-water .interaction-hourglass-sand {
+  background: linear-gradient(90deg, #95613b, #cf995e 38%, #b78148);
+}
+.held-water .interaction-hourglass-stream {
+  background: repeating-linear-gradient(#a36f40 0 3px, #b8814670 3px 5px);
+}
+.held-water .candle-wax {
+  border: 1px solid #b18d69;
+  border-radius: 50% 50% 18% 18% / 6% 6% 5% 5%;
+  background: linear-gradient(90deg, #d6b48d, #fff7df 34%, #e7d1af 74%, #b69875);
+}
+.held-water .candle-drip {
+  bottom: auto;
+  top: 27px;
+  height: 21px;
+  background: linear-gradient(#fff5db, #f2dab7);
+  box-shadow: 1px 1px 1px #ad795166;
+}
+.held-water .candle-flame {
+  width: 12px;
+  height: 22px;
+  border-radius: 85% 15% 54% 46% / 70% 55% 45% 30%;
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 44% 75%, #fff6ca 10%, #eeb55f 42%, #bc682e 76%);
+  box-shadow: 0 0 12px #dd9f5680;
+}
+@media (max-width: 480px) {
+  .held-water .interaction-time-echo { padding: 5px 10px; gap: 5px; max-width: min(204px, 80vw); }
+  .held-water .interaction-hourglass, .held-water .candle-object { zoom: .46; }
+  .held-water .interaction-time-echo > span { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  .held-water :is(.river-pause,.spatial-clock-pause,.river-stage):focus-visible { outline-color: Highlight; }
+  .held-water .river-surface, .held-water .river-glint { display: none; }
 }

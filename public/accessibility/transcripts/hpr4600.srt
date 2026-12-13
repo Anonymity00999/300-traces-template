@@ -1,0 +1,1752 @@
+1
+00:00:00,000 --> 00:00:13,200
+This is Hacker Public Radio Episode 4600, for 2026-03-20
+
+2
+00:00:13,200 --> 00:00:16,400
+Today's show is entitled, "The First Doctor, Part 5"
+
+3
+00:00:16,400 --> 00:00:20,040
+The host is Ahuka and the duration is 00:15:26
+
+4
+00:00:20,040 --> 00:00:22,080
+The flag is Clean, and the license is CC-BY-SA
+
+5
+00:00:22,080 --> 00:00:27,320
+The summary is "A continuing look at the first Doctor Who."
+
+6
+00:00:40,120 --> 00:00:48,880
+Hello, this is Ahuka, welcoming you to Hacker Public Radio, and another exciting episode in our series on science fiction and fantasy.
+
+7
+00:00:49,480 --> 00:00:58,440
+And we're going to wrap up the first Doctor Who, William Hartnell, in today's episode.
+
+8
+00:00:59,940 --> 00:01:07,880
+We've been following him from the very first episode of Doctor Who, An Unearthly Child.
+
+9
+00:01:07,880 --> 00:01:12,480
+And he was in the role for just over three years.
+
+10
+00:01:12,860 --> 00:01:22,820
+So, we've got a lot of stories to talk about, and the first one we're going to talk about today is called The Celestial Toymaker.
+
+11
+00:01:24,360 --> 00:01:31,380
+It's a wonderful story, and the Toymaker is another foe many Doctor Who fans wanted to see return.
+
+12
+00:01:31,900 --> 00:01:33,600
+And in 2023, it happened.
+
+13
+00:01:33,600 --> 00:01:40,960
+And in the story, The Giggle, he returned, played this time by Neil Patrick Harris, and it is a very good story.
+
+14
+00:01:41,860 --> 00:01:49,220
+But in this introduction of the character, he is played by Michael Goff in a Fu Manchu-like costume.
+
+15
+00:01:49,760 --> 00:01:55,280
+And he has great powers, but is bound by certain rules, which makes this interesting.
+
+16
+00:01:55,280 --> 00:02:02,660
+When the TARDIS lands in his world, he sets them games they have to survive to escape.
+
+17
+00:02:03,740 --> 00:02:09,360
+They're games based on children's games you might be familiar with, but they have a twist.
+
+18
+00:02:10,620 --> 00:02:17,860
+The Doctor is told he must solve the Trilogic puzzle in exactly 1,023 moves.
+
+19
+00:02:17,860 --> 00:02:23,300
+And Stephen and Dodo must win their games before the Doctor wins his.
+
+20
+00:02:24,100 --> 00:02:27,000
+This story is pure entertainment, but very well done.
+
+21
+00:02:28,620 --> 00:02:31,220
+However, Hartnell's decline continued.
+
+22
+00:02:32,560 --> 00:02:36,960
+In this story, there are scenes of the Trilogic puzzle where a hand moves a piece,
+
+23
+00:02:37,400 --> 00:02:39,680
+but it's not Hartnell's hand, it's another actor.
+
+24
+00:02:40,840 --> 00:02:44,180
+And Hartnell does not appear at all in Episodes 2 and 3.
+
+25
+00:02:44,180 --> 00:02:48,720
+Producer John Wiles had a plan to replace Hartnell,
+
+26
+00:02:49,040 --> 00:02:51,760
+whose contract was up at the end of the season,
+
+27
+00:02:52,000 --> 00:02:56,360
+but he was overruled by BBC head of cereals, Gerald Savory,
+
+28
+00:02:56,680 --> 00:03:01,920
+who extended Hartnell's contract, leading to John Wiles quitting the production.
+
+29
+00:03:03,460 --> 00:03:07,260
+Hartnell would continue for now, but something would have to happen eventually.
+
+30
+00:03:10,600 --> 00:03:12,340
+Next is the gunfighters.
+
+31
+00:03:14,180 --> 00:03:18,940
+Now, depending on your point of view with this one,
+
+32
+00:03:19,280 --> 00:03:20,960
+it's a historical story.
+
+33
+00:03:21,260 --> 00:03:26,320
+It is either embarrassingly bad or delightfully camp.
+
+34
+00:03:26,900 --> 00:03:28,660
+All a matter of perspective.
+
+35
+00:03:29,600 --> 00:03:32,300
+It takes the TARDIS to Tombstone, Arizona,
+
+36
+00:03:32,960 --> 00:03:35,960
+at the time of the famous gunfight at the O.K. Corral.
+
+37
+00:03:35,960 --> 00:03:39,160
+Now, I've been to Tombstone, Arizona,
+
+38
+00:03:39,160 --> 00:03:44,040
+and it is extremely camp or embarrassingly bad.
+
+39
+00:03:45,100 --> 00:03:51,000
+I've seen that they do a reenactment of the gunfight of the O.K. Corral there every day.
+
+40
+00:03:52,140 --> 00:03:52,380
+Now,
+
+41
+00:03:54,200 --> 00:03:56,820
+Stephen Taylor is mostly silly,
+
+42
+00:03:57,280 --> 00:04:00,240
+trying to act out childish fantasies of cowboys.
+
+43
+00:04:00,240 --> 00:04:03,500
+The setup comes from the end of the previous story,
+
+44
+00:04:03,500 --> 00:04:06,420
+when the doctor bites into a candy and yells in pain.
+
+45
+00:04:07,000 --> 00:04:08,400
+He needs to see a dentist.
+
+46
+00:04:09,160 --> 00:04:12,040
+And Doc Holliday, aside from being a gunfighter,
+
+47
+00:04:12,460 --> 00:04:13,280
+is a dentist.
+
+48
+00:04:14,260 --> 00:04:16,260
+Mistaken identities happen all over.
+
+49
+00:04:17,220 --> 00:04:18,660
+Now, this is light fluff.
+
+50
+00:04:18,660 --> 00:04:21,660
+It's enjoyable if you give in to the silliness.
+
+51
+00:04:23,340 --> 00:04:26,360
+So, I wouldn't say don't watch it.
+
+52
+00:04:26,500 --> 00:04:31,520
+I'd just say go in knowing that you're going to see something very silly and very camp.
+
+53
+00:04:33,780 --> 00:04:38,200
+Then the next story is called The Savages.
+
+54
+00:04:40,140 --> 00:04:43,880
+This is another story about who are the bad guys, really.
+
+55
+00:04:44,340 --> 00:04:47,200
+In that respect, it's similar to Galaxy 4.
+
+56
+00:04:48,660 --> 00:04:49,720
+Now, in this case,
+
+57
+00:04:50,220 --> 00:04:54,900
+Dodo and Stephen are captured by what appear to be Stone Age savages.
+
+58
+00:04:56,000 --> 00:04:57,540
+The doctor, meanwhile,
+
+59
+00:04:57,980 --> 00:04:59,940
+is taken to the City of the Elders
+
+60
+00:04:59,940 --> 00:05:01,740
+and is greeted warmly.
+
+61
+00:05:02,700 --> 00:05:06,240
+It seems they have been following his travels for some time
+
+62
+00:05:06,240 --> 00:05:08,100
+and are great admirers of him.
+
+63
+00:05:09,460 --> 00:05:12,580
+Now, Stephen and Dodo are rescued by soldiers from the city
+
+64
+00:05:12,580 --> 00:05:14,160
+and reunited with the doctor.
+
+65
+00:05:14,160 --> 00:05:20,600
+Then Dodo slips away and stumbles on experiments being conducted on human beings.
+
+66
+00:05:21,860 --> 00:05:25,200
+So, the Elders turn out to be the real savages here.
+
+67
+00:05:25,200 --> 00:05:31,500
+They're experimenting on what we thought were savages,
+
+68
+00:05:31,880 --> 00:05:36,080
+who are just unfortunate people that they are exploiting.
+
+69
+00:05:36,080 --> 00:05:41,140
+And they're basically trying to take their life energy for themselves.
+
+70
+00:05:42,420 --> 00:05:45,760
+The lab is destroyed in this,
+
+71
+00:05:45,860 --> 00:05:48,780
+and the two groups decide to live together in peace.
+
+72
+00:05:49,860 --> 00:05:53,760
+But they realize they need a leader who is from neither group
+
+73
+00:05:53,760 --> 00:05:55,880
+and choose Stephen to be their leader.
+
+74
+00:05:55,880 --> 00:05:58,960
+So, another companion goes.
+
+75
+00:05:59,660 --> 00:06:00,880
+Only Dodo is left.
+
+76
+00:06:03,440 --> 00:06:05,200
+Then, the war machines.
+
+77
+00:06:07,140 --> 00:06:10,520
+This is kind of an AI gone bad story.
+
+78
+00:06:10,520 --> 00:06:15,860
+At this time in history,
+
+79
+00:06:15,860 --> 00:06:19,820
+we're certainly primed to see AI gone bad.
+
+80
+00:06:21,380 --> 00:06:23,980
+In this case, a professor has built a computer
+
+81
+00:06:23,980 --> 00:06:28,020
+to help manage the communications in the new post office tower,
+
+82
+00:06:28,480 --> 00:06:30,760
+which, in fact, was a new building in London.
+
+83
+00:06:31,960 --> 00:06:35,520
+But the computer turns out to be more than anyone realized.
+
+84
+00:06:35,520 --> 00:06:39,160
+The doctor gets it right away
+
+85
+00:06:39,160 --> 00:06:42,160
+when the computer correctly gives the meaning of TARDIS.
+
+86
+00:06:43,600 --> 00:06:46,400
+Then it turns out the computer can hypnotize people
+
+87
+00:06:46,400 --> 00:06:47,720
+and make them its slaves.
+
+88
+00:06:48,560 --> 00:06:51,400
+It does this to several of the professors involved
+
+89
+00:06:51,400 --> 00:06:53,880
+and has them build the war machines
+
+90
+00:06:53,880 --> 00:06:55,940
+that will enable it to take over the world.
+
+91
+00:06:57,620 --> 00:07:00,500
+Dodo is hypnotized and tries to trap the doctor.
+
+92
+00:07:01,360 --> 00:07:03,500
+But he figures it out and restores her.
+
+93
+00:07:03,500 --> 00:07:05,840
+Then she is sent away to recuperate.
+
+94
+00:07:06,440 --> 00:07:08,020
+We won't ever see her again.
+
+95
+00:07:09,520 --> 00:07:11,800
+Meanwhile, the secretary to one of the professors
+
+96
+00:07:11,800 --> 00:07:13,040
+by the name of Polly
+
+97
+00:07:13,040 --> 00:07:15,560
+and a young sailor named Ben
+
+98
+00:07:15,560 --> 00:07:17,660
+join up with the doctor
+
+99
+00:07:17,660 --> 00:07:19,180
+and they defeat the computer.
+
+100
+00:07:20,440 --> 00:07:23,900
+At the end, they realize they have Dodo's TARDIS key
+
+101
+00:07:23,900 --> 00:07:26,320
+and enter just before it takes off.
+
+102
+00:07:26,920 --> 00:07:28,740
+So now we have two new companions.
+
+103
+00:07:30,200 --> 00:07:31,980
+Now, this is a fun episode.
+
+104
+00:07:31,980 --> 00:07:34,800
+The props are the usual for this time at Doctor Who.
+
+105
+00:07:35,000 --> 00:07:36,960
+They're pretty cheap and they look it.
+
+106
+00:07:38,140 --> 00:07:39,520
+The writing is good.
+
+107
+00:07:39,680 --> 00:07:41,380
+The story has enough twists and turns
+
+108
+00:07:41,380 --> 00:07:42,620
+to carry you right along.
+
+109
+00:07:43,260 --> 00:07:45,080
+Hartnell was really good in this story
+
+110
+00:07:45,080 --> 00:07:46,660
+despite the problems he was having.
+
+111
+00:07:46,660 --> 00:07:52,900
+The next is the smugglers.
+
+112
+00:07:54,280 --> 00:07:56,640
+Now, this is another historical story.
+
+113
+00:07:57,400 --> 00:08:00,020
+But instead of being based on any particular incident,
+
+114
+00:08:00,260 --> 00:08:02,680
+it tells of a general occurrence in English history.
+
+115
+00:08:02,680 --> 00:08:06,320
+The English government chose to support itself
+
+116
+00:08:06,320 --> 00:08:08,960
+primarily through customs duties on imports,
+
+117
+00:08:09,500 --> 00:08:11,580
+which of course created an incentive
+
+118
+00:08:11,580 --> 00:08:14,300
+to avoid those duties by smuggling.
+
+119
+00:08:14,940 --> 00:08:16,680
+And that definitely happened a lot
+
+120
+00:08:16,680 --> 00:08:18,520
+in the Cornwall area of England.
+
+121
+00:08:20,120 --> 00:08:21,800
+It was also one of the issues
+
+122
+00:08:21,800 --> 00:08:23,540
+that started the American Revolution,
+
+123
+00:08:23,540 --> 00:08:25,300
+but that's not the story
+
+124
+00:08:25,300 --> 00:08:26,360
+we're going to be telling here.
+
+125
+00:08:27,360 --> 00:08:28,660
+Now, the TARDIS crew
+
+126
+00:08:28,660 --> 00:08:30,920
+encounters a former pirate
+
+127
+00:08:30,920 --> 00:08:32,760
+now turned church warden
+
+128
+00:08:32,760 --> 00:08:34,660
+who tells them a secret
+
+129
+00:08:34,660 --> 00:08:37,260
+before being killed by another pirate.
+
+130
+00:08:38,860 --> 00:08:41,440
+Ben and Polly capture a man
+
+131
+00:08:41,440 --> 00:08:42,940
+who they think is the murderer,
+
+132
+00:08:43,480 --> 00:08:45,360
+but he is in fact
+
+133
+00:08:45,360 --> 00:08:47,100
+an undercover revenue agent
+
+134
+00:08:47,100 --> 00:08:49,140
+and in the end helps defeat the pirates.
+
+135
+00:08:49,140 --> 00:08:51,980
+It is a good story
+
+136
+00:08:51,980 --> 00:08:53,540
+and the most memorable character
+
+137
+00:08:53,540 --> 00:08:54,700
+has to be Cherub,
+
+138
+00:08:55,100 --> 00:08:57,240
+the pirate who murdered the church warden
+
+139
+00:08:57,240 --> 00:08:59,020
+and kills other people
+
+140
+00:08:59,020 --> 00:09:00,200
+and is very sinister.
+
+141
+00:09:01,780 --> 00:09:03,280
+So this is a story
+
+142
+00:09:03,280 --> 00:09:05,500
+where all the episodes have been lost.
+
+143
+00:09:05,860 --> 00:09:08,740
+So I got it through reconstructions.
+
+144
+00:09:10,960 --> 00:09:13,120
+So you may or may not
+
+145
+00:09:13,120 --> 00:09:14,880
+want to subject yourself to that,
+
+146
+00:09:15,040 --> 00:09:16,520
+but I'm a completist.
+
+147
+00:09:16,980 --> 00:09:17,740
+What can I say?
+
+148
+00:09:19,140 --> 00:09:22,000
+And finally, we come to
+
+149
+00:09:22,000 --> 00:09:24,220
+the 10th planet
+
+150
+00:09:24,220 --> 00:09:27,580
+and that is Hartnell's final story
+
+151
+00:09:27,580 --> 00:09:30,300
+and it takes the TARDIS to Antarctica
+
+152
+00:09:30,300 --> 00:09:32,600
+where the travelers are taken
+
+153
+00:09:32,600 --> 00:09:34,020
+to the snow-capped base
+
+154
+00:09:34,020 --> 00:09:35,800
+of the International Space Command.
+
+155
+00:09:37,080 --> 00:09:38,540
+They are managing the return
+
+156
+00:09:38,540 --> 00:09:40,300
+of the manned space mission
+
+157
+00:09:40,300 --> 00:09:41,280
+Zeus 4
+
+158
+00:09:41,280 --> 00:09:43,860
+and everything goes wrong
+
+159
+00:09:43,860 --> 00:09:45,740
+when a new planet appears
+
+160
+00:09:45,740 --> 00:09:46,780
+dooming the mission.
+
+161
+00:09:46,780 --> 00:09:49,180
+Then we meet
+
+162
+00:09:49,180 --> 00:09:51,220
+the second most memorable enemies
+
+163
+00:09:51,220 --> 00:09:52,020
+of the Doctor,
+
+164
+00:09:52,480 --> 00:09:53,220
+the Cybermen.
+
+165
+00:09:54,720 --> 00:09:56,300
+They explain that they are
+
+166
+00:09:56,300 --> 00:09:57,640
+from the planet Mondas,
+
+167
+00:09:58,060 --> 00:09:59,120
+which is Earth's twin,
+
+168
+00:09:59,640 --> 00:10:00,900
+hence the 10th planet,
+
+169
+00:10:01,640 --> 00:10:03,380
+and they need the energy
+
+170
+00:10:03,380 --> 00:10:04,060
+from the Earth
+
+171
+00:10:04,060 --> 00:10:05,380
+to keep their planet going.
+
+172
+00:10:06,720 --> 00:10:08,500
+The general running the base
+
+173
+00:10:08,500 --> 00:10:09,740
+is of course pig-headed
+
+174
+00:10:09,740 --> 00:10:11,060
+and does everything possible
+
+175
+00:10:11,060 --> 00:10:12,480
+to make things worse
+
+176
+00:10:12,480 --> 00:10:13,400
+than they have to be.
+
+177
+00:10:13,400 --> 00:10:17,000
+This adventure turns out
+
+178
+00:10:17,000 --> 00:10:18,440
+to be too much for the Doctor,
+
+179
+00:10:18,940 --> 00:10:20,540
+who explains that his old body
+
+180
+00:10:20,540 --> 00:10:21,680
+is just wearing out
+
+181
+00:10:21,680 --> 00:10:23,300
+and when they get back
+
+182
+00:10:23,300 --> 00:10:23,940
+to the TARDIS,
+
+183
+00:10:24,020 --> 00:10:24,680
+he collapses
+
+184
+00:10:24,680 --> 00:10:26,700
+and starts to change.
+
+185
+00:10:27,260 --> 00:10:27,980
+In the end,
+
+186
+00:10:28,040 --> 00:10:29,740
+he is replaced by Patrick Troughton.
+
+187
+00:10:31,680 --> 00:10:33,540
+Now, Hartnell was becoming
+
+188
+00:10:33,540 --> 00:10:34,560
+increasingly difficult
+
+189
+00:10:34,560 --> 00:10:35,180
+to work with
+
+190
+00:10:35,180 --> 00:10:36,800
+as far back as the Time Meddler,
+
+191
+00:10:37,200 --> 00:10:38,500
+where you could really see him
+
+192
+00:10:38,500 --> 00:10:39,500
+losing his lines.
+
+193
+00:10:39,500 --> 00:10:41,740
+And there are lots of stories
+
+194
+00:10:41,740 --> 00:10:42,940
+about him hiding notes
+
+195
+00:10:42,940 --> 00:10:43,820
+to remind himself
+
+196
+00:10:43,820 --> 00:10:45,400
+about what he was supposed to say.
+
+197
+00:10:46,660 --> 00:10:47,600
+But the BBC
+
+198
+00:10:47,600 --> 00:10:49,180
+didn't want the show to end,
+
+199
+00:10:49,320 --> 00:10:50,960
+so they did something unprecedented
+
+200
+00:10:50,960 --> 00:10:52,800
+and replaced the lead actor
+
+201
+00:10:52,800 --> 00:10:54,140
+in a popular series.
+
+202
+00:10:54,980 --> 00:10:56,500
+To explain it away,
+
+203
+00:10:56,720 --> 00:10:58,080
+they invented regeneration,
+
+204
+00:10:58,840 --> 00:11:00,640
+something the Doctor's race could do.
+
+205
+00:11:01,340 --> 00:11:02,500
+We now call them
+
+206
+00:11:02,500 --> 00:11:03,980
+the Time Lords of Gallifrey,
+
+207
+00:11:04,160 --> 00:11:05,520
+but that part did not appear
+
+208
+00:11:05,520 --> 00:11:07,420
+until the end of Troughton's run
+
+209
+00:11:07,420 --> 00:11:08,120
+as the Doctor.
+
+210
+00:11:08,120 --> 00:11:09,360
+For now,
+
+211
+00:11:09,480 --> 00:11:10,600
+the Doctor was just a member
+
+212
+00:11:10,600 --> 00:11:12,560
+of an unspecified alien race,
+
+213
+00:11:12,800 --> 00:11:14,300
+and the only other member
+
+214
+00:11:14,300 --> 00:11:14,920
+we had met
+
+215
+00:11:14,920 --> 00:11:15,960
+was the meddling monk.
+
+216
+00:11:17,080 --> 00:11:17,760
+At least,
+
+217
+00:11:17,920 --> 00:11:19,560
+we assume he is of the same race
+
+218
+00:11:19,560 --> 00:11:20,900
+since he has a TARDIS.
+
+219
+00:11:23,240 --> 00:11:23,680
+So,
+
+220
+00:11:23,920 --> 00:11:25,080
+that completes
+
+221
+00:11:25,080 --> 00:11:27,300
+the first Doctor.
+
+222
+00:11:27,860 --> 00:11:28,260
+So,
+
+223
+00:11:29,320 --> 00:11:29,700
+you know,
+
+224
+00:11:29,820 --> 00:11:31,180
+brief overview of the era.
+
+225
+00:11:32,600 --> 00:11:33,880
+Whatever else you might say
+
+226
+00:11:33,880 --> 00:11:34,440
+about Hartnell,
+
+227
+00:11:34,440 --> 00:11:35,880
+he created a franchise
+
+228
+00:11:35,880 --> 00:11:37,120
+that has lasted
+
+229
+00:11:37,120 --> 00:11:39,220
+for over 60 years
+
+230
+00:11:39,220 --> 00:11:42,980
+as I record this show.
+
+231
+00:11:44,160 --> 00:11:45,520
+After a slow start,
+
+232
+00:11:45,660 --> 00:11:47,140
+he really developed the character
+
+233
+00:11:47,140 --> 00:11:48,720
+and became identified with it.
+
+234
+00:11:49,560 --> 00:11:50,560
+In the beginning,
+
+235
+00:11:51,000 --> 00:11:52,060
+he was a very stubborn
+
+236
+00:11:52,060 --> 00:11:53,600
+and unlikable old man,
+
+237
+00:11:53,600 --> 00:11:55,980
+but as the series progressed,
+
+238
+00:11:56,100 --> 00:11:56,780
+he mellowed
+
+239
+00:11:56,780 --> 00:11:57,780
+and his humor
+
+240
+00:11:57,780 --> 00:11:58,700
+started to come through
+
+241
+00:11:58,700 --> 00:11:59,260
+even more.
+
+242
+00:12:00,520 --> 00:12:00,960
+Now,
+
+243
+00:12:01,040 --> 00:12:01,760
+Hartnell himself
+
+244
+00:12:01,760 --> 00:12:02,680
+returned to the role
+
+245
+00:12:02,680 --> 00:12:03,740
+one more time
+
+246
+00:12:03,740 --> 00:12:05,880
+in the third Doctor story,
+
+247
+00:12:06,000 --> 00:12:06,920
+The Three Doctors,
+
+248
+00:12:07,360 --> 00:12:08,060
+1973,
+
+249
+00:12:09,000 --> 00:12:10,660
+which was the first time
+
+250
+00:12:10,660 --> 00:12:11,260
+Doctor Who
+
+251
+00:12:11,260 --> 00:12:12,580
+had a story featuring
+
+252
+00:12:12,580 --> 00:12:14,040
+multiple incarnations
+
+253
+00:12:14,040 --> 00:12:14,800
+of the character.
+
+254
+00:12:15,440 --> 00:12:16,100
+In this case,
+
+255
+00:12:16,180 --> 00:12:17,020
+the first Doctor,
+
+256
+00:12:17,440 --> 00:12:18,140
+William Hartnell,
+
+257
+00:12:18,740 --> 00:12:19,700
+the second Doctor,
+
+258
+00:12:19,840 --> 00:12:20,720
+Patrick Troughton,
+
+259
+00:12:20,720 --> 00:12:22,020
+and the third Doctor,
+
+260
+00:12:22,220 --> 00:12:23,040
+John Pertwee.
+
+261
+00:12:24,000 --> 00:12:25,780
+But due to his declining health,
+
+262
+00:12:26,260 --> 00:12:27,560
+he had a limited role
+
+263
+00:12:27,560 --> 00:12:29,820
+in this particular story,
+
+264
+00:12:30,180 --> 00:12:32,180
+appearing only on a TV screen,
+
+265
+00:12:32,820 --> 00:12:34,800
+and he passed away in 1975.
+
+266
+00:12:36,780 --> 00:12:37,420
+Now,
+
+267
+00:12:37,520 --> 00:12:38,380
+he was portrayed
+
+268
+00:12:38,380 --> 00:12:39,840
+by Richard Herndall
+
+269
+00:12:39,840 --> 00:12:41,780
+in another multiple Doctor story
+
+270
+00:12:41,780 --> 00:12:43,600
+called The Five Doctors
+
+271
+00:12:43,600 --> 00:12:45,200
+in 1983,
+
+272
+00:12:46,000 --> 00:12:47,060
+which was broadcast
+
+273
+00:12:47,060 --> 00:12:48,440
+for the 20th anniversary
+
+274
+00:12:48,440 --> 00:12:49,260
+of the program
+
+275
+00:12:49,260 --> 00:12:51,560
+during Peter Davison's run
+
+276
+00:12:51,560 --> 00:12:52,500
+as the fifth Doctor.
+
+277
+00:12:53,680 --> 00:12:55,120
+In recent times,
+
+278
+00:12:55,240 --> 00:12:55,960
+David Bradley
+
+279
+00:12:55,960 --> 00:12:56,700
+has portrayed
+
+280
+00:12:56,700 --> 00:12:57,540
+the first Doctor,
+
+281
+00:12:58,160 --> 00:13:00,280
+first in a docudrama
+
+282
+00:13:00,280 --> 00:13:01,240
+called
+
+283
+00:13:01,240 --> 00:13:02,960
+An Adventure in Space and Time,
+
+284
+00:13:03,300 --> 00:13:03,780
+2013,
+
+285
+00:13:04,540 --> 00:13:05,740
+which was produced
+
+286
+00:13:05,740 --> 00:13:06,480
+in honor of
+
+287
+00:13:06,480 --> 00:13:07,660
+the 50th anniversary
+
+288
+00:13:07,660 --> 00:13:08,480
+of the program.
+
+289
+00:13:09,680 --> 00:13:10,820
+This show tells
+
+290
+00:13:10,820 --> 00:13:11,360
+the story of
+
+291
+00:13:11,360 --> 00:13:12,080
+the first Doctor
+
+292
+00:13:12,080 --> 00:13:13,120
+and how the program
+
+293
+00:13:13,120 --> 00:13:14,280
+came together
+
+294
+00:13:14,280 --> 00:13:15,420
+in a dramatic form,
+
+295
+00:13:16,040 --> 00:13:17,720
+and I recommend it highly.
+
+296
+00:13:17,720 --> 00:13:20,520
+Bradley would reprise
+
+297
+00:13:20,520 --> 00:13:21,040
+the role
+
+298
+00:13:21,040 --> 00:13:22,940
+in 2017
+
+299
+00:13:22,940 --> 00:13:24,520
+in The Doctor Falls
+
+300
+00:13:24,520 --> 00:13:26,520
+and Twice Upon a Time,
+
+301
+00:13:26,660 --> 00:13:27,260
+where he played
+
+302
+00:13:27,260 --> 00:13:28,820
+opposite Peter Capaldi's
+
+303
+00:13:28,820 --> 00:13:29,520
+12th Doctor.
+
+304
+00:13:30,200 --> 00:13:31,260
+And then again
+
+305
+00:13:31,260 --> 00:13:32,520
+in The Power of the Doctor
+
+306
+00:13:32,520 --> 00:13:33,640
+in 2022,
+
+307
+00:13:34,640 --> 00:13:35,560
+where he appears
+
+308
+00:13:35,560 --> 00:13:36,100
+alongside
+
+309
+00:13:36,100 --> 00:13:37,540
+other previous Doctors.
+
+310
+00:13:38,540 --> 00:13:40,180
+It is perhaps notable
+
+311
+00:13:40,180 --> 00:13:41,940
+that the first three Doctors,
+
+312
+00:13:43,040 --> 00:13:43,740
+William Hartnell,
+
+313
+00:13:44,020 --> 00:13:44,820
+Patrick Troughton,
+
+314
+00:13:44,900 --> 00:13:45,760
+and John Pertwee,
+
+315
+00:13:45,760 --> 00:13:46,940
+have all passed away,
+
+316
+00:13:46,940 --> 00:13:48,760
+but only Hartnell's
+
+317
+00:13:48,760 --> 00:13:49,460
+first Doctor
+
+318
+00:13:49,460 --> 00:13:50,460
+has been revived
+
+319
+00:13:50,460 --> 00:13:51,380
+so often.
+
+320
+00:13:52,140 --> 00:13:53,280
+I think that tells you
+
+321
+00:13:53,280 --> 00:13:54,180
+something about
+
+322
+00:13:54,180 --> 00:13:55,140
+his importance
+
+323
+00:13:55,140 --> 00:13:56,880
+in the history
+
+324
+00:13:56,880 --> 00:13:57,660
+of Doctor Who.
+
+325
+00:13:58,920 --> 00:14:00,500
+So we've finished,
+
+326
+00:14:00,740 --> 00:14:01,160
+now,
+
+327
+00:14:01,860 --> 00:14:03,040
+took five episodes
+
+328
+00:14:03,040 --> 00:14:04,000
+to go through
+
+329
+00:14:04,000 --> 00:14:04,960
+everything that
+
+330
+00:14:04,960 --> 00:14:05,960
+William Hartnell did.
+
+331
+00:14:05,960 --> 00:14:08,120
+Now,
+
+332
+00:14:09,320 --> 00:14:11,560
+in those days,
+
+333
+00:14:11,780 --> 00:14:11,980
+they,
+
+334
+00:14:12,460 --> 00:14:14,320
+it was almost
+
+335
+00:14:14,320 --> 00:14:15,500
+a year-round
+
+336
+00:14:15,500 --> 00:14:17,320
+television program.
+
+337
+00:14:19,080 --> 00:14:19,560
+You know,
+
+338
+00:14:19,580 --> 00:14:20,360
+I think there was,
+
+339
+00:14:20,600 --> 00:14:20,920
+you know,
+
+340
+00:14:20,960 --> 00:14:21,680
+like 48,
+
+341
+00:14:22,280 --> 00:14:23,980
+they had a 48-week season.
+
+342
+00:14:26,440 --> 00:14:27,760
+And so they had to record
+
+343
+00:14:27,760 --> 00:14:28,940
+a whole lot of episodes
+
+344
+00:14:28,940 --> 00:14:30,480
+and do a whole lot of stories
+
+345
+00:14:30,480 --> 00:14:31,980
+in order to fill
+
+346
+00:14:31,980 --> 00:14:32,540
+all of that.
+
+347
+00:14:32,540 --> 00:14:34,600
+you know,
+
+348
+00:14:34,660 --> 00:14:35,380
+by the time we get
+
+349
+00:14:35,380 --> 00:14:36,200
+to Tom Baker,
+
+350
+00:14:36,580 --> 00:14:37,620
+they're now down
+
+351
+00:14:37,620 --> 00:14:41,000
+to 26 episodes.
+
+352
+00:14:41,560 --> 00:14:42,680
+It's one half
+
+353
+00:14:42,680 --> 00:14:43,200
+of a year.
+
+354
+00:14:45,420 --> 00:14:46,180
+You know,
+
+355
+00:14:46,360 --> 00:14:48,020
+now in
+
+356
+00:14:48,020 --> 00:14:49,880
+the 21st century,
+
+357
+00:14:50,880 --> 00:14:54,080
+they started off
+
+358
+00:14:54,080 --> 00:14:55,440
+doing 13 episodes
+
+359
+00:14:55,440 --> 00:14:56,360
+as a season.
+
+360
+00:14:56,360 --> 00:14:59,100
+and then
+
+361
+00:14:59,100 --> 00:14:59,920
+the last couple
+
+362
+00:14:59,920 --> 00:15:00,520
+of ones
+
+363
+00:15:00,520 --> 00:15:01,640
+it was like
+
+364
+00:15:01,640 --> 00:15:01,980
+eight.
+
+365
+00:15:03,320 --> 00:15:03,600
+So,
+
+366
+00:15:05,040 --> 00:15:07,040
+you know,
+
+367
+00:15:07,240 --> 00:15:08,380
+they're not
+
+368
+00:15:08,380 --> 00:15:09,120
+putting out
+
+369
+00:15:09,120 --> 00:15:10,060
+as much content
+
+370
+00:15:10,060 --> 00:15:10,960
+as they used to.
+
+371
+00:15:12,880 --> 00:15:13,780
+And as far as
+
+372
+00:15:13,780 --> 00:15:14,660
+what I'm going to do
+
+373
+00:15:14,660 --> 00:15:15,980
+with this
+
+374
+00:15:15,980 --> 00:15:16,600
+is
+
+375
+00:15:16,600 --> 00:15:17,600
+I will
+
+376
+00:15:17,600 --> 00:15:19,360
+come back
+
+377
+00:15:19,360 --> 00:15:19,940
+with
+
+378
+00:15:19,940 --> 00:15:21,680
+Patrick Troughton.
+
+379
+00:15:22,140 --> 00:15:23,040
+We'll start talking
+
+380
+00:15:23,040 --> 00:15:23,640
+about some of
+
+381
+00:15:23,640 --> 00:15:24,240
+his shows
+
+382
+00:15:24,240 --> 00:15:25,660
+and maybe
+
+383
+00:15:25,660 --> 00:15:26,500
+work my way
+
+384
+00:15:26,500 --> 00:15:26,800
+through
+
+385
+00:15:26,800 --> 00:15:27,460
+all of the
+
+386
+00:15:27,460 --> 00:15:27,840
+classic.
+
+387
+00:15:28,840 --> 00:15:30,000
+I don't see
+
+388
+00:15:30,000 --> 00:15:30,440
+the point
+
+389
+00:15:30,440 --> 00:15:30,780
+in
+
+390
+00:15:30,780 --> 00:15:31,760
+doing
+
+391
+00:15:31,760 --> 00:15:33,200
+the
+
+392
+00:15:33,200 --> 00:15:34,420
+stories
+
+393
+00:15:34,420 --> 00:15:35,200
+that started
+
+394
+00:15:35,200 --> 00:15:36,280
+in 2005
+
+395
+00:15:36,280 --> 00:15:37,080
+with Christopher
+
+396
+00:15:37,080 --> 00:15:37,780
+Eccleston
+
+397
+00:15:37,780 --> 00:15:38,800
+because I think
+
+398
+00:15:38,800 --> 00:15:39,560
+pretty much
+
+399
+00:15:39,560 --> 00:15:40,260
+everyone who has
+
+400
+00:15:40,260 --> 00:15:40,880
+any interest
+
+401
+00:15:40,880 --> 00:15:41,660
+in Doctor Who
+
+402
+00:15:41,660 --> 00:15:42,720
+already knows
+
+403
+00:15:42,720 --> 00:15:43,660
+about that stuff.
+
+404
+00:15:44,360 --> 00:15:44,720
+So,
+
+405
+00:15:44,880 --> 00:15:45,400
+you don't need
+
+406
+00:15:45,400 --> 00:15:46,000
+me to talk
+
+407
+00:15:46,000 --> 00:15:46,440
+about it.
+
+408
+00:15:46,520 --> 00:15:47,020
+But that still
+
+409
+00:15:47,020 --> 00:15:47,780
+gives me a whole
+
+410
+00:15:47,780 --> 00:15:48,360
+lot of stuff
+
+411
+00:15:48,360 --> 00:15:49,100
+to talk about.
+
+412
+00:15:49,920 --> 00:15:50,400
+So,
+
+413
+00:15:50,500 --> 00:15:50,940
+there will be
+
+414
+00:15:50,940 --> 00:15:51,400
+more
+
+415
+00:15:51,400 --> 00:15:52,680
+Doctor Who
+
+416
+00:15:52,680 --> 00:15:53,960
+related episodes
+
+417
+00:15:53,960 --> 00:15:54,400
+of my
+
+418
+00:15:54,400 --> 00:15:55,060
+Science Fiction
+
+419
+00:15:55,060 --> 00:15:55,660
+and Fantasy
+
+420
+00:15:55,660 --> 00:15:56,280
+series.
+
+421
+00:15:57,280 --> 00:15:57,600
+So,
+
+422
+00:15:58,040 --> 00:15:58,820
+this is Ahuka
+
+423
+00:15:58,820 --> 00:15:59,520
+for Hacker
+
+424
+00:15:59,520 --> 00:16:00,360
+Public Radio
+
+425
+00:16:00,360 --> 00:16:01,300
+signing off
+
+426
+00:16:01,300 --> 00:16:02,100
+and as always
+
+427
+00:16:02,100 --> 00:16:03,020
+encouraging you
+
+428
+00:16:03,020 --> 00:16:03,580
+to support
+
+429
+00:16:03,580 --> 00:16:04,440
+free software.
+
+430
+00:16:05,040 --> 00:16:05,620
+Bye-bye!
+
+431
+00:16:06,000 --> 00:16:13,720
+You have been listening to Hacker Public Radio at Hacker Public Radio.org.
+
+432
+00:16:13,720 --> 00:16:17,520
+Today's show was contributed by a HPR listener like yourself.
+
+433
+00:16:17,520 --> 00:16:24,000
+If you ever thought of recording podcast, click on our upload link
+
+434
+00:16:24,000 --> 00:16:25,000
+to find out how easy it is.
+
+435
+00:16:25,000 --> 00:16:32,480
+Hosting for HPR has been kindly provided by an AnHonestHost.com, the Internet Archive,
+
+436
+00:16:32,480 --> 00:16:33,480
+rsync.net, and our mirror network.
+
+437
+00:16:33,480 --> 00:16:39,480
+Unless otherwise stated, today's show is released under a Creative Commons
+
+438
+00:16:39,480 --> 00:16:42,480
+Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) license.
+

@@ -1,17 +1,27 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import "../app/globals.css";
 import { TraceArchive } from "../app/trace-archive";
-import { WatchRoom } from "../app/watch-room";
-import { InstructionLibrary } from "../app/instruction-library";
-
-const wantsWatchRoom = window.location.pathname === "/watch-room" || window.location.pathname.startsWith("/watch-room/");
-const wantsInstructionLibrary = window.location.pathname === "/instruction-library" || window.location.pathname.startsWith("/instruction-library/");
-
+import { AccessibilityProvider } from "../app/accessibility";
+import "../app/globals.css";
+const WatchRoom = lazy(() => import("../app/watch-room").then((m) => ({ default: m.WatchRoom })));
+const InstructionLibrary = lazy(() =>
+  import("../app/instruction-library").then((m) => ({ default: m.InstructionLibrary })),
+);
+const route = window.location.pathname.split("/")[1];
+const Screen =
+  route === "instruction-library"
+    ? InstructionLibrary
+    : route === "watch-room"
+      ? WatchRoom
+      : TraceArchive;
 const root = document.getElementById("root");
-
-if (!root) throw new Error("The archive root element is missing.");
-
+if (!root) throw new Error("Archive root missing");
 createRoot(root).render(
-  <StrictMode>{wantsInstructionLibrary ? <InstructionLibrary /> : wantsWatchRoom ? <WatchRoom /> : <TraceArchive />}</StrictMode>,
+  <StrictMode>
+    <AccessibilityProvider>
+      <Suspense fallback={<main aria-busy="true" />}>
+        <Screen />
+      </Suspense>
+    </AccessibilityProvider>
+  </StrictMode>,
 );

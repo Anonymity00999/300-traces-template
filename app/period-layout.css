@@ -1,0 +1,191 @@
+/* Keep all seven dates in view, even when the reader is using a narrow phone. */
+.held-water .period-section > .section-heading,
+.held-water .period-section .period-image-layer .section-heading {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 0;
+}
+.held-water .period-section > .section-heading h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 400;
+}
+.held-water .period-section .month-label {
+  font: 450 max(14px, var(--reading-small-size, 14px))/1.5 var(--held-sans);
+  letter-spacing: .055em;
+  color: #38515b;
+}
+.held-water .period-section .period-timeline {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border-block: 1px solid #aeb2ad;
+  overflow: visible;
+}
+.held-water .period-section .period-timeline button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 74px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #242821;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.held-water .period-section .period-timeline button:hover {
+  background: #25455412;
+}
+.held-water .period-section .period-timeline button.is-active {
+  background: #254554;
+  color: #fffefa;
+}
+.held-water .period-section .period-timeline button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.held-water .period-section .period-timeline-date {
+  font-size: 20px;
+  font-weight: 450;
+  letter-spacing: .01em;
+}
+.held-water .period-section .period-timeline button small {
+  font-size: max(13px, var(--reading-small-size, 13px));
+  letter-spacing: .02em;
+  color: #4c5152;
+}
+.held-water .period-section .period-timeline button.is-active small {
+  color: inherit;
+}
+@media (forced-colors: active) {
+  .held-water .period-section .period-timeline button.is-active {
+    border-block-end: 3px solid Highlight;
+    text-decoration: underline;
+  }
+}
+
+.held-water .period-section .period-image-layer {
+  margin-top: 32px;
+}
+.held-water .period-image-layer .section-heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.held-water .period-section .period-image-layer .eyebrow {
+  margin: 0;
+  font: 500 max(16px, var(--reading-small-size, 16px))/1.5 var(--held-sans);
+  letter-spacing: .01em;
+  color: #233e4a;
+}
+.held-water .period-image-layer :is(.period-image-date, figcaption small, .period-image-controls > span) {
+  margin: 0;
+  padding: 0;
+  font-size: max(13px, var(--reading-small-size, 13px));
+  line-height: 1.65;
+  letter-spacing: .01em;
+  color: #4c5152;
+}
+.held-water .period-image-layer .period-image-date {
+  white-space: nowrap;
+}
+.held-water .period-image-layer .period-image-card {
+  grid-template-columns: minmax(0, 1fr) minmax(248px, 28%);
+  gap: clamp(24px, 3vw, 50px);
+  margin-top: 16px;
+}
+/* The frame stays the same size while loading or switching photos. Center the
+   complete original inside it, with neither crop nor enlargement past native size. */
+.held-water .period-image-layer .period-image-stack {
+  aspect-ratio: 3 / 2;
+  border: 0;
+  background: transparent;
+}
+.held-water .period-image-layer .period-image-stack > .period-image-primary {
+  background: transparent;
+}
+.held-water .period-image-layer .period-image-stack > .period-image-primary img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: none;
+}
+.held-water .period-image-layer .period-image-stack > .period-image-primary.is-unavailable {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 12px;
+}
+.held-water .period-image-layer .period-image-card figcaption {
+  min-width: 0;
+  gap: 12px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.held-water .period-image-layer .period-image-card figcaption > div {
+  gap: 12px;
+}
+.held-water .period-image-layer .period-image-card figcaption strong {
+  font-size: clamp(17px, 1.55vw, 22px);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.held-water .period-image-layer :is(.period-image-card figcaption a, .period-image-controls .draw-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: max(14px, var(--reading-small-size, 14px));
+  line-height: 1.5;
+  letter-spacing: .015em;
+}
+.held-water .period-image-layer .period-image-controls {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+@media (max-width: 800px) {
+  .held-water .period-section .period-timeline {
+    margin: 17px -3px 0;
+  }
+  .held-water .period-section .period-timeline button {
+    min-height: 64px;
+    gap: 4px;
+  }
+  .held-water .period-section .period-timeline-date {
+    font-size: 17px;
+  }
+  .held-water .period-section .period-image-layer {
+    margin-top: 25px;
+  }
+  .held-water .period-image-layer .period-image-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+  .held-water .period-image-layer .period-image-card figcaption {
+    gap: 6px;
+  }
+  .held-water .period-image-layer .period-image-card figcaption > div {
+    gap: 9px;
+  }
+  .held-water .period-image-layer .period-image-controls {
+    margin-top: 6px;
+  }
+}

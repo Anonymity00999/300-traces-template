@@ -1,3 +1,5 @@
+import additions from "./period-image-additions.json" with { type: "json" };
+
 export type PeriodImageStatus = "approved" | "candidate";
 
 export type PeriodImageDateBasis = "photograph" | "event-day" | "event-start" | "publication";
@@ -241,7 +243,7 @@ const RAW_PERIOD_IMAGES: PeriodImage[] = [
     date: "2026-03-20",
     sourceDate: "2026-03-20",
     dateBasis: "photograph",
-    imageUrl: "/period-images/dragon-dance-2026-03-20-verified.jpg",
+    imageUrl: "/period-images/dragon-dance-2026-03-20.png",
     sourceUrl: "https://english.news.cn/20260321/bb7ef8a88e7a4a8db3c4ac93aa2f5e72/c.html",
     sourceLabel: "新华社",
     caption: "3月20日现场｜春分日，江苏句容的孩子们表演舞龙",
@@ -533,7 +535,7 @@ const RAW_PERIOD_IMAGES: PeriodImage[] = [
     caption: "3月19日现场｜伊朗德黑兰塔吉里什集市，人们为诺鲁兹新年购买鲜花",
     credit: "新华社 · 现场照片",
     alt: "伊朗德黑兰塔吉里什集市里为诺鲁兹新年准备的鲜花",
-    status: "approved",
+    status: "candidate",
   },
   {
     id: "darvaza-crater-2026-03-19",
@@ -576,9 +578,9 @@ const RAW_PERIOD_IMAGES: PeriodImage[] = [
   },
 ];
 
-export const PERIOD_IMAGES: PeriodImage[] = RAW_PERIOD_IMAGES.map((image) => ({
+export const PERIOD_IMAGES: PeriodImage[] = [...RAW_PERIOD_IMAGES, ...additions as PeriodImage[]].map((image) => ({
   ...image,
   ...PERIOD_IMAGE_ENGLISH[image.id],
   sourceLabelEn: PERIOD_IMAGE_SOURCE_ENGLISH[image.sourceLabel] ?? image.sourceLabel,
-  creditEn: creditInEnglish(image.credit),
+  creditEn: image.creditEn || creditInEnglish(image.credit),
 }));

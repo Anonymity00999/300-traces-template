@@ -1,0 +1,243 @@
+import { useState } from "react";
+import type { RelatedLink } from "./data/site-settings";
+import type { CopyLocale } from "./page-copy";
+import type { TimeGesture } from "./reader-clock";
+import { downloadPersonalData, type ReaderExportInput } from "./reader-export";
+
+type SecondaryProps = ReaderExportInput & {
+  order: number;
+  triggerTimeGesture: (gesture: TimeGesture) => void;
+  markContentRead: (kind: "link", id: string) => void;
+};
+
+function groupLinks(links: readonly RelatedLink[], kind: RelatedLink["kind"]) {
+  const groups = new Map<string, RelatedLink[]>();
+  for (const link of links) {
+    if (link.kind !== kind) continue;
+    const key = link.activityId || `single-${link.id}`;
+    const group = groups.get(key) ?? [];
+    group.push(link);
+    groups.set(key, group);
+  }
+  return Array.from(groups, ([key, group]) => {
+    const primary = group.find((link) => link.activityRole === "activity") || group[0];
+    return { key, primary, children: group.filter((link) => link.id !== primary.id) };
+  });
+}
+
+function channelFor(url: string, locale: CopyLocale) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (host === "zhihu.com" || host.endsWith(".zhihu.com")) return "知乎";
+    if (host === "notion.so" || host === "notion.site" || host.endsWith(".notion.site")) return "Notion";
+    if (host === "apps.apple.com") return "App Store";
+    return host;
+  } catch {
+    return locale === "zh" ? "链接" : "Link";
+  }
+}
+
+function RelatedLinksSection({
+  locale,
+  t,
+  relatedLinks,
+  markContentRead,
+}: Pick<SecondaryProps, "locale" | "t" | "relatedLinks" | "markContentRead">) {
+  const titleFor = (link: RelatedLink) =>
+    locale === "en" ? link.titleEn || link.titleZh : link.titleZh || link.titleEn;
+
+  function renderLink(link: RelatedLink) {
+    const title = titleFor(link);
+    const note = locale === "en" ? link.noteEn || link.noteZh : link.noteZh || link.noteEn;
+    const onClick = () => markContentRead("link", link.id);
+    return (
+      <article className="related-link" key={link.id}>
+        <div className="related-link-content">
+          <span className="related-link-kind">{channelFor(link.url, locale)}</span>
+          <a
+            className="related-link-title"
+            href={link.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={onClick}
+          >
+            <strong>{title}</strong>
+          </a>
+          {note && <small>{note}</small>}
+        </div>
+        <div className="related-link-actions">
+          <a
+            className="related-link-open"
+            href={link.url}
+            aria-label={`${t.linksOpen}: ${title}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={onClick}
+          >
+            {t.linksOpen} ↗
+          </a>
+        </div>
+      </article>
+    );
+  }
+
+  function renderCategory(kind: RelatedLink["kind"], title: string) {
+    const groups = groupLinks(relatedLinks, kind);
+    return (
+      <div className={`related-links-category related-links-${kind}`}>
+        <p className="period-fragment-meta">{title}</p>
+        {groups.length ? (
+          groups.map(({ key, primary, children }) => (
+            <article className="related-activity" key={key}>
+              <div className="related-activity-heading">
+                <div className="related-activity-heading-copy">
+                  <strong>{titleFor(primary)}</strong>
+                </div>
+                <div className="related-activity-actions">
+                  <a
+                    className="related-activity-open"
+                    href={primary.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => markContentRead("link", primary.id)}
+                  >
+                    {t.linksOpen} ↗
+                  </a>
+                </div>
+              </div>
+              {children.length > 0 && (
+                <div className="related-activity-links">{children.map(renderLink)}</div>
+              )}
+            </article>
+          ))
+        ) : (
+          <p className="period-empty">{t.linksEmpty}</p>
+        )}
+      </div>
+    );
+  }
+
+  if (!relatedLinks.length) return null;
+  return (
+    <section
+      className="related-links-section"
+      data-content-section="links"
+      style={{ order: 0 }}
+      aria-labelledby="related-links-heading"
+    >
+      <div className="section-heading">
+        <div>
+          <h2 id="related-links-heading">{t.linksTitle}</h2>
+        </div>
+      </div>
+      <div className="related-links-groups">
+        {renderCategory("work", t.linksWork)}
+        {renderCategory("community", t.linksCommunity)}
+      </div>
+    </section>
+  );
+}
+
+function ProjectMaterials({ t }: Pick<SecondaryProps, "t">) {
+  return (
+    <details className="project-materials-section" aria-labelledby="project-materials-heading">
+      <summary className="project-materials-toggle">
+        <span className="project-materials-summary">
+          <strong id="project-materials-heading">{t.materialsTitle}</strong>
+        </span>
+        <span className="project-materials-mark" aria-hidden="true">
+          ＋
+        </span>
+      </summary>
+      <div className="project-materials-content">
+        <div className="project-materials-links">
+          <a
+            className="offer-button"
+            href="https://github.com/Anonymity00999/300-traces-template"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.materialsSource} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {t.materialsSourceNote && <p className="project-materials-note">{t.materialsSourceNote}</p>}
+      </div>
+    </details>
+  );
+}
+
+export function SecondarySection(props: SecondaryProps) {
+  const { t, order, triggerTimeGesture } = props;
+  const [open, setOpen] = useState(false);
+  const [exportStatus, setExportStatus] = useState<"idle" | "pending" | "started" | "partial" | "failed">("idle");
+  const pending = exportStatus === "pending";
+
+  async function download() {
+    if (pending) return;
+    setExportStatus("pending");
+    try {
+      const complete = await downloadPersonalData(props);
+      setExportStatus(complete ? "started" : "partial");
+      if (complete) triggerTimeGesture("export");
+    } catch {
+      setExportStatus("failed");
+    }
+  }
+
+  return (
+    <section
+      className="secondary-section"
+      data-content-section="secondary"
+      style={{ order }}
+      aria-labelledby="secondary-heading"
+    >
+      <h2 className="secondary-heading">
+        <button
+          className="secondary-toggle"
+          type="button"
+          aria-expanded={open}
+          aria-controls="secondary-panel"
+          onClick={() => {
+            if (!pending) setExportStatus("idle");
+            setOpen((value) => !value);
+            triggerTimeGesture("encounter");
+          }}
+        >
+          <strong id="secondary-heading">{t.secondaryTitle}</strong>
+          <span className="secondary-toggle-mark" aria-hidden="true">
+            {open ? "−" : "+"}
+          </span>
+        </button>
+      </h2>
+      {!open && t.secondaryIntro && <p className="secondary-preview">{t.secondaryIntro}</p>}
+      {open && (
+        <div className="secondary-panel" id="secondary-panel">
+          <RelatedLinksSection {...props} />
+          <section className="participant-export-section" aria-labelledby="participant-export-heading">
+            <h2 id="participant-export-heading">{t.exportTitle}</h2>
+            {t.exportIntro && <p>{t.exportIntro}</p>}
+            <div className="participant-export-actions">
+              <article className="participant-export-option">
+                <p>{t.personalExportIntro}</p>
+                <button className="read-button" type="button" disabled={pending} onClick={download}>
+                  {pending ? t.personalExporting : t.personalExportButton}{" "}
+                  <span aria-hidden="true">↓</span>
+                </button>
+                {exportStatus !== "idle" && !pending && (
+                  <p className="save-feedback" role="status">
+                    {exportStatus === "started"
+                      ? t.personalExported
+                      : exportStatus === "partial"
+                        ? t.personalExportPartial
+                        : t.personalExportError}
+                  </p>
+                )}
+              </article>
+            </div>
+          </section>
+          <ProjectMaterials t={t} />
+        </div>
+      )}
+    </section>
+  );
+}

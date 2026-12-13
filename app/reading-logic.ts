@@ -34,6 +34,31 @@ export function nextDistinctId<T>(entries: readonly T[], current: string | null,
   return identify(entries.find((entry) => identify(entry) !== current) ?? chosen);
 }
 
+export type ImageDraw = { currentId: string | null; cycleIds: string[] };
+
+/** Storage hydration and React effects may initialise twice before rendering. */
+export function ensurePeriodImage(pool: readonly { id: string }[], seen: ReadonlySet<string>, previous: ImageDraw) {
+  if (pool.some(image => image.id === previous.currentId) || (!pool.length && previous.currentId === null)) return previous;
+  return periodImageSelection(pool, seen, previous);
+}
+
+/** Exclude the visible card before applying unread priority; finish a cycle
+ * before repeating. Selection and cycle advance in the same React update. */
+export function periodImageSelection(pool: readonly { id: string }[], seen: ReadonlySet<string>, previous: ImageDraw, random: () => number = Math.random): ImageDraw {
+  const ids = [...new Set(pool.map(image => image.id))];
+  if (!ids.length) return { currentId: null, cycleIds: [] };
+  const available = ids.filter(id => id !== previous.currentId);
+  if (!available.length) return { currentId: ids[0], cycleIds: ids };
+  const cycle = new Set(previous.cycleIds.filter(id => ids.includes(id)));
+  const remaining = available.filter(id => !cycle.has(id));
+  const choices = remaining.length ? remaining : available;
+  const unread = choices.filter(id => !seen.has(id));
+  const candidates = unread.length ? unread : choices;
+  const index = Math.min(candidates.length - 1, Math.max(0, Math.floor(random() * candidates.length)));
+  const currentId = candidates[index];
+  return { currentId, cycleIds: remaining.length ? [...cycle, currentId] : [currentId] };
+}
+
 function shuffled<T>(values: readonly T[], random: ()=>number) {
   const result=[...values];
   for (let i=result.length-1;i>0;i--) {

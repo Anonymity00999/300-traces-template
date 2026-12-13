@@ -1,6 +1,7 @@
 import { bodyOf, listJson, sendJson, softSubmissionRateLimited, validArchiveKey } from "./_archive.js";
 
 import { safeWitness } from "../app/participant-data.js";
+import { ownContributionRecords } from "../server/contribution-handlers.js";
 
 type Submission = {
   id: string;
@@ -36,6 +37,7 @@ export default async function handler(req: any, res: any) {
       listJson<Submission>("submissions/pending/"),
       listJson<Submission>("submissions/approved/"),
       listJson<Submission>("submissions/not-used/"),
+      ownContributionRecords(key as string),
     ]);
     const records = groups.flat().filter((item) => item.participantKey === key).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(-500).map((item) => safeWitness(item as unknown as Record<string, unknown>));
     res.setHeader("cache-control", "no-store");

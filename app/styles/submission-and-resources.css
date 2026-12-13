@@ -1,0 +1,156 @@
+/* One quiet threshold for a link-based witness. */
+.participation-section {
+  margin-top: 85px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.participation-section .section-heading {
+  align-items: flex-start;
+}
+.witness-entry {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  margin-top: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: rgba(248, 245, 239, 0.72);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.witness-entry:hover,
+.witness-entry:focus-visible,
+.witness-entry.is-active {
+  border-color: var(--accent);
+  background: var(--paper-deep);
+  outline: none;
+}
+.witness-entry > span:first-child,
+.witness-entry > b {
+  color: var(--accent-dark);
+  font: 11px/1 var(--archive-font-ui);
+  letter-spacing: 0.12em;
+}
+.witness-entry > span:nth-child(2) {
+  display: grid;
+  gap: 5px;
+}
+.witness-entry strong {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.witness-entry small {
+  color: var(--muted);
+  font: 11px/1.5 var(--archive-font-ui);
+}
+.witness-entry > b {
+  font-size: 20px;
+  font-weight: 400;
+}
+.contribution-form {
+  margin-top: 18px;
+}
+.contribution-form h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+/* Secondary material is still available, but it does not interrupt the reading line. */
+.secondary-section {
+  margin-top: 50px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.secondary-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.secondary-toggle > span:first-child {
+  display: grid;
+  gap: 8px;
+}
+.secondary-toggle .eyebrow {
+  margin: 0;
+}
+.secondary-toggle strong {
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.secondary-toggle-mark {
+  color: var(--accent-dark);
+  font: 28px/1 var(--archive-font-ui);
+}
+.secondary-toggle:hover,
+.secondary-toggle:focus-visible {
+  color: var(--accent-dark);
+  outline: none;
+}
+.secondary-preview {
+  max-width: 620px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.secondary-panel {
+  display: grid;
+  gap: 32px;
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: rgba(248, 245, 239, 0.52);
+}
+.secondary-panel .related-links-section,
+.secondary-panel .project-materials-section {
+  margin-top: 0;
+  padding-top: 0;
+}
+.secondary-panel .participant-export-section {
+  margin-top: 4px;
+  padding-top: 32px;
+}
+.secondary-panel .related-links-section {
+  border-top: 1px solid var(--line);
+}
+.secondary-panel .participant-export-section,
+.secondary-panel .project-materials-section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .secondary-panel {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .witness-entry {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px;
+  }
+  .witness-entry strong {
+    font-size: 18px;
+  }
+  .secondary-toggle strong {
+    font-size: 21px;
+  }
+}

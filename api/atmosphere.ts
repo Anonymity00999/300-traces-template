@@ -1,4 +1,4 @@
-import { del, get, put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { bodyOf, isAdmin, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, readJson, sendJson, text, writeJson } from "./_archive.js";
 
 type Atmosphere = { image?: { pathname: string; contentType: string }; audio?: { pathname: string; contentType: string } };

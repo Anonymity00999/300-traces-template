@@ -1,6 +1,6 @@
 {
   "name": "300-traces-replication",
-  "version": "2026.9.15",
+  "version": "2026.12.13",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,10 +11,12 @@
     "build": "npm run build:vercel",
     "build:vercel": "vite build --config vite.static.config.ts",
     "start": "vite preview --config vite.static.config.ts --host 127.0.0.1",
-    "test": "tsc --noEmit && node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "tsc --noEmit --incremental false && node --experimental-strip-types --test tests/*.test.mjs",
     "validate:content": "node scripts/validate-content.mjs",
     "verify:release": "node scripts/verify-release.mjs",
-    "release:check": "npm run validate:content && npm test && npm run build && npm run verify:release"
+    "release:check": "npm run validate:content && npm test && npm run build && npm run verify:release",
+    "test:browser": "node scripts/verify-browser.mjs",
+    "test:release": "npm run release:check && npm run test:browser"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.0",
@@ -25,11 +27,14 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
+    "playwright": "1.62.1",
+    "postcss": "8.5.28",
+    "prettier": "3.6.2",
     "typescript": "5.9.3",
-    "vite": "8.0.13",
-    "@types/qrcode": "^1.5.6"
+    "vite": "8.0.16"
   }
 }
