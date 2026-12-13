@@ -154,7 +154,19 @@ export function MediaEntrance({
         const time = filmTime(message.event === "timeupdate" || message.event === "seeked" || message.event === "seeking" ? message.data?.seconds : message.method === "getCurrentTime" || message.method === "setCurrentTime" ? message.value : undefined);
         if (time !== undefined) setSeconds(time);
         if (["play", "playing"].includes(message.event)) { claimPlayback("main-film"); setPlaying(true); setPlayPending(false); setBuffering(false); runtime.current.onMarkRead(); runtime.current.onCinemaModeChange(true); }
-        if (["pause", "finish", "ended"].includes(message.event)) { setPlaying(false); setBuffering(false); audio.current?.pause(); runtime.current.onCinemaModeChange(false); }
+        const ended = message.event === "ended" || message.event === "finish";
+        if (ended || message.event === "pause") {
+          setPlaying(false);
+          setBuffering(false);
+          audio.current?.pause();
+          runtime.current.onCinemaModeChange(false);
+        }
+        if (ended) {
+          pendingPlay.current = false;
+          resumeDescription.current = false;
+          setPlayPending(false);
+          closeViewer();
+        }
         if (["bufferstart", "seeking"].includes(message.event)) { setBuffering(true); audio.current?.pause(); }
         if (["bufferend", "seeked"].includes(message.event)) { setBuffering(false); post("getPaused"); post("getCurrentTime"); }
         if (message.method === "getPaused" && typeof message.value === "boolean") setPlaying(!message.value);
@@ -169,7 +181,7 @@ export function MediaEntrance({
       } catch { /* Reject unrelated or malformed player messages. */ }
     };
     window.addEventListener("message", receive); return () => window.removeEventListener("message", receive);
-  }, [route, post, failDescription]);
+  }, [route, post, failDescription, closeViewer]);
   useEffect(() => {
     if (route !== "vimeo" || frameState !== "ready") return;
     post("addEventListener", "timeupdate");
@@ -365,7 +377,10 @@ export function MediaEntrance({
             </a>
           </div>}
           {!expanded && (
-            <a className="film-reading-link" href="#encounter-heading">
+            <a className="film-reading-link" href="#encounter-heading"
+              onClick={event => {
+                if (showPlayer && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) pauseFilm();
+              }}>
               {zh ? "跳至阅读" : "Skip to reading"}
               <svg aria-hidden="true" width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M8.5 2v14m-6-6 6 6 6-6" />

@@ -12,7 +12,14 @@ import { PERIOD_IMAGES } from "../app/data/period-images.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
 import { PERIOD_EVENTS } from "../app/data/period-events.ts";
 import { resolvePageCopy } from "../app/page-copy.ts";
+import { initialReaderLocale } from "../app/reader-labels.ts";
 import { openingLink } from "../app/opening-link.ts";
+
+test("new visitors start in Chinese and the passage opens in Chinese even for English readers", () => {
+  for (const saved of [null, "", "invalid", "zh"]) assert.equal(initialReaderLocale(saved), "zh");
+  assert.equal(initialReaderLocale("en"), "en");
+  assert.equal(initialReaderLocale("en", true), "zh");
+});
 
 test("only primary and middle opening gestures count, once each", () => {
   const calls = [];
@@ -140,10 +147,11 @@ test("the HTML keeps the clock's dark first frame while the app script starts", 
   const index = await source("index.html");
   const mainland = await source("mainland.html");
 
-  assert.match(index, /class="boot-fallback"/);
-  assert.match(index, /background: #080c18/);
-  assert.match(mainland, /class="boot-fallback"/);
-  assert.match(mainland, /background: #080c18/);
+  for (const html of [index, mainland]) {
+    assert.match(html, /<html lang="zh-CN">/);
+    assert.match(html, /class="boot-fallback"[^>]*aria-label="加载中"/);
+    assert.match(html, /background: #080c18/);
+  }
 });
 
 test("public project materials are present without private credentials", async () => {

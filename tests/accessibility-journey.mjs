@@ -15,7 +15,8 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.addInitScript((locale) => localStorage.setItem("trace-archive-locale-v1", locale), locale);
+    // Leave the first context unseeded to exercise a genuine first visit.
+    if (locale === "en") await page.addInitScript(() => localStorage.setItem("trace-archive-locale-v1", "en"));
     await page.route("**/*", (r) =>
       new URL(r.request().url()).origin === url.origin ? r.continue() : r.abort(),
     );
@@ -113,6 +114,13 @@ try {
       assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
       assert.equal(page.url(), originalPage);
       assert.equal(popups.length, 0, "Play stays on the site");
+      if (locale === "zh") {
+        await page.locator(".film-reading-link").click();
+        await player.waitFor({ state: "detached" });
+        await page.waitForFunction(() => document.activeElement?.id === "encounter-heading");
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        assert.equal(await page.locator(".site-header").evaluate(el => el.getBoundingClientRect().top), 0);
+      }
     }
     await changeLanguage.click();
     await checkCover("en");
@@ -226,6 +234,19 @@ try {
       0,
       "Leaving accessibility mode removes auxiliaries and pauses the described track",
     );
+    const fullscreen = page.locator(".film-fullscreen-toggle");
+    await fullscreen.click();
+    await page.locator(".film-viewport[aria-modal=true]").waitFor();
+    const currentFrame = page.frames().find(f => f.url().startsWith("https://player.vimeo.com/"));
+    await currentFrame.evaluate(() => { play(); });
+    await page.waitForFunction(() => document.documentElement.classList.contains("is-cinema"));
+    await currentFrame.evaluate(() => { pause(); });
+    await page.waitForFunction(() => !document.documentElement.classList.contains("is-cinema"));
+    assert.equal(await page.locator(".film-viewport[aria-modal=true]").count(), 1, "Pause keeps the viewer open");
+    await currentFrame.evaluate(() => send({ event: "ended" }));
+    await page.waitForFunction(() => document.activeElement === document.querySelector(".film-fullscreen-toggle"));
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "");
+    assert.equal(await page.locator(".site-header").evaluate(el => el.closest("[inert]") === null), true);
     assert.deepEqual(errors, []);
     results.push({ locale, languageResetsFilm: true, singleAudibleProgramme: true, errors });
     await context.close();

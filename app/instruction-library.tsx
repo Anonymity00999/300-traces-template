@@ -2,8 +2,9 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AccessibilityControls } from "./accessibility";
+import { initialReaderLocale } from "./reader-labels";
+import { LOCALE_KEY, localRead, localWrite } from "./reader-storage";
 
-type Locale = "zh" | "en";
 type InstructionEntry = { id: string; instruction: string; instructionEn?: string; createdAt: string; fixed?: boolean };
 
 const STORAGE_KEY = "300-traces-instruction-library-v1";
@@ -49,7 +50,7 @@ function saveEntries(entries: InstructionEntry[]) {
 }
 
 export function InstructionLibrary() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState(() => initialReaderLocale(localRead(LOCALE_KEY)));
   const [entries, setEntries] = useState<InstructionEntry[]>([]);
   const [instruction, setInstruction] = useState("");
   const [saveStatus, setSaveStatus] = useState<"saved" | "session" | null>(null);
@@ -62,7 +63,6 @@ export function InstructionLibrary() {
   }, [locale, text.title]);
 
   useEffect(() => {
-    try { setLocale(window.localStorage.getItem("trace-archive-locale-v1") === "zh" ? "zh" : "en"); } catch { /* The default language and current page remain usable. */ }
     const stored = validEntries();
     setEntries([...SEED_ENTRIES, ...stored]);
   }, []);
@@ -92,7 +92,7 @@ export function InstructionLibrary() {
   function toggleLocale() {
     const next = locale === "zh" ? "en" : "zh";
     setLocale(next);
-    try { window.localStorage.setItem("trace-archive-locale-v1", next); } catch { /* the page can still switch language */ }
+    localWrite(LOCALE_KEY, next);
   }
 
   return <main className="instruction-library-shell" lang={locale === "zh" ? "zh-CN" : "en"}>

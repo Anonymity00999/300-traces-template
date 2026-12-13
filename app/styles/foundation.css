@@ -65,7 +65,10 @@ button {
 .archive-shell {
   position: relative;
   min-height: 100vh;
+  /* Keep anchor and focus navigation on the document's scroll surface. */
+  display: flow-root;
   overflow: hidden;
+  overflow: clip;
   background:
     radial-gradient(ellipse at 88% 2%, rgba(184, 92, 67, 0.12), transparent 30rem),
     radial-gradient(ellipse at 5% 57%, rgba(113, 132, 124, 0.1), transparent 28rem), var(--paper);
@@ -80,7 +83,6 @@ button {
   opacity: var(--archive-image-opacity, 0.15);
   content: "";
   filter: grayscale(0.35) saturate(0.7);
-  transform: scale(1.015);
 }
 .archive-shell::after {
   position: absolute;

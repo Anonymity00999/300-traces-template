@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T12:37:30.238737+00:00",
+  "preparedAt": "2026-12-13T12:56:27.217233+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T12:37:30.238737+00:00",
+    "checkedAt": "2026-12-13T12:56:27.217233+00:00",
     "tests": 124,
     "browserWidths": [
       320,
@@ -63,7 +63,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-3d4b352917b9",
+    "releaseId": "global-83166eecec12",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -84,7 +84,8 @@
     "inlineBilibili": "The Play film button loads the official player on demand. Use a verified CID only when the main film and part match. Keep external viewing separate.",
     "scratchReset": "Reset returns to the two cards, preserves the reading history, and follows the same reading pass. Both films can be opened and exported.",
     "audioCredits": "Sound cards list duration when known. Keep the footer free of credits and publish the generated licence file in project materials. Preserve all original speech and subtitle files.",
-    "filmLoading": "Both film players show the loading message in the frame. Preserve custom settings and remove the status on ready, close or failure."
+    "filmLoading": "Both film players show the loading message in the frame. Preserve custom settings and remove the status on ready, close or failure.",
+    "entryAndScrolling": "Default to Chinese on a first visit, retain explicitly selected English, and keep the whole header visible on return from reading. Ended Vimeo playback releases the full-screen dialog. Pause keeps it open."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

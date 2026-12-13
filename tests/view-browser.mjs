@@ -238,6 +238,17 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     await jump.press("Enter");
     await page.waitForFunction(() => document.activeElement?.id === "encounter-heading");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    if (checkCurrent) {
+      assert.deepEqual(
+        await page.evaluate(() => [
+          window.scrollY,
+          document.querySelector(".archive-shell").scrollTop,
+          document.querySelector(".site-header").getBoundingClientRect().top,
+        ]),
+        [0, 0, 0],
+        "Returning to the top after an anchor jump must reveal the whole header",
+      );
+    }
     for (const selector of [".site-header", ".intro-block", ".encounter-section"])
       await capture(selector, selector);
     snapshots.headerNames = await header.ariaSnapshot();

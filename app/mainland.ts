@@ -11,6 +11,7 @@ import data1 from "./data/trace-data-1.json";
 import data2 from "./data/trace-data-2.json";
 import { TITLE_TRANSLATIONS } from "./data/title-translations";
 import { safeVimeoUrl, safeZhihuVideoUrl, visibleSourceLabel } from "./media";
+import { initialReaderLocale } from "./reader-labels";
 
 /**
  * Legacy standalone renderer retained for migration reference. Production
@@ -33,7 +34,7 @@ const labels = { zh: { idea: "想法", article: "文章", answer: "回答", draw
 function readStored(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
 function writeStored(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* local memory remains the source of truth */ } }
 function readStoredStringArray(key: string) { try { const value = JSON.parse(readStored(key) || "[]"); return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []; } catch { return []; } }
-let locale: "zh" | "en" = readStored("trace-archive-locale-v1") === "zh" ? "zh" : "en";
+let locale = initialReaderLocale(readStored("trace-archive-locale-v1"));
 let filter: Kind | "all" = "all";
 let periodDate: string = PERIOD_DATES[0];
 let traces: Trace[] = [];

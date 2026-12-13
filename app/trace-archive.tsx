@@ -14,7 +14,7 @@ import { AmbientSoundButton, PeriodSoundSection } from "./period-sound";
 import { MediaEntrance } from "./film-player";
 import { filmForLocale, type FilmRoute } from "./media";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
-import { formatPeriodDate } from "./reader-labels";
+import { formatPeriodDate, initialReaderLocale } from "./reader-labels";
 import { StartupClock, TimeEchoView, RiverLayer, useReaderClock } from "./reader-clock";
 import { useArchiveData } from "./use-archive-data";
 import { useReadingProgress } from "./use-reading-progress";
@@ -93,7 +93,7 @@ export function TraceArchive() {
   } = useReadingProgress(triggerTimeGesture);
   // A direct link can open the Chinese passage without changing the saved language.
   const [openPassage] = useState(() => typeof window !== "undefined" && window.location.hash === "#love-passage");
-  const [locale, setLocale] = useState<CopyLocale>(() => (openPassage || localRead(LOCALE_KEY) === "zh" ? "zh" : "en"));
+  const [locale, setLocale] = useState(() => initialReaderLocale(localRead(LOCALE_KEY), openPassage));
   const [filmChoice, setFilmChoice] = useState<{ route: FilmRoute; load: boolean }>();
   const film = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, filmChoice?.route);
   const alternate = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, film.route === "vimeo" ? "bilibili" : "vimeo");

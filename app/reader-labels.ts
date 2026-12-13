@@ -1,6 +1,10 @@
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
 import type { Trace, TraceType } from "./data/trace-types";
 
+export function initialReaderLocale(saved: string | null, openPassage = false): Locale {
+  return !openPassage && saved === "en" ? "en" : "zh";
+}
+
 const sourceNamesEn = new Map([
   ["知乎", "Zhihu"],
   ["联合国日内瓦", "UN Geneva"],
