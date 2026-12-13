@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { RelatedLink } from "./data/site-settings";
 import type { CopyLocale } from "./page-copy";
+import { exportFormats, type ExportFormat } from "./participant-data";
 import type { TimeGesture } from "./reader-clock";
 import { downloadPersonalData, type ReaderExportInput } from "./reader-export";
 import { traceSourceLabel } from "./reader-labels";
@@ -167,17 +168,29 @@ function ProjectMaterials({ t }: Pick<SecondaryProps, "t">) {
   );
 }
 
+const formatLabels: Record<ExportFormat, Record<CopyLocale, string>> = {
+  txt: { zh: "纯文本 (.txt)", en: "Plain text (.txt)" },
+  html: { zh: "离线网页 (.html)", en: "Offline web page (.html)" },
+  csv: { zh: "表格 (.csv)", en: "Spreadsheet (.csv)" },
+  md: { zh: "Markdown (.md)", en: "Markdown (.md)" },
+  json: { zh: "JSON (.json)", en: "JSON (.json)" },
+};
+
 export function SecondarySection(props: SecondaryProps) {
-  const { t, order, triggerTimeGesture } = props;
+  const { t, order, triggerTimeGesture, locale } = props;
   const [open, setOpen] = useState(false);
-  const [exportStatus, setExportStatus] = useState<"idle" | "pending" | "started" | "partial" | "failed">("idle");
+  const [format, setFormat] = useState<ExportFormat | "">("");
+  const [exportStatus, setExportStatus] = useState<"idle" | "pending" | "started" | "partial" | "failed">(
+    "idle",
+  );
   const pending = exportStatus === "pending";
+  const prompt = locale === "zh" ? "选择文件格式" : "Choose a file format";
 
   async function download() {
-    if (pending) return;
+    if (pending || !format) return;
     setExportStatus("pending");
     try {
-      const complete = await downloadPersonalData(props);
+      const complete = await downloadPersonalData(props, format);
       setExportStatus(complete ? "started" : "partial");
       if (complete) triggerTimeGesture("export");
     } catch {
@@ -217,23 +230,48 @@ export function SecondarySection(props: SecondaryProps) {
           <section className="participant-export-section" aria-labelledby="participant-export-heading">
             <h2 id="participant-export-heading">{t.exportTitle}</h2>
             {t.exportIntro && <p>{t.exportIntro}</p>}
-            <div className="participant-export-actions">
-              <article className="participant-export-option">
-                <p>{t.personalExportIntro}</p>
-                <button className="read-button" type="button" disabled={pending} onClick={download}>
-                  {pending ? t.personalExporting : t.personalExportButton}{" "}
-                  <span aria-hidden="true">↓</span>
+            <div className="participant-export-option">
+              <p>{t.personalExportIntro}</p>
+              <div className="participant-export-actions">
+                <select
+                  id="participant-export-format"
+                  aria-label={prompt}
+                  value={format}
+                  required
+                  disabled={pending}
+                  onChange={(event) => {
+                    const selected = event.currentTarget.value;
+                    setFormat(exportFormats.find((item) => item === selected) ?? "");
+                    setExportStatus("idle");
+                  }}
+                >
+                  <option value="" disabled>
+                    {prompt}
+                  </option>
+                  {exportFormats.map((item) => (
+                    <option key={item} value={item}>
+                      {formatLabels[item][locale]}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="read-button"
+                  type="button"
+                  disabled={pending || !format}
+                  onClick={download}
+                >
+                  {pending ? t.personalExporting : t.personalExportButton} <span aria-hidden="true">↓</span>
                 </button>
-                {exportStatus !== "idle" && !pending && (
-                  <p className="save-feedback" role="status">
-                    {exportStatus === "started"
-                      ? t.personalExported
-                      : exportStatus === "partial"
-                        ? t.personalExportPartial
-                        : t.personalExportError}
-                  </p>
-                )}
-              </article>
+              </div>
+              {exportStatus !== "idle" && !pending && (
+                <p className="save-feedback" role="status">
+                  {exportStatus === "started"
+                    ? t.personalExported
+                    : exportStatus === "partial"
+                      ? t.personalExportPartial
+                      : t.personalExportError}
+                </p>
+              )}
             </div>
           </section>
           <ProjectMaterials t={t} />

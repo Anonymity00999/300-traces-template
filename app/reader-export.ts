@@ -8,7 +8,8 @@ import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
   personalExport,
-  personalExportMarkdown,
+  personalExportFile,
+  type ExportFormat,
   type OpeningTimes,
 } from "./participant-data";
 import {
@@ -63,17 +64,11 @@ async function collectWitnesses(userCode: string) {
   return { witnesses, remoteComplete };
 }
 
-// Build the same ordered, public fields for both downloads without copying
+// Build the same ordered, public fields for every format without copying
 // entire source records (including excerpts and other participants' metadata).
 export function encounteredMaterials(input: ReaderExportInput, base: string) {
-  const {
-    allTraces,
-    readSet,
-    periodImageReadIds,
-    periodArticleReadIds,
-    publicEventEntries,
-    relatedLinks,
-  } = input;
+  const { allTraces, readSet, periodImageReadIds, periodArticleReadIds, publicEventEntries, relatedLinks } =
+    input;
   const images = new Set(periodImageReadIds);
   const articles = new Set(periodArticleReadIds);
   const scratch = revealedScratchFilm(readSet);
@@ -179,12 +174,13 @@ function downloadTextFile(value: string, fileName: string, type: string) {
   }
 }
 
-export async function downloadPersonalData(input: ReaderExportInput) {
+export async function downloadPersonalData(input: ReaderExportInput, format: ExportFormat) {
   const userCode = input.passport || localRead(PASSPORT_KEY) || "";
   const { witnesses, remoteComplete } = await collectWitnesses(userCode);
   const materials = encounteredMaterials(input, window.location.href);
   const payload = personalExport(userCode, materials, input.readingTime, witnesses);
-  const markdown = personalExportMarkdown(
+  const file = personalExportFile(
+    format,
     payload,
     input.locale,
     {
@@ -196,7 +192,6 @@ export async function downloadPersonalData(input: ReaderExportInput) {
     remoteComplete ? "" : input.t.personalExportIncomplete,
   );
   const name = `300-traces-my-traces-${new Date().toISOString().slice(0, 10)}`;
-  downloadTextFile(JSON.stringify(payload, null, 2), `${name}.json`, "application/json;charset=utf-8");
-  downloadTextFile(markdown, `${name}.md`, "text/markdown;charset=utf-8");
+  downloadTextFile(file.content, `${name}.${format}`, file.mime);
   return remoteComplete;
 }

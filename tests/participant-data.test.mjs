@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanIds, cleanOpeningTimes, mergeOpeningTimes, recordOpening, ownLocalWitnesses, personalExport, personalExportMarkdown } from '../app/participant-data.ts';
+import { cleanIds, cleanOpeningTimes, mergeOpeningTimes, recordOpening, ownLocalWitnesses, personalExport, personalExportMarkdown, personalExportFile, exportFormats } from '../app/participant-data.ts';
 import { revealedScratchFilm } from '../app/data/scratch-films.ts';
 test('scratch choice is restored from this pass and cannot show the other revealed film', () => {
   assert.equal(revealedScratchFilm(new Set()), undefined);
@@ -57,4 +57,101 @@ test("readable exports distinguish missing records and use audience labels witho
     assert.doesNotMatch(noItems, /empty witnesses/);
   }
   assert.equal(data.browsingData[0].kind, "period-article");
+});
+
+test("each format uses the same pass, contributions and opening dates without private fields", () => {
+  const data = personalExport(
+    "local-pass",
+    [
+      {
+        id: "a",
+        kind: "period-article",
+        titleZh: "中文题名",
+        titleEn: "English title",
+        metadata: "PRIVATE_METADATA",
+      },
+    ],
+    recordOpening({}, "trace-a", "2026-03-16T00:00:00Z"),
+    [
+      {
+        id: "w",
+        message: "保留这段话",
+        caption: "说明文字",
+        contact: "PRIVATE_CONTACT",
+        participantKey: "PRIVATE_KEY",
+      },
+    ],
+  );
+  const args = [data, "zh", { total: 1, images: 0, articles: 1 }, "没有见证。"];
+  const types = {
+    txt: "text/plain",
+    html: "text/html",
+    csv: "text/csv",
+    md: "text/markdown",
+    json: "application/json",
+  };
+  assert.deepEqual(exportFormats, Object.keys(types));
+  for (const format of exportFormats) {
+    const { content, mime } = personalExportFile(format, ...args);
+    assert.equal(mime, types[format] + ";charset=utf-8");
+    for (const value of ["local-pass", "中文题名", "2026-03-16T00:00:00.000Z", "保留这段话", "说明文字"]) {
+      assert.ok(content.includes(value), format + " missing " + value);
+    }
+    assert.doesNotMatch(content, /PRIVATE_/);
+    if (format === "json") assert.deepEqual(JSON.parse(content), data);
+    else assert.doesNotMatch(content, /English title/);
+    if (format === "txt") assert.doesNotMatch(content, /^(?:#+|-) /m);
+    if (format === "md") assert.equal(content, personalExportMarkdown(...args));
+  }
+});
+
+test("readable archive formats flag a partial export separately from empty data", () => {
+  const counts = { total: 0, images: 0, articles: 0 };
+  for (const format of ["txt", "md", "csv", "html"]) {
+    const data = personalExport("local-pass", [], {}, []);
+    const empty = personalExportFile(format, data, "en", counts, "No contributions.").content;
+    assert.match(empty, /No reading history yet./);
+    assert.match(empty, /No contributions./);
+    const partial = personalExportFile(
+      format,
+      data,
+      "en",
+      counts,
+      "No contributions.",
+      "Local records only.",
+    ).content;
+    assert.match(partial, /Local records only./);
+    assert.doesNotMatch(partial, /No contributions/);
+  }
+});
+
+test("CSV quotes multiline text and neutralizes formula prefixes without changing the source", () => {
+  const message = ' \t=1+2,"quoted"\r\n中文';
+  const data = personalExport("local-pass", [{ id: "a", kind: "trace", titleEn: "+1" }], {}, [
+    { id: "w", message, title: "@name", reason: "-1", excerpt: "＝42" },
+  ]);
+  const { content } = personalExportFile("csv", data, "en", { total: 1, images: 0, articles: 0 }, "None");
+  assert.ok(content.startsWith('\uFEFF"Section","Title"'));
+  assert.ok(content.includes(`"' \t=1+2,""quoted""\r\n中文"`));
+  for (const value of ["+1", "@name", "-1", "＝42"]) assert.ok(content.includes(`"'${value}"`));
+  assert.equal(data.witnesses[0].message, message);
+});
+
+test("offline HTML treats submitted markup as text and makes only web URLs clickable", () => {
+  const data = personalExport(
+    "local-pass",
+    [{ id: "x", kind: "image", titleEn: "<img src=x>", imageUrl: "https://example.org/a?x=1&y=2" }],
+    {},
+    [{ id: "w", title: "</h3><script>", message: "<iframe>", url: "javascript:void(0)" }],
+  );
+  const { content } = personalExportFile("html", data, "en", { total: 1, images: 1, articles: 0 }, "None");
+  assert.match(content, /default-src 'none'/);
+  assert.match(content, /&lt;img src=x&gt;/);
+  assert.match(content, /&lt;iframe&gt;/);
+  assert.match(content, /First opened<\/dt><dd>Unknown/);
+  assert.deepEqual(
+    [...content.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
+    ["https://example.org/a?x=1&amp;y=2"],
+  );
+  assert.doesNotMatch(content, /<(?:script|iframe|img|link|object|embed)\b/i);
 });

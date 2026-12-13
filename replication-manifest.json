@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T10:43:47.152419+00:00",
+  "preparedAt": "2026-12-13T10:52:39.519851+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T10:43:47.152419+00:00",
+    "checkedAt": "2026-12-13T10:52:39.519851+00:00",
     "tests": 124,
     "browserWidths": [
       320,
@@ -63,7 +63,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-54dc3fbd0c84",
+    "releaseId": "global-522b960c58d3",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -78,7 +78,8 @@
     "closingPassage": "Chinese closing passage set as one unadorned paragraph after the scratch films. No caption or hard line breaks. Wording, punctuation, dimensions and language switching tested.",
     "englishInterface": "Reviewed reader-facing English, including archived titles. Custom settings and blank fields preserved when replacing old defaults.",
     "feedbackInbox": "Private inbox, server receipts, offline replay and cross-device reading passes tested with isolated storage. Review at /review#feedback.",
-    "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Default Chinese route on the cover, explicit choices and playback preserved."
+    "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Default Chinese route on the cover, explicit choices and playback preserved.",
+    "personalExport": "Opt-in single-file downloads in TXT, HTML, CSV, Markdown or JSON. Tested keyboard navigation, local fallback and separation of reading passes."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

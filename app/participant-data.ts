@@ -55,65 +55,226 @@ export function personalExport(userCode: string, materials: Record<string, unkno
   };
 }
 
-/** Human-readable companion to the same four-field, privacy-filtered export. */
-export function personalExportMarkdown(data: ReturnType<typeof personalExport>, locale: "zh" | "en", counts: { total: number; images: number; articles: number }, emptyText: string, incompleteText = "") {
+export const exportFormats = ["txt", "html", "csv", "md", "json"] as const;
+export type ExportFormat = (typeof exportFormats)[number];
+
+type ArchiveArgs = [
+  data: ReturnType<typeof personalExport>,
+  locale: "zh" | "en",
+  counts: { total: number; images: number; articles: number },
+  emptyText: string,
+  incompleteText?: string,
+];
+
+// A single, ordered description of the archive for the four readable formats.
+// The unmodified, privacy-filtered payload is also the JSON interchange format.
+function describeArchive(...[data, locale, counts, emptyText, incompleteText]: ArchiveArgs) {
   const zh = locale === "zh";
-  const labels = zh ? { title: "300条痕迹 · 我的足迹与见证", code: "阅读凭证", progress: "阅读足迹", total: "总痕迹", images: "按日期浏览的图片", articles: "按日期浏览的文章", browsing: "我遇见过的内容", kind: "类型", id: "编号", first: "首次打开", last: "最近打开", unknown: "未知", source: "来源链接", image: "图片文件", playback: "播放链接", download: "下载链接", witnesses: "我留下的见证", witness: "见证", date: "时间", link: "链接", excerpt: "摘要", reason: "添加理由", message: "留言" }
-    : {
-        title: "300 Traces · My reading history and contributions",
-        code: "Reading pass",
-        progress: "Reading history",
-        total: "Items opened",
-        images: "Images shown in the timeline",
-        articles: "Articles shown in the timeline",
-        browsing: "What I’ve explored",
-        kind: "Type",
-        id: "ID",
-        first: "First opened",
-        last: "Last opened",
-        unknown: "Unknown",
-        source: "Source link",
-        image: "Image file",
-        playback: "Playback link",
-        download: "Download link",
-        witnesses: "My contributions",
-        witness: "Contribution",
-        date: "Date",
-        link: "Link",
-        excerpt: "Excerpt",
-        reason: "Reason",
-        message: "Message",
-      };
+  const title = zh ? "300条痕迹 · 我的足迹与见证" : "300 Traces · My reading history and contributions";
+  const labels = {
+    kind: zh ? "类型" : "Type",
+    id: zh ? "编号" : "ID",
+    first: zh ? "首次打开" : "First opened",
+    last: zh ? "最近打开" : "Last opened",
+    sourceUrl: zh ? "来源链接" : "Source link",
+    imageUrl: zh ? "图片文件" : "Image file",
+    playbackUrl: zh ? "播放链接" : "Playback link",
+    downloadUrl: zh ? "下载链接" : "Download link",
+    vimeoUrl: "Vimeo",
+    bilibiliVideoUrl: zh ? "哔哩哔哩" : "Bilibili",
+    createdAt: zh ? "提交时间" : "Submitted",
+    date: zh ? "日期" : "Date",
+    publishedAt: zh ? "发布时间" : "Published",
+    name: zh ? "署名" : "Name",
+    url: zh ? "链接" : "Link",
+    excerpt: zh ? "摘要" : "Excerpt",
+    caption: zh ? "说明" : "Caption",
+    reason: zh ? "添加理由" : "Reason",
+    message: zh ? "留言" : "Message",
+    code: zh ? "阅读凭证" : "Reading pass",
+    total: zh ? "总痕迹" : "Items opened",
+    images: zh ? "按日期浏览的图片" : "Images shown in the timeline",
+    articles: zh ? "按日期浏览的文章" : "Articles shown in the timeline",
+  };
+  type Key = keyof typeof labels;
+  type Entry = { heading: string; fields: Partial<Record<Key, string>> };
+  type Section = { title: string; note?: string; entries: Entry[] };
+  const keys = Object.keys(labels) as Key[];
   const kinds: Record<string, string> = zh
-    ? { trace: "痕迹", "period-article": "日期文章", image: "图片", event: "事件", audio: "声音", film: "影像", link: "链接" }
-    : { trace: "Trace", "period-article": "Article by date", image: "Image", event: "Event", audio: "Sound", film: "Film", link: "Link" };
+    ? {
+        trace: "痕迹",
+        "period-article": "日期文章",
+        image: "图片",
+        event: "事件",
+        audio: "声音",
+        film: "影像",
+        link: "链接",
+      }
+    : {
+        trace: "Trace",
+        "period-article": "Article by date",
+        image: "Image",
+        event: "Event",
+        audio: "Sound",
+        film: "Film",
+        link: "Link",
+      };
   const kindLabel = (key: unknown, fallback: string) =>
     typeof key === "string" && Object.hasOwn(kinds, key) ? kinds[key] : fallback;
-  const lines = [`# ${labels.title}`, "", `${labels.code}${zh ? "：" : ": "}${data.userCode}`, "", `## ${labels.progress}`, "", `- ${labels.total}: ${counts.total}`, `- ${labels.images}: ${counts.images}`, `- ${labels.articles}: ${counts.articles}`, "", `## ${labels.browsing}`, ""];
-  if (!data.browsingData.length) lines.push(zh ? "还没有阅读足迹。" : "No reading history yet.");
-  for (const item of data.browsingData) {
-    const kind = kindLabel(item.kind, kinds.trace);
-    const mainTitle = item.kind === "film" && item.id === "main"
-      ? (zh ? "为三月的第三个星期作见证" : "Bearing witness to the third week of March")
-      : "";
-    const title = (zh ? item.titleZh || item.titleEn : item.titleEn || item.titleZh) || mainTitle || kind;
-    const key = `${item.kind === "period-article" ? "trace" : item.kind}-${item.id}`;
-    const times = data.readingTime[key];
-    lines.push(`### ${String(title)}`, "", `- ${labels.kind}: ${kind}`, `- ${labels.id}: ${String(item.id)}`, `- ${labels.first}: ${times?.firstOpenedAt || labels.unknown}`, `- ${labels.last}: ${times?.lastOpenedAt || labels.unknown}`);
-    for (const [field, label] of [["sourceUrl", labels.source], ["imageUrl", labels.image], ["playbackUrl", labels.playback], ["downloadUrl", labels.download]]) {
-      if (item[field]) lines.push(`- ${label}: ${String(item[field])}`);
-    }
-    lines.push("");
+  const unknown = zh ? "未知" : "Unknown";
+  const sections: Section[] = [
+    {
+      title: zh ? "阅读足迹" : "Reading history",
+      entries: [
+        {
+          heading: "",
+          fields: {
+            code: data.userCode,
+            total: String(counts.total),
+            images: String(counts.images),
+            articles: String(counts.articles),
+          },
+        },
+      ],
+    },
+    {
+      title: zh ? "我遇见过的内容" : "What I’ve explored",
+      note: data.browsingData.length ? "" : zh ? "还没有阅读足迹。" : "No reading history yet.",
+      entries: data.browsingData.map((item) => {
+        const kind = kindLabel(item.kind, kinds.trace);
+        const mainTitle =
+          item.kind === "film" && item.id === "main"
+            ? zh
+              ? "为三月的第三个星期作见证"
+              : "Bearing witness to the third week of March"
+            : "";
+        const title = zh ? item.titleZh || item.titleEn : item.titleEn || item.titleZh;
+        const key = `${item.kind === "period-article" ? "trace" : item.kind}-${item.id}`;
+        const times = data.readingTime[key];
+        return {
+          heading: String(title || mainTitle || kind),
+          fields: {
+            ...item,
+            kind,
+            first: times?.firstOpenedAt || unknown,
+            last: times?.lastOpenedAt || unknown,
+          },
+        };
+      }),
+    },
+    {
+      title: zh ? "我留下的见证" : "My contributions",
+      note: incompleteText || (data.witnesses.length ? "" : emptyText),
+      entries: data.witnesses.map((witness) => {
+        const kind = kindLabel(witness.kind, zh ? "见证" : "Contribution");
+        return { heading: witness.title || kind, fields: { ...witness, kind } };
+      }),
+    },
+  ];
+  return { title, locale, sections, labels, keys };
+}
+
+type Archive = ReturnType<typeof describeArchive>;
+
+function textArchive({ title, sections, labels, keys }: Archive, markdown: boolean) {
+  const lines: string[] = [];
+  function plain(value: string) {
+    return markdown ? value.replace(/\\/g, "\\\\").replace(/\[/g, "\\[").replace(/</g, "&lt;") : value;
   }
-  lines.push(`## ${labels.witnesses}`, "");
-  if (incompleteText) lines.push(incompleteText, "");
-  else if (!data.witnesses.length) lines.push(emptyText);
-  for (const witness of data.witnesses) {
-    lines.push(`### ${kindLabel(witness.kind, labels.witness)} · ${witness.title || witness.message || witness.url || witness.id}`, "", `- ${labels.date}: ${witness.createdAt || ""}`);
-    for (const [field, label] of [["url", labels.link], ["excerpt", labels.excerpt], ["reason", labels.reason], ["message", labels.message]]) {
-      if (witness[field]) lines.push(`- ${label}: ${witness[field]}`);
+  function heading(level: number, value: string) {
+    lines.push((markdown ? "#".repeat(level) + " " : "") + plain(value), "");
+  }
+  heading(1, title);
+  for (const section of sections) {
+    heading(2, section.title);
+    if (section.note) lines.push(plain(section.note), "");
+    for (const { heading: name, fields } of section.entries) {
+      if (name) heading(3, name);
+      for (const key of keys) {
+        const value = fields[key];
+        if (value) lines.push(`${markdown ? "- " : ""}${labels[key]}: ${plain(value)}`);
+      }
+      lines.push("");
     }
-    lines.push("");
   }
   return lines.join("\n");
+}
+
+function csvArchive({ sections, labels, keys, locale }: Archive) {
+  // Quoting alone does not keep a spreadsheet from evaluating a formula.
+  function cell(value: string) {
+    const prefix = /^(?:[\t\r\n]|[\s\u0000-\u001f]*[=+\-@＝＋－＠])/u.test(value) ? "'" : "";
+    return `"${prefix}${value.replace(/"/g, '""')}"`;
+  }
+  const headers = locale === "zh" ? ["分类", "标题", "备注"] : ["Section", "Title", "Note"];
+  const rows = [[...headers, ...keys.map((key) => labels[key])]];
+  for (const { title, entries, note } of sections) {
+    if (!entries.length) rows.push([title, "", note || "", ...keys.map(() => "")]);
+    for (const { heading, fields } of entries) {
+      rows.push([title, heading, note || "", ...keys.map((key) => fields[key] || "")]);
+    }
+  }
+  return "\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+
+function htmlArchive({ title, sections, labels, keys, locale }: Archive) {
+  function escape(value: string) {
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  const body = sections
+    .map(({ title, note, entries }) => {
+      const items = entries
+        .map(({ heading, fields }) => {
+          const pairs = keys
+            .map((key) => {
+              const value = fields[key];
+              if (!value) return "";
+              const text = escape(value);
+              const link = /url$/i.test(key) && /^https?:\/\//i.test(value);
+              const content = link ? `<a href="${text}" rel="noreferrer">${text}</a>` : text;
+              return `<dt>${labels[key]}</dt><dd>${content}</dd>`;
+            })
+            .join("");
+          return `<article>${heading ? `<h3>${escape(heading)}</h3>` : ""}<dl>${pairs}</dl></article>`;
+        })
+        .join("\n");
+      return `<section><h2>${title}</h2>${note ? `<p>${escape(note)}</p>` : ""}${items}</section>`;
+    })
+    .join("\n");
+  return `<!doctype html>
+<html lang="${locale}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
+<style>
+body{max-width:44rem;margin:auto;padding:clamp(1rem,5vw,4rem);background:#faf9f4;color:#263e3b;font:1rem/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Georgia,"Songti SC",serif;line-height:1.4;text-wrap:balance}
+h1{font-size:clamp(1.6rem,5vw,2.4rem)}h2{margin:2em 0 .5em;border-bottom:1px solid #9baea9}h3{margin-bottom:0}
+article+article{border-top:1px solid #d8dfda}dl{display:grid;grid-template-columns:minmax(5em,28%) 1fr;gap:.4em 1em}
+dt{color:#526661}dd{margin:0;white-space:pre-wrap}a{color:#285b58;text-underline-offset:.2em}
+@media(max-width:30rem){dl{display:block}dt{margin-top:.6em;font-size:.85em}}
+@media print{body{background:white;color:black;padding:0;font-size:10pt}article{break-inside:avoid}h2,h3{break-after:avoid}}
+</style></head><body><main><h1>${title}</h1>${body}</main></body></html>`;
+}
+
+export function personalExportMarkdown(...args: ArchiveArgs) {
+  return textArchive(describeArchive(...args), true);
+}
+
+export function personalExportFile(
+  format: ExportFormat,
+  ...args: Parameters<typeof personalExportMarkdown>
+): { content: string; mime: string } {
+  if (format === "json")
+    return { content: JSON.stringify(args[0], null, 2), mime: "application/json;charset=utf-8" };
+  const archive = describeArchive(...args);
+  switch (format) {
+    case "txt":
+      return { content: textArchive(archive, false), mime: "text/plain;charset=utf-8" };
+    case "md":
+      return { content: textArchive(archive, true), mime: "text/markdown;charset=utf-8" };
+    case "csv":
+      return { content: csvArchive(archive), mime: "text/csv;charset=utf-8" };
+    case "html":
+      return { content: htmlArchive(archive), mime: "text/html;charset=utf-8" };
+  }
 }

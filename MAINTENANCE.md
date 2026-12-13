@@ -106,7 +106,7 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 | --- | --- | --- |
 | 版式、首屏、导航 | [全局样式](app/globals.css)、[样式模块](app/styles/)、[首屏](app/film-player.tsx)、[导航](app/reader-header.tsx) | 中英文、触屏、放大字号和键盘焦点 |
 | 阅读与跨设备进度 | [本机记录](app/use-reading-progress.ts)、[合并服务](server/progress-service.ts)、[进度接口](api/progress.ts) | 两台设备并发、断网重试、空响应和旧版本导入 |
-| 个人导出 | [导出逻辑](app/reader-export.ts)、[数据结构](app/participant-data.ts) | 保留稳定 ID 和四个顶层字段，使用虚构记录往返检查 |
+| 个人导出 | [导出逻辑](app/reader-export.ts)、[数据结构](app/participant-data.ts) | 读者自选 TXT、HTML、CSV、Markdown 或 JSON，每次只下载一个文件。五种格式共用同一份过滤后的记录。JSON 保留稳定 ID 和四个顶层字段。用虚构凭证测试本机回退和跨凭证隔离 |
 | 投稿与审核 | [观众表单](app/contributions.tsx)、[审核页](app/contribution-review.tsx)、[路由](vercel.json) | 只在独立测试环境验证投稿、审批、撤回与权限 |
 | 版本与回退 | [构建清单](build/release-files.ts)、[版本核验](scripts/verify-release.mjs) | 文件、记录总数、数据摘要、线上入口与上版部署 |
 

@@ -15,9 +15,10 @@ const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--m
 try {
   const p = await b.newPage();
   p.setDefaultTimeout(4200);
-  let sent = [],
-    exports = [],
-    status = 200;
+  const sent = [],
+    exportRequests = [];
+  let status = 200,
+    exportOffline = false;
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 120)));
   await p.route("**/*", (r) => {
@@ -33,7 +34,8 @@ try {
       return r.fulfill({ status, json: { ok: status === 200 } });
     }
     if (u.pathname === "/api/participant-export") {
-      exports.push(r.request().postDataJSON());
+      exportRequests.push(r.request().postDataJSON());
+      if (exportOffline) return r.abort("internetdisconnected");
       return r.fulfill({
         json: { records: [{ id: "demo", title: "投稿测试", privateField: "EXCLUDED" }] },
       });
@@ -66,22 +68,53 @@ try {
   await p.locator("#open:focus").waitFor();
   assert.equal(sent.length, 2);
   assert.equal(sent[1].rating, "3");
-  await p.click(".secondary-toggle");
+  const pass = "offline-fixture-only";
+  await p.evaluate((userCode) => {
+    const local = { id: "local", path: "/api/references", userCode, recordKind: "witness" };
+    localStorage.setItem(
+      "trace-archive-submission-history-v1",
+      JSON.stringify([
+        { ...local, record: { title: "本机投稿", contact: "EXCLUDED" } },
+        { ...local, id: "other", userCode: "different-pass", record: { title: "EXCLUDED" } },
+        { ...local, id: "feedback", recordKind: "feedback", record: { message: "EXCLUDED" } },
+      ]),
+    );
+  }, pass);
   const downloads = [];
   p.on("download", (d) => downloads.push(d));
-  await p.click(".participant-export-option .read-button");
-  await p.locator(".save-feedback").waitFor();
-  assert.equal((await p.locator(".save-feedback").innerText()).trim(), "下载已开始。");
-  assert.equal(await p.locator("#notice").textContent(), "");
-  assert.equal(exports[0].key, "offline-fixture-only");
-  for (let i = 0; i < 25 && downloads.length < 2; i++) await p.waitForTimeout(40);
-  assert.equal(downloads.length, 2);
-  for (const d of downloads) {
+  await p.click(".secondary-toggle");
+  const format = p.locator("#participant-export-format");
+  const button = p.locator(".participant-export-option .read-button");
+  const receipt = p.locator(".participant-export-option .save-feedback");
+  assert.equal(await format.inputValue(), "");
+  assert(await button.isDisabled());
+  assert.equal(exportRequests.length, 0);
+  assert.equal(downloads.length, 0);
+
+  async function download(extension) {
+    const previous = downloads.length;
+    await format.selectOption(extension);
+    assert.equal(exportRequests.length, previous);
+    const [d] = await Promise.all([p.waitForEvent("download"), button.click()]);
+    await receipt.waitFor();
+    assert.equal(await p.locator("#notice").textContent(), "");
+    assert.equal(exportRequests.length, previous + 1);
+    assert.deepEqual(exportRequests.at(-1), { key: pass });
+    assert(d.suggestedFilename().endsWith("." + extension));
     const text = fs.readFileSync(await d.path(), "utf8");
+    assert.equal(downloads.length, previous + 1);
+    assert(text.includes(pass));
     assert(text.includes("https://test.example/traces/001"));
-    assert(text.includes("投稿测试"));
+    assert(text.includes("本机投稿"));
     assert(!text.includes("EXCLUDED") && !text.includes("draft"));
-    if (d.suggestedFilename().endsWith(".json"))
+    return text;
+  }
+  const formats = ["txt", "html", "csv", "md", "json"];
+  for (const extension of formats) {
+    const text = await download(extension);
+    assert.equal((await receipt.innerText()).trim(), "下载已开始。");
+    assert(text.includes("投稿测试"));
+    if (extension === "json")
       assert.deepEqual(Object.keys(JSON.parse(text)), [
         "userCode",
         "browsingData",
@@ -89,9 +122,15 @@ try {
         "witnesses",
       ]);
   }
+  exportOffline = true;
+  const offline = await download("txt");
+  assert(!offline.includes("投稿测试"));
+  assert(offline.includes("仅含此设备上的见证。"));
+  assert.match(await receipt.innerText(), /已开始下载本机记录/);
+  assert.equal(downloads.length, formats.length + 1);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: rating keyboard, invalid email, retained draft on 400, focus after failed and successful submission, Escape restores focus, JSON/Markdown exports preserve four fields and exclude feedback or private metadata.",
+    "PASS: rating keyboard, invalid email, retained draft on 400, focus after submission, Escape restores focus, one download per chosen format, private fields excluded, offline fallback, four-field JSON.",
   );
 } finally {
   await b.close();
