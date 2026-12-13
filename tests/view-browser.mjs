@@ -37,6 +37,51 @@ async function isolate(context, origin, locale) {
   });
 }
 
+async function checkFilmCover(page, zh) {
+  const name = zh ? "为三月的第三个星期作见证" : "Bearing witness to the third week of March";
+  const cover = page.getByRole("region", { name, exact: true });
+  const title = cover.getByRole("heading", { level: 1, name, exact: true });
+  assert.equal(await page.locator("h1").count(), 1);
+  assert.equal(await title.count(), 1, "The film and its heading retain the full accessible name");
+  assert.equal(await title.getAttribute("id"), "media-entrance-heading");
+  assert.equal(await cover.getAttribute("aria-labelledby"), "media-entrance-heading");
+  assert.equal(await cover.getAttribute("data-cover"), "true");
+  // A clipped 1px heading can still be "visible" to Playwright. Check its actual
+  // layout and clipping, separately from its presence in the accessibility tree.
+  const hidden = await title.evaluate((heading) => {
+    const css = getComputedStyle(heading);
+    const box = heading.getBoundingClientRect();
+    return heading.classList.contains("sr-only") && css.position === "absolute" &&
+      css.overflow === "hidden" && css.clipPath === "inset(50%)" && box.width <= 1 && box.height <= 1;
+  });
+  assert.ok(hidden, "The film title must be clipped and out of the page flow");
+  const play = cover.locator("button.film-play-poster, a.film-play-poster[href]");
+  assert.ok(await play.isVisible());
+  assert.ok(await play.isEnabled());
+  assert.match(await play.ariaSnapshot(), zh ? /播放影像/ : /Play film/);
+  const layout = await cover.evaluate((section) => {
+    const frame = section.querySelector(".film-viewport");
+    const css = getComputedStyle(section);
+    const bounds = section.getBoundingClientRect();
+    const rows = [...section.children].filter((child) => {
+      const style = getComputedStyle(child);
+      return !["absolute", "fixed"].includes(style.position) && child.getBoundingClientRect().height > 0;
+    });
+    return {
+      image: css.backgroundImage,
+      onlyPlayer: rows.length === 1 && rows[0] === frame,
+      bottomGap: bounds.bottom - frame.getBoundingClientRect().bottom - parseFloat(css.paddingBottom),
+    };
+  });
+  assert.match(layout.image, /\/media\/ocean-video-still-background\.jpg/);
+  assert.ok(layout.onlyPlayer, "The title must not leave an empty row on the sea");
+  assert.ok(Math.abs(layout.bottomGap) <= 1, "Playback controls stay at the bottom of the cover");
+  const skip = page.getByRole("link", { name: zh ? "跳至主片" : "Skip to film", exact: true });
+  assert.equal(await skip.getAttribute("href"), "#media-entrance-heading");
+  await skip.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "media-entrance-heading");
+}
+
 async function inspect(browser, origin, width, locale) {
   const mobile = width < 500;
   const context = await browser.newContext({
@@ -116,15 +161,9 @@ async function inspect(browser, origin, width, locale) {
     await capture("tools", ".reader-tools-panel");
     await panel.locator("button").first().press("Escape");
     assert.ok(await toggle.evaluate((e) => e === document.activeElement && !e.parentElement.open));
-    assert.equal(await page.locator("h1").count(), 1);
-    const title = page.locator("#media-entrance-heading");
-    assert.match(await title.innerText(), zh ? /为三月的第三个星期/ : /Bearing witness/);
-    const titleBox = await title.boundingBox();
-    assert.ok(titleBox.y + titleBox.height < page.viewportSize().height);
+    await checkFilmCover(page, zh);
     const jump = page.locator(".film-reading-link");
     assert.ok(await jump.isVisible());
-    const cover = await page.locator(".media-entrance").evaluate((e) => getComputedStyle(e).backgroundImage);
-    assert.match(cover, /\/media\/ocean-video-still-background\.jpg/);
     await jump.press("Enter");
     await page.waitForFunction(() => document.activeElement?.id === "encounter-heading");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

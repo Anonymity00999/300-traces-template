@@ -234,8 +234,8 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   );
   return <section className={`media-entrance ${cinemaMode ? "is-cinema" : ""} ${expanded ? "has-expanded-player" : ""}`}
     data-cover={onCover} data-playing={playing || playPending ? "true" : "false"} aria-labelledby="media-entrance-heading">
-    <h1 className="film-title" id="media-entrance-heading" tabIndex={-1}>
-      {text.headingLead}<em>{text.headingEmphasis}</em>{text.headingTail}
+    <h1 className="sr-only" id="media-entrance-heading" tabIndex={-1}>
+      {text.headingLead}{text.headingEmphasis}{text.headingTail}
     </h1>
     <div className={`film-viewport ${expanded ? "is-expanded" : ""}`} ref={viewport} role={expanded ? "dialog" : undefined} aria-modal={expanded ? true : undefined} aria-label={expanded ? (zh ? "影像全屏播放" : "Full-screen film viewer") : undefined} tabIndex={expanded ? -1 : undefined}>
       {expanded && <button type="button" className="film-viewer-close" onClick={closeViewer}>{zh ? "退出全屏" : "Exit full screen"} ×</button>}

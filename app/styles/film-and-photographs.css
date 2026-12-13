@@ -1,4 +1,4 @@
-/* Original beach still. Keep the horizon clear of the overlaid title. */
+/* Original beach still. Preserve the horizon across screen sizes. */
 .media-entrance {
   position: relative;
   isolation: isolate;

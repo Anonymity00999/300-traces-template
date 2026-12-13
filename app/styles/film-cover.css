@@ -1,5 +1,5 @@
-/* The title and first playback action share the same photographic field.
-   Only the poster uses this layout. An open player keeps a real 16:9 frame. */
+/* Keep the sky clear and anchor the playback controls to the shore.
+   An open player keeps a real 16:9 frame. */
 .held-water.archive-shell .site-header {
   --edge: clamp(24px, 6.25vw, 112px);
   z-index: 4;
@@ -104,20 +104,13 @@
   background-blend-mode: multiply;
   color: #fffdf7;
 }
-.held-water .film-title {
-  max-width: 22em;
-  font: 400 clamp(25px, 2.2vw, 38px) / 1.24 var(--held-sans);
-  letter-spacing: -0.023em;
-  text-align: center;
-  margin: 0 auto 28px;
-  text-wrap: balance;
-  color: inherit;
-  overflow-wrap: anywhere;
+/* The heading remains the anchor for “Skip to film” and audio descriptions. */
+.held-water .media-entrance > .sr-only {
+  top: 0;
 }
-.held-water .film-title em {
-  font-style: normal;
-  letter-spacing: inherit;
-  color: inherit;
+.held-water .media-entrance:has(> h1:focus-visible) {
+  outline: 3px solid #fffdf7;
+  outline-offset: -6px;
 }
 .held-water .media-entrance .film-reading-link {
   display: inline-flex;
@@ -163,7 +156,7 @@
 .held-water .media-entrance[data-cover="true"] {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 36px;
   min-height: clamp(490px, min(78svh, 58vw), 920px);
   padding: clamp(48px, 9svh, 100px) var(--film-edge) 40px;
@@ -183,24 +176,6 @@
     #19262b9e 87%,
     #19262bbf
   );
-}
-.held-water .media-entrance[data-cover="true"] .film-title {
-  color: #0c2631;
-  font-size: clamp(42px, 4.3vw, 74px);
-  line-height: 1.1;
-  letter-spacing: -0.032em;
-  max-width: 17em;
-  margin-bottom: 0;
-}
-.held-water:lang(zh) .media-entrance .film-title {
-  letter-spacing: 0.06em;
-  line-height: 1.42;
-}
-.held-water:lang(zh) .media-entrance[data-cover="true"] .film-title {
-  font-size: clamp(37px, 3.15vw, 58px);
-  letter-spacing: 0.085em;
-  line-height: 1.4;
-  max-width: none;
 }
 .held-water .media-entrance[data-cover="true"] .vimeo-preview {
   display: flex;
@@ -351,21 +326,6 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
     min-height: clamp(422px, 61svh, 610px);
     padding-block: clamp(40px, 6.1svh, 68px) 26px;
     margin-bottom: clamp(64px, 9svh, 90px);
-  }
-  .held-water .media-entrance[data-cover="true"] .film-title {
-    text-align: start;
-    margin-inline: 0;
-    font-size: clamp(28px, 8.12vw, 45px);
-    line-height: 1.1;
-    letter-spacing: -0.024em;
-    max-width: 14em;
-  }
-  .held-water:lang(zh) .media-entrance[data-cover="true"] .film-title {
-    font-size: clamp(24px, 7.6vw, 36px);
-    letter-spacing: 0.025em;
-  }
-  .held-water:lang(zh) .media-entrance[data-cover="true"] .film-title em {
-    display: block;
   }
   .held-water .media-entrance[data-cover="true"] .film-play-poster {
     --disc: 48px;
