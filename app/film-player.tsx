@@ -30,6 +30,8 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const runtime = useRef({ described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange });
   runtime.current = { described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange };
   const embed = vimeoEmbedUrl(vimeoUrl);
+  const sourceUrl = route === "bilibili" ? bilibiliVideoUrl : vimeoUrl;
+  const platform = route === "bilibili" ? (zh ? "哔哩哔哩" : "Bilibili") : "Vimeo";
   const post = useCallback((method: string, value?: unknown) => { iframe.current?.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), FILM_ORIGIN); }, []);
   const syncFramePointer = useCallback(() => {
     if (iframe.current) iframe.current.style.pointerEvents = !expanded && !described && frameVisible.current && (!mouseBoundary.current || pointerWithinFrame.current) ? "auto" : "none";
@@ -236,7 +238,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
         </svg>
       </span>
       <span>{zh ? "播放影像" : "Play film"}</span>
-      <small>04:04<span className="sr-only"> · {route === "vimeo" ? "Vimeo" : (zh ? "哔哩哔哩" : "Bilibili")}</span></small>
+      <small>04:04<span className="sr-only"> · {platform}</span></small>
     </>
   );
   return <section className={`media-entrance ${cinemaMode ? "is-cinema" : ""} ${expanded ? "has-expanded-player" : ""}`}
@@ -266,19 +268,31 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
         {route === "vimeo" && frameState === "ready" && <FilmCaptions locale={locale} seconds={seconds} enabled={preferences.enabled && preferences.captions} described={described} />}
         <figcaption role="presentation" className="film-route-footer">
           {vimeoUrl && bilibiliVideoUrl && <div className="film-route-options" role="group" aria-label={zh ? "选择观看路径" : "Choose where to watch"}>{vimeoUrl && <button type="button" aria-pressed={route === "vimeo"} onClick={() => selectRoute("vimeo")}>Vimeo</button>}{bilibiliVideoUrl && <button type="button" aria-pressed={route === "bilibili"} onClick={() => selectRoute("bilibili")}>{zh ? "哔哩哔哩" : "Bilibili"}</button>}</div>}
-          {route === "vimeo" && <div className="cinema-actions">
-            {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
-            <button type="button" className="film-description-toggle" aria-pressed={described} onClick={toggleDescription}>{zh ? "画面语音描述" : "Audio description"}</button></>}
-            {!expanded && <button ref={fullscreenTrigger} type="button" className="film-fullscreen-toggle" onClick={openViewer}>
-              <svg className="film-tool-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M2 7V2H7 M13 2h5v5 M18 13v5h-5 M7 18H2v-5" />
-              </svg><span>{zh ? "全屏" : "Full screen"}</span>
-            </button>}
-            {frameState === "ready" && !expanded && <button type="button" onClick={() => { onCinemaModeChange(!cinemaMode); if (!cinemaMode) post("play"); }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
-            <a className="film-source-link" href={vimeoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>
-              <svg className="film-tool-icon" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M7 3H3v14h14v-4 M10 3h7v7 M17 3l-9 9" />
-              </svg><span>{zh ? "穿梭 ↗" : "Watch on Vimeo ↗"}</span>
+          {sourceUrl && <div className="cinema-actions">
+            {route === "vimeo" && <>
+              {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
+              <button type="button" className="film-description-toggle" aria-pressed={described} onClick={toggleDescription}>{zh ? "画面语音描述" : "Audio description"}</button></>}
+              {!expanded && <button ref={fullscreenTrigger} type="button" className="film-fullscreen-toggle" onClick={openViewer}>
+                <svg className="film-tool-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M2 7V2H7 M13 2h5v5 M18 13v5h-5 M7 18H2v-5" />
+                </svg><span>{zh ? "全屏" : "Full screen"}</span>
+              </button>}
+              {frameState === "ready" && !expanded && <button type="button" onClick={() => { onCinemaModeChange(!cinemaMode); if (!cinemaMode) post("play"); }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
+            </>}
+            <a
+              className="film-source-link"
+              href={sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={zh ? `穿梭至${platform}` : undefined}
+              onClick={onMarkRead}
+            >
+              {!zh && (
+                <svg className="film-tool-icon" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M7 3H3v14h14v-4 M10 3h7v7 M17 3l-9 9" />
+                </svg>
+              )}
+              <span>{zh ? "穿梭 ↗" : `Watch on ${platform} ↗`}</span>
             </a>
           </div>}
           {!expanded && (

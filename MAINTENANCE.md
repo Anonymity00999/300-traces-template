@@ -42,7 +42,7 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 修改视频后运行 `node scripts/maintain.mjs --refresh`。脚本只写本地配置，每个文件单独替换。发生中断时先重新查看全部入口。工具不上传视频或发布网站。
 
-两条主片线路齐备时，中文默认打开哔哩哔哩，英文默认使用 Vimeo。分别测试切换、哔哩哔哩外链和 Vimeo 嵌入播放。若剪辑或时长变化，连同 [播放器](app/film-player.tsx)、[同步逻辑](app/film-logic.ts)、[描述时间轴](app/data/film-description.ts)、[字幕与文字稿](public/accessibility/transcripts/) 和 [双语描述音轨](public/accessibility/film-description/) 一起更新，核对片头、拖动后和片尾是否同步。
+两条主片线路齐备时，中文默认打开哔哩哔哩，英文默认使用 Vimeo。首屏的“穿梭”链接跟随当前线路。换片后检查窄屏中文按钮文字、B 站“播放影像”和“穿梭”是否都打开主片分集、切换 Vimeo 后外链和站内播放是否都正确。若剪辑或时长变化，连同 [播放器](app/film-player.tsx)、[同步逻辑](app/film-logic.ts)、[描述时间轴](app/data/film-description.ts)、[字幕与文字稿](public/accessibility/transcripts/) 和 [双语描述音轨](public/accessibility/film-description/) 一起更新，核对片头、拖动后和片尾是否同步。
 
 ## 中文结尾引文
 

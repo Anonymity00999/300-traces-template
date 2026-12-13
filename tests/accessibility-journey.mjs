@@ -33,6 +33,7 @@ try {
     const poster = page.locator(".film-play-poster");
     await poster.waitFor();
     const choices = page.locator(".film-route-options");
+    const source = page.locator(".film-source-link");
     if (MAIN_BILIBILI_URL) {
       // Check the language-specific default without opening any external page.
       const vimeo = choices.getByRole("button", { name: "Vimeo", exact: true });
@@ -44,6 +45,10 @@ try {
       await page.locator(".language-switch").click();
       if (locale === "en") await bilibili.click();
       assert.equal(await poster.getAttribute("href"), MAIN_BILIBILI_URL);
+      assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
+      assert.equal(await source.getAttribute("target"), "_blank");
+      assert.match(await source.ariaSnapshot(), locale === "zh" ? /穿梭至哔哩哔哩/ : /Watch on Bilibili/);
+      assert.equal(await page.locator(".film-fullscreen-toggle").count(), 0);
       assert.equal(await poster.getAttribute("target"), "_blank");
       assert.equal(await page.locator(".media-frame iframe").count(), 0);
       // The described film, captions and transport below use the embedded Vimeo player.
@@ -53,7 +58,8 @@ try {
       assert.equal(await choices.count(), 0);
     }
     assert.equal(await poster.evaluate(el => el.tagName), "BUTTON");
-    assert.equal(await page.locator(".film-source-link").getAttribute("href"), MAIN_VIMEO_URL);
+    assert.equal(await source.getAttribute("href"), MAIN_VIMEO_URL);
+    assert.match(await source.ariaSnapshot(), locale === "zh" ? /穿梭至Vimeo/ : /Watch on Vimeo/);
     await page.locator(".accessibility-entry").click();
     await page
       .getByRole("checkbox", {

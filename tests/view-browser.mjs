@@ -61,6 +61,20 @@ async function checkFilmCover(page, zh, checkCurrent) {
   assert.ok(await play.isVisible());
   assert.ok(await play.isEnabled());
   assert.match(await play.ariaSnapshot(), zh ? /播放影像/ : /Play film/);
+  if (checkCurrent) {
+    const source = cover.locator(".film-source-link");
+    assert.ok(await source.isVisible());
+    assert.equal(await source.getAttribute("target"), "_blank");
+    assert.match(await source.getAttribute("rel"), /noopener/);
+    if (await play.getAttribute("href")) {
+      assert.equal(await source.getAttribute("href"), await play.getAttribute("href"));
+    }
+    if (zh) {
+      const label = source.locator("span");
+      assert.match(await label.innerText(), /穿梭/);
+      assert.ok((await label.boundingBox()).width > 20, "Keep the Chinese source link legible on phones");
+    }
+  }
   const layout = await cover.evaluate((section) => {
     const frame = section.querySelector(".film-viewport");
     const css = getComputedStyle(section);
