@@ -184,7 +184,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     mediaPublic: "",
   },
   en: {
-    intro: "We looked up members of our online village who checked in on the “Good Morning” threads or took part in the evening challenges during the third week of March 2026. We gathered the posts we found on their Zhihu profiles.",
+    intro: "We looked up members of sooon village who checked in on the “Good Morning” threads or took part in the evening challenges during the third week of March 2026. We gathered the posts we found on their Zhihu profiles.",
     archive: "300 traces",
     startup: "The archive is approaching…",
     device: "Reading pass",
