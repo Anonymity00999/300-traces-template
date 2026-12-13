@@ -195,35 +195,38 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
         " float striation = sin(behind.y*61.+sin(behind.x*7.)*2.5);",
         " float grain = sin(q.x*135.+sin(q.y*41.)*1.8)*sin(q.y*151.+sin(q.x*19.));",
         " float texture = current*.018+striation*.009+grain*.008;",
-        " vec3 color = mix(vec3(.81,.785,.70),vec3(.44,.61,.62),water*.74+.19*fresnel);",
-        " color += texture + .14*reflection + .10*horizon - .15*fresnel;",
+        // Keep the sky and water below the paper white, even where the
+        // horizon crosses the reflection. Reserve the brightest line for the lip.
+        " vec3 color = mix(vec3(.68,.665,.61),vec3(.27,.445,.46),water*.82+.16*fresnel);",
+        " float depth = smoothstep(.06,1.08,abs(shore));",
+        " color += texture + .085*reflection + .065*horizon - .13*fresnel - .105*depth;",
         " float lip = exp(-abs(boundary-.987)*147.);",
         " float bevel = exp(-abs(boundary-(.942+.016*side))*95.);",
         " float glint = smoothstep(-.53,.78,dot(q,vec2(-.68,.74)));",
-        " color = mix(color,vec3(.20,.35,.36),rim*(.47+.35*side));",
-        " color = mix(color,vec3(.98,.965,.88),bevel*(.17+.73*glint));",
-        " color = mix(color,vec3(.99,.97,.9),lip*(.78-.50*glint));",
-        " float alpha = (.57-.26*(1.-rim)+.18*fresnel+.09*reflection+.20*bevel+.19*lip)*mask;",
+        " color = mix(color,vec3(.15,.285,.29),rim*(.47+.35*side));",
+        " color = mix(color,vec3(.845,.84,.755),bevel*(.16+.62*glint));",
+        " color = mix(color,vec3(.94,.92,.835),lip*(.70-.44*glint));",
+        " float alpha = .55+.12*rim+.15*fresnel+.04*reflection+.12*bevel+.15*lip;",
         " float angle=atan(q.x,q.y+.00001);",
         // Angular distance scaled by the radius. Soften edges by one
         // device pixel to keep hairline engravings continuous on phones.
         " float tick=1.-smoothstep(.001,.001+u_pixel,abs(sin(angle*30.))*.028);",
         " float major=1.-smoothstep(.0026,.0026+u_pixel,abs(sin(angle*6.))*.138);",
         " float ticks=max(tick*smoothstep(.825,.835,boundary),major*smoothstep(.76,.77,boundary))*(1.-smoothstep(.879,.889,boundary));",
-        " float dial=(1.-smoothstep(.003,.008,abs(boundary-.911)))*.26;",
+        " float dial=(1.-smoothstep(.003,.008,abs(boundary-.911)))*.32;",
         " float hours=line(q,u_clock.x,.49,.010);",
         " float minutes=line(q,u_clock.y,.72,.006);",
         " float seconds=line(q,u_clock.z,.79,.002);",
         " float pivot=1.-smoothstep(.022,.031,boundary);",
-        " float marks=max(ticks*.70,dial);",
+        " float marks=max(ticks*.77,dial);",
         " float ink=max(marks,max(hours*.95,minutes*.88));",
         // A narrow offset etch under the hands separates metal from glass.
         " float etch=max(line(q+vec2(.002,.009),u_clock.x,.49,.009),line(q+vec2(.002,.009),u_clock.y,.72,.006));",
-        " color=mix(color,vec3(.98,.97,.91),etch*.72);",
-        " alpha=max(alpha,etch*.65*mask);",
-        " color=mix(color,vec3(.28,.34,.32),max(marks,minutes*.88));",
-        " color=mix(color,vec3(.25,.24,.22),hours*.95);",
-        " color=mix(color,vec3(.57,.36,.25),seconds*.78);",
+        " color=mix(color,vec3(.86,.84,.76),etch*.56);",
+        " alpha=max(alpha,etch*.65);",
+        " color=mix(color,vec3(.175,.245,.24),max(marks,minutes*.88));",
+        " color=mix(color,vec3(.185,.18,.155),hours*.95);",
+        " color=mix(color,vec3(.485,.245,.15),seconds*.86);",
         " color=mix(color,vec3(.25,.24,.22),pivot*.95);",
         " color=mix(color,vec3(.89,.76,.55),1.-smoothstep(.008,.016,boundary));",
         " alpha=min(1.,max(alpha,max(max(ink,pivot*.95),seconds*.72)))*mask;",
@@ -392,17 +395,17 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
     <svg className="spatial-fallback" viewBox="0 0 600 650" focusable="false">
       <defs>
         <linearGradient id={id+"-bevel"} x1="0" y1="0" x2=".86" y2="1">
-          <stop stopColor="#fff8de" /><stop offset=".28" stopColor="#739491" />
-          <stop offset=".54" stopColor="#d7e4df" /><stop offset=".78" stopColor="#597573" />
-          <stop offset="1" stopColor="#f8e6cc" />
+          <stop stopColor="#d3cdb6" /><stop offset=".28" stopColor="#56706d" />
+          <stop offset=".54" stopColor="#b2c2ba" /><stop offset=".78" stopColor="#385656" />
+          <stop offset="1" stopColor="#c2b49d" />
         </linearGradient>
         <linearGradient id={id+"-glass"} x1=".67" y1="0" x2=".31" y2="1">
-          <stop stopColor="#c6c2af" stopOpacity=".56" />
-          <stop offset=".28" stopColor="#ded7bc" stopOpacity=".31" />
-          <stop offset=".42" stopColor="#fffbea" stopOpacity=".56" />
-          <stop offset=".46" stopColor="#a2bbb4" stopOpacity=".31" />
-          <stop offset=".74" stopColor="#74938f" stopOpacity=".46" />
-          <stop offset="1" stopColor="#9cb6bc" stopOpacity=".58" />
+          <stop stopColor="#908d7e" stopOpacity=".64" />
+          <stop offset=".28" stopColor="#aaa692" stopOpacity=".56" />
+          <stop offset=".42" stopColor="#c5bfaa" stopOpacity=".58" />
+          <stop offset=".48" stopColor="#688887" stopOpacity=".56" />
+          <stop offset=".74" stopColor="#496d6b" stopOpacity=".58" />
+          <stop offset="1" stopColor="#38595c" stopOpacity=".64" />
         </linearGradient>
         <pattern id={id+"-grain"} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><path d="M0 2 H9 M0 7 H9" stroke="#626e6b" strokeWidth=".6" opacity=".12" /></pattern>
       </defs>
@@ -410,16 +413,16 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       <path d={clockRing(.972)+" Z"} fill="none" stroke={"url(#"+id+"-bevel)"} strokeWidth="7" strokeOpacity=".66" />
       <path d={clockRing(.942)+" Z"} fill="none" stroke="#52716b" strokeOpacity=".48" strokeWidth="1.3" />
       <path d={clockRing(.974)+" Z"} fill={"url(#"+id+"-grain)"} />
-      <path d={clockRing(.976)} fill="none" stroke="#fffaf0" strokeOpacity=".85" strokeWidth="2" />
-      <g fill="none" stroke="#62574c" strokeLinecap="round">
+      <path d={clockRing(.976)} fill="none" stroke="#e8dfcb" strokeOpacity=".68" strokeWidth="1.6" />
+      <g fill="none" stroke="#394746" strokeLinecap="round">
         <path d={clockRing(.911)} opacity=".25" />
         {Array.from({length:60},(_,i)=>{
           const angle=i/60*Math.PI*2,inner=i%5===0?.77:.835;
           return <path key={i} d={clockSurfacePath([[Math.sin(angle)*inner,Math.cos(angle)*inner],[Math.sin(angle)*.88,Math.cos(angle)*.88]])} strokeWidth={i%5===0?1.4:.8} opacity=".65" />;
         })}
-        <path d={handPath(fallbackHands.hour,.49)} stroke="#403d38" strokeWidth="3" />
-        <path d={handPath(fallbackHands.minute,.72)} stroke="#645c52" strokeWidth="1.8" />
-        <path d={handPath(fallbackHands.second,.79)} stroke="#916044" strokeWidth="1" />
+        <path d={handPath(fallbackHands.hour,.49)} stroke="#302e28" strokeWidth="3" />
+        <path d={handPath(fallbackHands.minute,.72)} stroke="#344846" strokeWidth="1.8" />
+        <path d={handPath(fallbackHands.second,.79)} stroke="#7b412b" strokeWidth="1" />
       </g>
       <circle cx="300" cy="325" r="4.6" fill="#51473d" />
       <circle cx="299.5" cy="324.5" r="2.2" fill="#ddbf8f" />

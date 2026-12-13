@@ -133,7 +133,7 @@ test("prepared data preserves supplied English titles and brightness does not er
   const shader=await readFile(new URL("../app/held-water.tsx",import.meta.url),"utf8");
   assert.match(data,/trace\.titleEn\?\.trim\(\) \|\| TITLE_TRANSLATIONS/);
   assert.match(shader,/float texture = current\*\.018\+striation\*\.009\+grain\*\.008/);
-  assert.match(shader,/float alpha = \(\.57/);
+  assert.match(shader,/gl_FragColor = vec4\(color,alpha\)/);
   assert.doesNotMatch(shader,/vec3\(1\.,\.974,\.903\)/);
 });
 test("main film defaults by language and only mounts Vimeo on its selected path",async()=>{
@@ -149,7 +149,7 @@ test("main film defaults by language and only mounts Vimeo on its selected path"
 });
 test("desktop depth and dated reading layout do not override the mobile surface",async()=>{
   const css=await readFile(new URL("../app/held-water.css",import.meta.url),"utf8");
-  assert.match(css,/@media \(min-width:761px\)[\s\S]*filter:brightness\(\.78\) contrast\(1\.08\) saturate\(\.88\)/);
+  assert.doesNotMatch(css,/\.spatial-(?:canvas|fallback)[^{]*\{[^}]*filter\s*:/);
   assert.match(css,/period-fragment-main \{ display:grid;[^}]*grid-template-columns:minmax\(150px,19%\) minmax\(0,1fr\)/);
   assert.match(css,/\.period-fragments \{ grid-template-columns:1fr;[^}]*background:transparent; \}/);
   assert.match(css,/\.period-memory::before/);

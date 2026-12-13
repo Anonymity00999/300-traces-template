@@ -84,7 +84,34 @@ async function checkFilmCover(page, zh) {
   await page.waitForFunction(() => document.activeElement?.id === "media-entrance-heading");
 }
 
-async function inspect(browser, origin, width, locale) {
+// Sample the final composite, including the paper showing through the glass.
+// Reduced motion keeps the pose fixed. Patch medians ignore the thin hands.
+async function checkGlass(page) {
+  const stage = page.locator(".spatial-clock-stage");
+  await stage.scrollIntoViewIfNeeded();
+  const png = await stage.screenshot();
+  const [paper, sky, water] = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + data;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = image.width, h = canvas.height = image.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0);
+    function median(x, y) {
+      const rgba = ctx.getImageData((x - .05) * w, (y - .035) * h, .1 * w, .07 * h).data;
+      const values = [];
+      for (let i = 0; i < rgba.length; i += 4)
+        values.push(.2126 * rgba[i] + .7152 * rgba[i + 1] + .0722 * rgba[i + 2]);
+      return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+    }
+    return [median(.1, .35), median(.5, .35), median(.5, .65)];
+  }, png.toString("base64"));
+  assert.ok(paper - sky > 20 && sky - water > 12 && water > 110,
+    `Clock lost tonal separation (paper ${paper}, sky ${sky}, water ${water})`);
+}
+
+async function inspect(browser, origin, width, locale, checkCurrent = true) {
   const mobile = width < 500;
   const context = await browser.newContext({
     viewport: { width, height: width === 320 ? 568 : 900 },
@@ -129,6 +156,7 @@ async function inspect(browser, origin, width, locale) {
     await page.locator(".period-image-primary img").waitFor();
     await page.evaluate(() => document.fonts.ready);
     const zh = locale === "zh";
+    if (zh && checkCurrent) await checkGlass(page);
     const header = page.locator(".header-tools");
     const names = zh
       ? ["EN", "阅读凭证", "指令", "投稿", "现场二维码", "反馈", "无障碍设置"]
@@ -332,7 +360,7 @@ try {
   for (const width of widths)
     for (const locale of ["zh", "en"]) {
       const [current, old] = await Promise.all(
-        servers.map(({ origin }) => inspect(browser, origin, width, locale)),
+        servers.map(({ origin }, index) => inspect(browser, origin, width, locale, index === 0)),
       );
       const { max, diffs } = old ? compare(current, old) : { diffs: [] };
       console.log({

@@ -244,13 +244,8 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water .encounter-section > .draw-button { margin-top:30px; }
 /* A new trace replaces the prior one at a stable reading scale. */
 
-/* Wide screens receive a denser glass body; narrow screens keep their lighter,
-   already-legible treatment. The date articles become a quiet reading list
-   instead of three competing columns. */
+/* The date articles become a single reading list on wider screens. */
 @media (min-width:761px) {
-  .held-water .spatial-glass[data-renderer="webgl"] .spatial-canvas {
-    filter:brightness(.78) contrast(1.08) saturate(.88);
-  }
   .held-water .period-fragments { grid-template-columns:1fr; grid-auto-rows:minmax(150px,auto); align-content:start; min-height:450px; gap:0; border:0; background:transparent; }
   .held-water .period-fragment { display:block; min-height:150px; padding:25px 0; }
   .held-water .period-fragment-main { display:grid; min-height:0; grid-template-columns:minmax(150px,19%) minmax(0,1fr); column-gap:30px; row-gap:6px; align-items:start; }
@@ -399,11 +394,7 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   .held-water .river-name-set { padding-block:25px; }
 }
 
-/* Light transmitted through the bent rim. The same quiet contact shadow
-   supports the still SVG and the moving face. */
-.held-water .spatial-glass[data-renderer="webgl"] .spatial-canvas {
-  filter: saturate(.86) contrast(1.03);
-}
+/* The shader and SVG own their highlights. Both share this contact shadow. */
 .held-water .spatial-shadow {
   left: 26%;
   right: 14%;
@@ -417,7 +408,7 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   position: absolute;
   inset: 32% 15% 30% 18%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #fffcdfb5, transparent 69%);
+  background: radial-gradient(ellipse, #d5ccb166, transparent 69%);
 }
 .held-water :is(.spatial-clock-pause, .river-pause) {
   color: #464e4b;
