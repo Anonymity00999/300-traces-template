@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { traceId,traceIsRead,traceCandidates,nextDistinctId,nextTraceId,ensurePeriodImage,periodImageSelection,periodSelection,hasTraceExcerpt,translationFor,needsProgressSave } from "../app/reading-logic.ts";
 import { PERIOD_IMAGES } from "../app/data/period-images.ts";
+import { bilibiliEmbedUrl } from "../app/media.ts";
 import { createHash } from "node:crypto";
 
 const traces=Array.from({length:8},(_,i)=>({id:i+1,sourceId:`source-${i+1}`,type:i===7?"idea":"article",title:`Article ${i+1}`,excerpt:"A real excerpt",sourceUrl:`https://example.com/${i+1}`}));
@@ -149,11 +150,33 @@ test("prepared data preserves supplied English titles and brightness does not er
   assert.match(shader,/gl_FragColor = vec4\(color,alpha\)/);
   assert.doesNotMatch(shader,/vec3\(1\.,\.974,\.903\)/);
 });
-test("main film defaults by language and only mounts Vimeo on its selected path",async()=>{
+test("Bilibili embeds use the configured part and no other source parameters", () => {
+  const id = "BV1xx411c7mD";
+  const video = "https://www.bilibili.com/video/" + id;
+  const player = "https://player.bilibili.com/player.html?bvid=" + id;
+  assert.equal(bilibiliEmbedUrl(video), player + "&p=1&autoplay=1&danmaku=0");
+  assert.equal(bilibiliEmbedUrl(video + "/?p=3"), player + "&p=3&autoplay=1&danmaku=0");
+  const verified = { bvid: id, part: 1, cid: "123456" };
+  assert.equal(bilibiliEmbedUrl(video, verified), player + "&cid=123456&autoplay=1&danmaku=0");
+  assert.equal(bilibiliEmbedUrl(video + "/?p=2", verified), bilibiliEmbedUrl(video + "/?p=2"));
+  assert.equal(bilibiliEmbedUrl(video, { ...verified, bvid: "BV1YY411c7mD" }), bilibiliEmbedUrl(video));
+  assert.equal(bilibiliEmbedUrl(video, { ...verified, cid: "1&x=2" }), bilibiliEmbedUrl(video));
+  assert.equal(bilibiliEmbedUrl(video.replace("www.", "") + "?p=12"), player + "&p=12&autoplay=1&danmaku=0");
+  for (const invalid of [
+    "", "https://b23.tv/abc", video.replace("https:", "http:"), video.replace("www.", "user@www."),
+    video.replace(".com/", ".com.example.org/"), video.slice(0, -1), video + "x", video + "/more",
+    video + "?p=0", video + "?p=100000", video + "?p=1&p=2", video + "?p=1&cid=234",
+    video + "?share_source=copy_web", video + "#extra",
+  ]) assert.equal(bilibiliEmbedUrl(invalid), "", invalid);
+});
+test("the main film defaults by language and separates playback from the source link",async()=>{
   const entrance=await readFile(new URL("../app/film-player.tsx",import.meta.url),"utf8");
   assert.match(entrance,/className="media-status".*text\.mediaUnavailable/);
   assert.doesNotMatch(entrance,/影像即将抵达|coming to Bilibili/);
-  assert.match(entrance,/href=\{bilibiliVideoUrl\}/);
+  assert.match(entrance,/bilibiliEmbedUrl\(bilibiliVideoUrl, VERIFIED_BILIBILI_PART\)/);
+  assert.match(entrance,/<button\s[^>]*className="film-play-poster"/);
+  assert.doesNotMatch(entrance,/<a\s[^>]*className="film-play-poster"/);
+  assert.match(entrance,/<a\s[^>]*className="film-source-link"[^>]*href=\{sourceUrl\}/);
   assert.match(entrance,/preferredFilmRoute\(locale, vimeoUrl, bilibiliVideoUrl\)/);
   assert.match(entrance,/bilibiliVideoUrl && <button/);
   assert.match(entrance,/route === "vimeo" && embed/);

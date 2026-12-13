@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccessibility, useModalDialog } from "./accessibility";
 import { FilmCaptions, MediaTextAlternative } from "./media-accessibility";
 import { captionTime } from "./caption-logic";
-import { preferredFilmRoute, vimeoEmbedUrl } from "./media";
+import { bilibiliEmbedUrl, preferredFilmRoute, vimeoEmbedUrl } from "./media";
+import { VERIFIED_BILIBILI_PART } from "./data/film-entrance";
 import { FILM_DESCRIPTION_AUDIO, MAIN_FILM_SECONDS } from "./data/film-description";
 import { descriptionSync, FILM_ORIGIN, filmTime } from "./film-logic";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
@@ -29,7 +30,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const mouseBoundary = useRef(typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches);
   const runtime = useRef({ described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange });
   runtime.current = { described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange };
-  const embed = vimeoEmbedUrl(vimeoUrl);
+  const embed = route === "vimeo" ? vimeoEmbedUrl(vimeoUrl) : bilibiliEmbedUrl(bilibiliVideoUrl, VERIFIED_BILIBILI_PART);
   const sourceUrl = route === "bilibili" ? bilibiliVideoUrl : vimeoUrl;
   const platform = route === "bilibili" ? (zh ? "哔哩哔哩" : "Bilibili") : "Vimeo";
   const post = useCallback((method: string, value?: unknown) => { iframe.current?.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), FILM_ORIGIN); }, []);
@@ -102,10 +103,15 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     }
   }, [locale, described, frameState, audioFailed, playing, playPending, post, vimeoUrl, bilibiliVideoUrl]);
   const pauseFilm = useCallback(() => {
+    // Bilibili has no documented pause command. Unmount it when another sound starts.
+    if (route === "bilibili") {
+      setFrameState((state) => state === "failed" ? state : "idle");
+      return;
+    }
     pendingPlay.current = false; resumeDescription.current = false;
     audio.current?.pause(); post("pause");
     setPlaying(false); setPlayPending(false); runtime.current.onCinemaModeChange(false);
-  }, [post]);
+  }, [post, route]);
   useExclusivePlayback("main-film", pauseFilm);
   useEffect(() => {
     const leaving = previousMode.current && !preferences.enabled;
@@ -113,12 +119,21 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     if (leaving && described) { pauseFilm(); setDescribed(false); setAudioFailed(false); post("setMuted", masterMuted); }
   }, [preferences.enabled, described, masterMuted, pauseFilm, post]);
   useEffect(() => {
+    // Only Vimeo provides a ready handshake. Bilibili may already be playing
+    // while subresources delay the frame's load event. Never time it out here.
     if (route !== "vimeo" || !embed || frameState !== "loading") return;
-    const timer = window.setTimeout(() => { pendingPlay.current = false; resumeDescription.current = false; setPlayPending(false); setFrameState(value => value === "loading" ? "failed" : value); }, 15000);
+    const timer = window.setTimeout(() => {
+      pendingPlay.current = false;
+      resumeDescription.current = false;
+      setPlayPending(false);
+      setFrameState(value => value === "loading" ? "failed" : value);
+    }, 15000);
     return () => window.clearTimeout(timer);
   }, [route, embed, reloadToken, frameState]);
   useEffect(() => {
-    if (frameState === "failed") pauseFilm();
+    if (frameState !== "failed") return;
+    pauseFilm();
+    if (document.activeElement === stage.current) status.current?.focus({ preventScroll: true });
   }, [frameState, pauseFilm]);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -195,10 +210,16 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     audio.current.preload = "auto"; audio.current.src = FILM_DESCRIPTION_AUDIO[locale]; audio.current.load();
   };
   const startFilm = () => {
-    claimPlayback("main-film"); pendingPlay.current = true; resumeDescription.current = described;
-    setPlayPending(true); stage.current?.focus({ preventScroll: true });
-    if (described) loadDescription();
-    setFrameState("loading"); setReloadToken(value => value + 1);
+    claimPlayback("main-film");
+    stage.current?.focus({ preventScroll: true });
+    if (route === "vimeo") {
+      pendingPlay.current = true;
+      resumeDescription.current = described;
+      setPlayPending(true);
+      if (described) loadDescription();
+    }
+    setFrameState("loading");
+    setReloadToken(value => value + 1);
   };
   const playFilm = (at = seconds) => {
     if (frameState !== "ready") { startFilm(); return; }
@@ -226,10 +247,21 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const selectRoute = (next: "vimeo" | "bilibili") => {
     routeSelected.current = true;
     if (next === route) return;
-    audio.current?.pause(); setDescribed(false); setPlaying(false); onCinemaModeChange(false); setFrameState("idle"); setRoute(next); closeViewer();
+    pauseFilm();
+    pendingSeek.current = null;
+    setSeconds(0);
+    setBuffering(false);
+    setSourceMuted(false);
+    setDescribed(false);
+    setAudioReady(false);
+    setAudioFailed(false);
+    setFrameState("idle");
+    setRoute(next);
+    closeViewer();
   };
   const toggleMute = () => { const value = !masterMuted; setMasterMuted(value); if (described && audio.current) audio.current.muted = value; else post("setMuted", value); };
-  const onCover = !expanded && frameState === "idle" && (route === "vimeo" ? !!embed : !!bilibiliVideoUrl);
+  const onCover = !expanded && frameState === "idle" && !!embed;
+  const showPlayer = frameState === "loading" || frameState === "ready";
   const playLabel = (
     <>
       <span className="film-play-symbol" aria-hidden="true">
@@ -250,19 +282,48 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
       {expanded && <button type="button" className="film-viewer-close" onClick={closeViewer}>{zh ? "退出全屏" : "Exit full screen"} ×</button>}
       <figure role="presentation" className={`vimeo-preview bilibili-entrance media-frame-${route === "vimeo" ? frameState : "ready"}`}>
         <div className="media-frame" ref={stage} tabIndex={-1} onPointerEnter={event => { mouseBoundary.current = event.pointerType === "mouse"; pointerWithinFrame.current = true; syncFramePointer(); }} onPointerLeave={() => { pointerWithinFrame.current = false; syncFramePointer(); }}>
-          {route === "vimeo" && embed ? <>
-            {frameState === "idle" && <button type="button" className="film-play-poster" onClick={startFilm}>{playLabel}</button>}
-            {(frameState === "loading" || frameState === "ready") && <iframe ref={iframe} key={reloadToken} src={`${embed}&autoplay=0&fullscreen=0&pip=0&playsinline=1`} title={zh ? "Vimeo 影像" : "Vimeo film"} allow="autoplay"
-              tabIndex={!expanded && !described && frameState === "ready" ? 0 : -1} aria-hidden={expanded || described || frameState !== "ready"}
-              onLoad={() => { syncFramePointer(); post("ping"); }} onError={() => setFrameState("failed")} />}
-            {frameState === "loading" && <div className="media-status" ref={status} tabIndex={-1} role="status">{text.mediaLoading}</div>}
-            {frameState === "failed" && <div className="media-failure" ref={status} tabIndex={-1} role="status"><strong>{text.mediaUnavailable}</strong><div><a href={vimeoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>{zh ? "穿梭 ↗" : "Watch on Vimeo ↗"}</a><button type="button" onClick={startFilm}>{text.mediaRetry}</button></div></div>}
-          </> : bilibiliVideoUrl ? (
-            <a className="film-play-poster" href={bilibiliVideoUrl} target="_blank" rel="noopener noreferrer" onClick={onMarkRead}>
-              {playLabel}<span className="sr-only">↗</span>
-            </a>
-          ) : (
-            <div className="media-status"><p role="status">{text.mediaUnavailable}</p></div>
+          {!embed && <div className="media-status"><p role="status">{text.mediaUnavailable}</p></div>}
+          {embed && frameState === "idle" && (
+            <button type="button" className="film-play-poster" onClick={startFilm}>{playLabel}</button>
+          )}
+          {route === "vimeo" && embed && showPlayer && (
+            <iframe
+              ref={iframe}
+              key={reloadToken}
+              src={`${embed}&autoplay=0&fullscreen=0&pip=0&playsinline=1`}
+              title={zh ? "Vimeo 影像" : "Vimeo film"}
+              allow="autoplay"
+              tabIndex={!expanded && !described && frameState === "ready" ? 0 : -1}
+              aria-hidden={expanded || described || frameState !== "ready"}
+              onLoad={() => { syncFramePointer(); post("ping"); }}
+              onError={() => setFrameState("failed")}
+            />
+          )}
+          {route === "bilibili" && embed && showPlayer && (
+            <iframe
+              key={reloadToken}
+              src={embed}
+              title={zh ? "哔哩哔哩影像" : "Bilibili film"}
+              allow="autoplay; fullscreen; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              onLoad={() => {
+                if (frameState !== "loading") return;
+                setFrameState("ready");
+                onMarkRead();
+              }}
+              onError={() => setFrameState("failed")}
+            />
+          )}
+          {route === "vimeo" && frameState === "loading" && (
+            <div className="media-status" role="status">{text.mediaLoading}</div>
+          )}
+          {frameState === "failed" && (
+            <div className="media-failure" ref={status} tabIndex={-1} role="status">
+              <strong>{text.mediaUnavailable}</strong>
+              <div>
+                <button type="button" onClick={startFilm}>{text.mediaRetry}</button>
+              </div>
+            </div>
           )}
         </div>
         {route === "vimeo" && frameState === "ready" && <FilmCaptions locale={locale} seconds={seconds} enabled={preferences.enabled && preferences.captions} described={described} />}
@@ -279,13 +340,28 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               </button>}
               {frameState === "ready" && !expanded && <button type="button" onClick={() => { onCinemaModeChange(!cinemaMode); if (!cinemaMode) post("play"); }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
             </>}
+            {route === "bilibili" && showPlayer && <>
+              {frameState === "loading" && <span role="status">{text.mediaLoading}</span>}
+              <button type="button" onClick={startFilm}>
+                {zh ? "重新加载" : "Reload player"}
+              </button>
+              <button type="button" onClick={() => {
+                pauseFilm();
+                requestAnimationFrame(() => stage.current?.querySelector("button")?.focus({ preventScroll: true }));
+              }}>
+                {zh ? "收起影像" : "Close player"}
+              </button>
+            </>}
             <a
               className="film-source-link"
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={zh ? `穿梭至${platform}` : undefined}
-              onClick={onMarkRead}
+              onClick={() => {
+                if (route === "bilibili" && showPlayer) pauseFilm();
+                onMarkRead();
+              }}
             >
               {!zh && (
                 <svg className="film-tool-icon" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

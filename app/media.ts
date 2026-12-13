@@ -36,6 +36,22 @@ export function safeBilibiliVideoUrl(value: unknown) {
   }
 }
 
+/** Only use canonical video URLs written by scripts/videos.mjs, never share or redirect URLs. */
+export function bilibiliEmbedUrl(value: string, verified?: { bvid: string; part: number; cid: string }) {
+  const match = /^https:\/\/(?:www\.)?bilibili\.com\/video\/(BV[A-Za-z0-9]{10})\/?(?:\?p=([1-9]\d{0,4}))?$/.exec(value);
+  if (!match) return "";
+  const [, bvid, part = "1"] = match;
+  const params = new URLSearchParams({ bvid });
+  if (verified?.bvid === bvid && verified.part === Number(part) && /^[1-9]\d*$/.test(verified.cid)) {
+    params.set("cid", verified.cid);
+  } else {
+    params.set("p", part);
+  }
+  params.set("autoplay", "1");
+  params.set("danmaku", "0");
+  return "https://player.bilibili.com/player.html?" + params;
+}
+
 export function vimeoEmbedUrl(value: string) {
   try {
     const id = new URL(value).pathname.match(/\/(\d+)(?:\/|$)/)?.[1];

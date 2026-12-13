@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { serve } from "./serve-build.mjs";
 import { defaultPageCopy } from "../app/page-copy.ts";
+import { MAIN_BILIBILI_URL, MAIN_VIMEO_URL } from "../app/data/film-entrance.ts";
 const [target = "dist", reference] = process.argv.slice(2);
 const widths = (process.env.VIEW_WIDTHS || "320,390,768,1440").split(",").map(Number);
 async function isolate(context, origin, locale) {
@@ -66,9 +67,11 @@ async function checkFilmCover(page, zh, checkCurrent) {
     assert.ok(await source.isVisible());
     assert.equal(await source.getAttribute("target"), "_blank");
     assert.match(await source.getAttribute("rel"), /noopener/);
-    if (await play.getAttribute("href")) {
-      assert.equal(await source.getAttribute("href"), await play.getAttribute("href"));
-    }
+    assert.equal(await play.evaluate((el) => el.tagName), "BUTTON");
+    assert.equal(await play.getAttribute("href"), null);
+    assert.equal(await cover.locator("iframe").count(), 0);
+    const expected = zh ? MAIN_BILIBILI_URL || MAIN_VIMEO_URL : MAIN_VIMEO_URL || MAIN_BILIBILI_URL;
+    assert.equal(await source.getAttribute("href"), expected);
     if (zh) {
       const label = source.locator("span");
       assert.match(await label.innerText(), /穿梭/);

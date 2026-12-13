@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { MAIN_BILIBILI_URL, MAIN_VIMEO_URL } from "../app/data/film-entrance.ts";
+import { MAIN_BILIBILI_URL, MAIN_VIMEO_URL, VERIFIED_BILIBILI_PART } from "../app/data/film-entrance.ts";
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
 const url = new URL(process.env.A11Y_URL || "http://127.0.0.1:5195/");
 assert.equal(url.hostname, "127.0.0.1");
@@ -29,6 +29,11 @@ try {
         body: fs.readFileSync(new URL("./fixtures/vimeo-player.html", import.meta.url), "utf8"),
       }),
     );
+    const biliRequests = [];
+    await page.route("https://player.bilibili.com/**", (route) => {
+      biliRequests.push(new URL(route.request().url()));
+      return route.fulfill({ contentType: "text/html", body: "<title>Embedded film</title><main>Film</main>" });
+    });
     await page.goto(url.href, { waitUntil: "networkidle" });
     const poster = page.locator(".film-play-poster");
     await poster.waitFor();
@@ -44,15 +49,51 @@ try {
       assert.equal(await choices.locator("button").first().getAttribute("aria-pressed"), String(locale === "zh"));
       await page.locator(".language-switch").click();
       if (locale === "en") await bilibili.click();
-      assert.equal(await poster.getAttribute("href"), MAIN_BILIBILI_URL);
+      assert.equal(await poster.evaluate((el) => el.tagName), "BUTTON");
+      assert.equal(await poster.getAttribute("href"), null);
       assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
       assert.equal(await source.getAttribute("target"), "_blank");
       assert.match(await source.ariaSnapshot(), locale === "zh" ? /穿梭至哔哩哔哩/ : /Watch on Bilibili/);
       assert.equal(await page.locator(".film-fullscreen-toggle").count(), 0);
-      assert.equal(await poster.getAttribute("target"), "_blank");
-      assert.equal(await page.locator(".media-frame iframe").count(), 0);
+      const player = page.locator(".media-frame iframe");
+      assert.equal(await player.count(), 0);
+      assert.equal(biliRequests.length, 0, "Do not load Bilibili before the user presses play");
+      const originalPage = page.url();
+      const popups = [];
+      page.on("popup", (popup) => popups.push(popup));
+      if (locale === "zh") await poster.click();
+      else await poster.press("Enter");
+      await player.waitFor({ state: "visible" });
+      await page.frameLocator(".media-frame iframe").locator("main").waitFor();
+      const film = new URL(MAIN_BILIBILI_URL);
+      const embedded = biliRequests[0];
+      assert.equal(embedded.pathname, "/player.html");
+      assert.equal(embedded.searchParams.get("bvid"), film.pathname.split("/")[2]);
+      const part = film.searchParams.get("p") ?? "1";
+      if (VERIFIED_BILIBILI_PART.bvid === film.pathname.split("/")[2] && VERIFIED_BILIBILI_PART.part === Number(part)) {
+        assert.equal(embedded.searchParams.get("cid"), VERIFIED_BILIBILI_PART.cid);
+        assert.equal(embedded.searchParams.has("p"), false);
+      } else {
+        assert.equal(embedded.searchParams.has("cid"), false);
+        assert.equal(embedded.searchParams.get("p"), part);
+      }
+      assert.equal(embedded.searchParams.get("autoplay"), "1");
+      assert.equal(embedded.searchParams.get("danmaku"), "0");
+      assert.ok(await player.evaluate((el) => el.allowFullscreen || el.allow.includes("fullscreen")));
+      assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
+      assert.equal(page.url(), originalPage);
+      assert.equal(popups.length, 0, "Play stays on the site");
+      const originalPlayer = await player.elementHandle();
+      for (let i = 0; i < 2; i++) {
+        await page.locator(".language-switch").click();
+        assert.ok(await originalPlayer.evaluate((el) => el.isConnected));
+        assert.equal(await player.getAttribute("src"), embedded.href);
+        assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
+      }
+      assert.equal(biliRequests.length, 1, "A language change keeps the existing Bilibili player");
       // The described film, captions and transport below use the embedded Vimeo player.
       await vimeo.click();
+      assert.equal(await player.count(), 0, "Switching away removes the Bilibili player");
       assert.equal(await vimeo.getAttribute("aria-pressed"), "true");
     } else {
       assert.equal(await choices.count(), 0);
