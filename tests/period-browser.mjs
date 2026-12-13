@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 const { chromium } = await import(process.env.PLAYWRIGHT_ENTRY || "playwright");
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { PERIOD_EVENTS } from "../app/data/period-events.ts";
+import { traceSourceLabel } from "../app/reader-labels.ts";
 const result = await build({
   root: process.cwd(),
   configFile: false,
@@ -104,6 +106,15 @@ try {
         document.querySelector(".period-image-primary img")?.naturalWidth > 0,
     );
     const count = [7,8,8,7,8,10,8][n - 16];
+    const stories = PERIOD_EVENTS.filter(event => event.date === "2026-03-" + n);
+    const links = p.locator(".period-events .period-event-main");
+    assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.getAttribute("href"))), stories.map(e => e.sourceUrl));
+    assert.deepEqual(await links.locator("strong").allTextContents(), stories.map(e => e.titleEn));
+    assert.deepEqual(await links.locator(".period-fragment-meta").allTextContents(), stories.map(e => traceSourceLabel(e.sourceLabel, "en")));
+    await p.click("#lang");
+    assert.deepEqual(await links.locator("strong").allTextContents(), stories.map(e => e.titleZh));
+    assert.deepEqual(await links.locator(".period-fragment-meta").allTextContents(), stories.map(e => e.sourceLabel));
+    await p.click("#lang");
     for (let i = 0; i < count; i++) {
       const img = p.locator(".period-image-primary img");
       const src = await img.getAttribute("src");

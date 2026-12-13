@@ -24,7 +24,7 @@ function Entry() {
   const [empty, setEmpty] = useState(false);
   return (
     <>
-      <button id="lang" onClick={() => lang("en")}>
+      <button id="lang" onClick={() => lang(current => current === "zh" ? "en" : "zh")}>
         lang
       </button>
       <button id="empty" onClick={() => setEmpty(!empty)}>

@@ -81,6 +81,10 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 按 [日期配置](app/data/archive-config.ts) 逐日核对 2026 年 3 月 16 日至 22 日。每项用唯一且稳定的 `id`，填写展示日期 `date`、原始日期 `sourceDate`、日期依据 `dateBasis`、来源名称和原始页面 `sourceUrl`。
 
+**同日新闻**　修改 [新闻清单](app/data/period-events.ts) 时，逐条核实事件当地日期、原始报道和中英文细节。回顾报道按发生日排列，观测结果标明公布日，预告只写已公布的安排。运行 `node scripts/maintain.mjs` 看每日来源标注和重复次数。同一通讯社被不同网站转载仍算同一出处。
+
+更换题材要用新编号。把撤下条目的原编号、中英文标题和来源保留在 [旧闻导出清单](app/data/retired-events.ts)，这样旧足迹可导出，新内容不会继承已读状态。同一事件的勘误仍用原编号。检查 [英文来源名](app/reader-labels.ts)，在两种语言下打开七个日期，复核新旧足迹和五种文件格式。
+
 **图像**　新增条目放在 [period-image-additions.json](app/data/period-image-additions.json)，获准使用的文件放在 `public/period-images/`。旧条目也可能在 [period-images.ts](app/data/period-images.ts)。分清拍摄、事件发生、事件开始和发布日期。填写中英文图注、替代文字及署名。若英文未更新，检查 `PERIOD_IMAGE_ENGLISH` 的同名 ID 和来源译名表。
 
 **声音**　在 [period-audio.ts](app/data/period-audio.ts) 填写出版或播出日期、双语标题和简介。在 [media-alternatives.ts](app/data/media-alternatives.ts) 用同一 ID 和来源地址填写可访问内容，如实区分节目简介、预告、逐字稿和声音描述。

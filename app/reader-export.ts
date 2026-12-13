@@ -1,6 +1,7 @@
 import { archiveRequest } from "./archive-service";
 import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
+import { RETIRED_EVENTS } from "./data/retired-events";
 import type { RelatedLink } from "./data/site-settings";
 import { openedScratchFilms } from "./data/scratch-films";
 import { periodAudioUrl } from "./media";
@@ -69,6 +70,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
     input;
   const images = new Set(periodImageReadIds);
   const articles = new Set(periodArticleReadIds);
+  const events = [...publicEventEntries, ...RETIRED_EVENTS];
   const film = input.filmUrl;
 
   function absolute(value?: string) {
@@ -105,7 +107,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
         sourceUrl: absolute(item.sourceUrl),
         imageUrl: absolute(item.imageUrl),
       })),
-    ...publicEventEntries
+    ...events
       .filter((item) => readSet.has(readableKey("event", item.id)))
       .map((item) => ({
         kind: "event",

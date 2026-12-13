@@ -50,6 +50,17 @@ function report() {
     console.log(day.date, ...[day.events, day.images, day.sounds, day.playable].map(n => String(n).padStart(4)));
   console.log("合计", events.length + " 条事件，" + images.length + " 张图片，" + audio.length + " 条声音，" + playable.length + " 条可播放。");
 
+  // A repeated source can be intentional. Show the distribution for editorial review.
+  console.log("每日新闻出处（按页面署名归组）");
+  for (const date of dates) {
+    const bySource = new Map();
+    for (const item of events.filter(event => event.date === date)) {
+      bySource.set(item.sourceLabel, (bySource.get(item.sourceLabel) ?? 0) + 1);
+    }
+    const labels = [...bySource].map(([label, n]) => n === 1 ? label : label + " × " + n);
+    console.log(date, labels.join(" · "));
+  }
+
   console.log("中英同步字幕", captioned.length, "条，其中双语字幕文件", captionFiles.length, "条，发音或声音描述", captioned.length - captionFiles.length, "条。");
   const vimeo = videoLink(MAIN_VIMEO_URL, "主片 Vimeo", true);
   const bilibili = videoLink(MAIN_BILIBILI_URL, "主片 B 站");

@@ -105,6 +105,14 @@ try {
     assert.equal(downloads.length, previous + 1);
     assert(text.includes(pass));
     assert(text.includes("https://test.example/traces/001"));
+    assert(text.includes("世界水日把水与性别平等联系起来"));
+    assert(text.includes("https://www.un.org/en/node/240876"));
+    assert(text.includes("2026-03-22T03:00:00.000Z") && text.includes("2026-03-22T08:00:00.000Z"));
+    if (extension === "json") {
+      const events = JSON.parse(text).browsingData.filter(item => item.kind === "event");
+      assert.deepEqual(events.map(item => item.id), ["world-water-day-2026-03-22"]);
+      assert.equal(events[0].titleEn, "World Water Day links water with gender equality");
+    }
     assert(text.includes("本机投稿"));
     assert(!text.includes("EXCLUDED") && !text.includes("draft"));
     return text;

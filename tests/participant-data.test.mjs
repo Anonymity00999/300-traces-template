@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cleanIds, cleanOpeningTimes, mergeOpeningTimes, recordOpening, ownLocalWitnesses, personalExport, personalExportMarkdown, personalExportFile, exportFormats } from '../app/participant-data.ts';
 import { nextScratchTime, openedScratchFilms, revealedScratchFilm } from '../app/data/scratch-films.ts';
+import { PERIOD_EVENTS } from '../app/data/period-events.ts';
+import { RETIRED_EVENTS } from '../app/data/retired-events.ts';
+
+test("event history keeps distinct IDs and only the fields needed for downloads", () => {
+  const ids = [...PERIOD_EVENTS, ...RETIRED_EVENTS].map(event => event.id);
+  assert.equal(new Set(ids).size, ids.length, "Never reuse a retired event ID");
+  for (const event of RETIRED_EVENTS) {
+    assert.deepEqual(Object.keys(event).sort(), ["id", "sourceUrl", "titleEn", "titleZh"]);
+    assert.ok(event.titleZh.trim() && event.titleEn.trim());
+    assert.equal(new URL(event.sourceUrl).protocol, "https:");
+  }
+});
+
 test('legacy passes keep the first scratch choice until an explicit reset', () => {
   assert.equal(revealedScratchFilm(new Set()), undefined);
   assert.equal(revealedScratchFilm(new Set(['film-film-two']))?.id, 'film-two');

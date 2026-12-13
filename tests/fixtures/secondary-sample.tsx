@@ -9,6 +9,8 @@ function App() {
     t = resolvePageCopy(locale);
   const common = { locale, t, setNotice, triggerTimeGesture: () => {} };
   const { feedbackTriggerRef, openFeedback, feedbackDialog, showWitnessForm } = useFeedback(common);
+  const oldEvent = "event-world-water-day-2026-03-22";
+  const readIds = ["trace-t1", oldEvent];
   const allTraces = [
     {
       id: 1,
@@ -27,10 +29,10 @@ function App() {
       <SecondarySection
         {...common}
         passport="offline-fixture-only"
-        readSet={new Set(["trace-t1"])}
+        readSet={new Set(readIds)}
         allTraces={allTraces}
-        readIds={["trace-t1"]}
-        readingTime={{}}
+        readIds={readIds}
+        readingTime={{ [oldEvent]: { firstOpenedAt: "2026-03-22T03:00:00.000Z", lastOpenedAt: "2026-03-22T08:00:00.000Z" } }}
         periodImageReadIds={[]}
         periodArticleReadIds={[]}
         relatedLinks={[]}
