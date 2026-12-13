@@ -51,6 +51,9 @@ export default defineConfig({
         chunkFileNames: `assets/[name]-[hash]-${assetRelease}.js`,
         assetFileNames: `assets/[name]-[hash]-${assetRelease}[extname]`,
         manualChunks(id) {
+          // Keep both translation tables together, separate from the reader UI.
+          if (id.endsWith("/app/data/excerpt-translations.ts") || id.endsWith("/app/data/title-translations.ts"))
+            return "translations";
           if (id.includes("/node_modules/react") || id.includes("/node_modules/scheduler/"))
             return "react";
         },

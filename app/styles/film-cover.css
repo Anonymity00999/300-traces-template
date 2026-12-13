@@ -349,7 +349,9 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
 .held-water:lang(en) :is(.trace-excerpt, .period-fragment-excerpt, .period-sound-card p) {
   line-height: 1.7;
   letter-spacing: 0;
-  hyphens: auto;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 .held-water:lang(zh) :is(.trace-excerpt, .period-fragment-excerpt, .period-sound-card p) {
   line-height: 1.9;

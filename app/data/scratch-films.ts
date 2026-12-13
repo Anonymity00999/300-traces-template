@@ -17,15 +17,15 @@ export const SCRATCH_FILMS: readonly ScratchFilm[] = [
   {
     id: "film-one",
     titleZh: "蓝调时刻纯享",
-    titleEn: "Blue hour, uninterrupted",
+    titleEn: "Blue Hour, Uninterrupted",
     kind: "external",
     url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=2",
-    vimeoUrl: "",
+    vimeoUrl: "https://vimeo.com/1254903227",
   },
   {
     id: "film-two",
     titleZh: "在海边哼歌 (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
-    titleEn: "Humming by the sea (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+    titleEn: "Humming by the Sea (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
     kind: "external",
     url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3",
     vimeoUrl: "",
