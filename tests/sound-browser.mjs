@@ -46,6 +46,85 @@ function audioResponse(route, bytes) {
   });
 }
 
+async function checkFloatingCaptions(page) {
+  // A fresh document reuses the offline routes without affecting the read-count assertions.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("https://offline.test/");
+  await page.addStyleTag({ content: "#app { padding-block: 180vh } * { box-sizing: border-box }" });
+  const player = page.locator(".period-sound-continuity-player");
+  const captions = page.locator(".audio-captions");
+  const anchor = page.locator(".audio-caption-anchor");
+  const inline = anchor.locator(".audio-captions:not(.is-floating)");
+  const floating = page.locator(".audio-captions.is-floating");
+  const toggle = page.locator(".audio-caption-toggle");
+
+  async function inPlace() {
+    await inline.waitFor();
+    await page.waitForFunction(() => {
+      const rect = document.querySelector(".audio-caption-anchor")?.getBoundingClientRect();
+      return rect && rect.bottom > 0 && rect.top < innerHeight;
+    });
+    assert.equal(await captions.count(), 1);
+  }
+  async function center() {
+    await anchor.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await inPlace();
+  }
+  async function leave(down) {
+    await page.evaluate(past => window.scrollTo({
+      top: past ? document.documentElement.scrollHeight : 0, behavior: "instant",
+    }), down);
+    await floating.waitFor();
+    assert.equal(await captions.count(), 1, "Only one caption panel may exist");
+    assert.ok(await anchor.evaluate((el, past) => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && (past ? r.bottom <= 0 : r.top >= innerHeight);
+    }, down), "An offscreen anchor retains its height");
+    assert.ok(await floating.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return !el.closest("#app") && getComputedStyle(el).position === "fixed" &&
+        r.left >= -1 && r.right <= innerWidth + 1 && r.top >= 0 &&
+        r.bottom <= innerHeight + 1 && r.bottom > innerHeight * .8;
+    }), "The portal stays within the lower edge of the viewport");
+  }
+
+  await page.locator('[data-audio-id="hpr4596-2026-03-16"] .audio-caption-start').click();
+  await captions.locator("[lang=en]").filter({ hasText: cue(4596, "en", 0) }).waitFor();
+  await center();
+  await leave(true);
+  await floating.locator("select").selectOption("zh");
+  await floating.locator(".audio-caption-return").click();
+  await inPlace();
+  assert.equal(await inline.locator("select").inputValue(), "zh");
+  await leave(false);
+  assert.equal(await floating.locator("select").inputValue(), "zh");
+  await center();
+  await leave(true);
+  await player.evaluate(a => a.pause());
+  await floating.waitFor({ state: "detached" });
+  await player.evaluate(a => a.play());
+  await floating.locator(".audio-caption-close").click();
+  await captions.waitFor({ state: "detached" });
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+  assert.equal(await player.evaluate(a => a.paused), false, "Closing captions keeps audio playing");
+
+  await toggle.click();
+  await center();
+  await leave(false);
+  await player.evaluate(a => { a.currentTime = a.duration; });
+  await page.waitForFunction(() => document.querySelector(".period-sound-continuity-player").ended);
+  await floating.waitFor({ state: "detached" });
+  await page.click("#day");
+  await page.locator('[data-audio-id="hpr4597-2026-03-17"] .audio-caption-start').click();
+  await center();
+  await leave(true);
+  // Avoid Playwright auto-scrolling to the card, which would dismiss the portal before the switch.
+  await page.locator('[data-audio-id="shengdong-shanghai-f1-2026-03-17"] .period-sound-play')
+    .evaluate(button => button.click());
+  await page.locator(".audio-summary").waitFor();
+  assert.equal(await captions.count(), 0, "An untimed programme must not inherit floating captions");
+}
+
 const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
 try {
   const p = await b.newPage();
@@ -243,6 +322,7 @@ try {
   assert.equal(await summary.count(), 1);
   await summary.locator("summary").click();
   for (const lang of ["zh", "en"]) assert.ok(await summary.locator("p[lang=" + lang + "]").isVisible());
+  await checkFloatingCaptions(p);
   assert.deepEqual(errors, []);
   console.log(
     "PASS offline audio: loading, buffering, cancellation, switching, no preload, real MP3 and bilingual SRT for HPR 4596–4600, caption toggle, seek, retry and cleanup, language and date continuity, film claim, stop focus, network failure source fallback + retry, ambient mutual exclusion, exactly one read per action",

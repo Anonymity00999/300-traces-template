@@ -76,10 +76,10 @@ function CaptionButton({ id, locale, settings, onStart }: {
   );
 }
 
-function SoundText({ entry, locale, playerRef, settings }: {
+function SoundText({ entry, locale, playback, settings }: {
   entry: PeriodAudio;
   locale: Labels["locale"];
-  playerRef: Playback["playerRef"];
+  playback: Playback;
   settings: CaptionSettings;
 }) {
   const source = audioCaptionSource(entry.id);
@@ -89,7 +89,9 @@ function SoundText({ entry, locale, playerRef, settings }: {
     <AudioCaptions
       source={source}
       locale={locale}
-      playerRef={playerRef}
+      playerRef={playback.playerRef}
+      following={playback.status === "playing" || playback.status === "buffering"}
+      onClose={() => settings.change(false)}
       mode={settings.mode}
       setMode={settings.setMode}
     />
@@ -213,7 +215,7 @@ function SoundCard({
         <MediaCredits entry={entry} locale={locale} />
       </div>
       {active && playback.status !== "failed" && (
-        <SoundText entry={entry} locale={locale} playerRef={playback.playerRef} settings={captions} />
+        <SoundText entry={entry} locale={locale} playback={playback} settings={captions} />
       )}
       <MediaTextAlternative
         titleId={titleId}
@@ -336,7 +338,7 @@ export function PeriodSoundSection({
             {entry.date !== date && !error && (
               <>
                 <CaptionButton id={entry.id} locale={locale} settings={captions} />
-                <SoundText key={entry.id} entry={entry} locale={locale} playerRef={playerRef} settings={captions} />
+                <SoundText key={entry.id} entry={entry} locale={locale} playback={playback} settings={captions} />
               </>
             )}
             <button type="button" className="period-sound-stop" onClick={stop}>

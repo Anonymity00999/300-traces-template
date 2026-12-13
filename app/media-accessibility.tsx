@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { captionAt, captionTime, parseSubtitles } from "./caption-logic";
 import { MEDIA_ALTERNATIVES, mediaTextAssets, type AudioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
@@ -124,14 +125,65 @@ function useTimedTrack(url: string | undefined) {
   return { cues, failed, retry, pending: !!url && !failed && !loaded.text };
 }
 
-export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
+// Observe the in-flow slot, never the fixed panel. Keep its last height so that
+// scrolling past the player cannot move the page and immediately undo the switch.
+function useCaptionPosition(following: boolean) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [reserved, setReserved] = useState(0);
+  const floating = following && reserved > 0;
+  useEffect(() => {
+    const slot = anchor.current;
+    if (!following || !slot || !("IntersectionObserver" in window)) {
+      setReserved(0);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      const height = entry.boundingClientRect.height;
+      const visible = entry.intersectionRect.height;
+      const viewport = entry.rootBounds?.height ?? window.innerHeight;
+      setReserved(visible < Math.min(height * .98, viewport * .5) ? height : 0);
+    }, { threshold: [0, .25, .5, .75, .98, 1] });
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [following]);
+
+  useLayoutEffect(() => {
+    const box = panel.current;
+    if (!floating || !box) return;
+    const root = document.documentElement;
+    const reserveSpace = () => {
+      const height = box.offsetHeight;
+      const bottom = parseFloat(getComputedStyle(box).bottom) || 0;
+      root.style.setProperty("--caption-inset", height ? `${height + bottom + 12}px` : "0px");
+    };
+    reserveSpace();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(reserveSpace) : undefined;
+    observer?.observe(box);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty("--caption-inset");
+    };
+  }, [floating]);
+
+  function returnToPlayer() {
+    anchor.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    anchor.current?.focus({ preventScroll: true });
+  }
+  return { anchor, panel, floating, reserved, returnToPlayer };
+}
+
+export function AudioCaptions({ source, locale, playerRef, mode, setMode, following, onClose }: {
   mode: CaptionMode;
   setMode: (mode: CaptionMode) => void;
   source: AudioCaptionSource;
   locale: CaptionLocale;
   playerRef: RefObject<HTMLAudioElement | null>;
+  following: boolean;
+  onClose: () => void;
 }) {
   const zh = locale === "zh";
+  const { anchor, panel, floating, reserved, returnToPlayer } = useCaptionPosition(following);
   const chinese = useTimedTrack(source.kind === "files" ? source.zh : undefined);
   const english = useTimedTrack(source.kind === "files" ? source.en : undefined);
   const time = useAudioClock(playerRef);
@@ -140,6 +192,14 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
     ? (source.cues.length === 1 && time >= source.cues[0].end ? source.cues[0] : captionAt(source.cues, time))
     : undefined;
   const tracks = { zh: chinese, en: english };
+  const lines = {
+    zh: inline?.zh ?? captionAt(chinese.cues, time)?.text,
+    en: inline?.en ?? captionAt(english.cues, time)?.text,
+  };
+  // A large-type reader may have scrolled within the previous cue.
+  useLayoutEffect(() => {
+    if (floating && panel.current) panel.current.scrollTop = 0;
+  }, [floating, panel, mode, lines.zh, lines.en]);
   const languages: CaptionLocale[] = mode === "both" ? (zh ? ["zh", "en"] : ["en", "zh"]) : [mode];
   const failed = languages.filter(lang => tracks[lang].failed);
   const label = zh ? "同步字幕" : "Synchronized captions";
@@ -150,10 +210,14 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
       ? (zh ? "中文字幕未能加载。" : "Chinese captions could not load.")
       : (zh ? "英文字幕未能加载。" : "English captions could not load.");
 
-  return (
-    <div className="audio-captions" role="region" aria-label={label}>
+  const captions = (
+    <div ref={panel} className={`audio-captions${floating ? " is-floating" : ""}`} role="region" aria-label={label}>
       <div className="audio-caption-bar">
-        <span>{label}</span>
+        {floating ? (
+          <button type="button" className="audio-caption-return" onClick={returnToPlayer}>
+            <span aria-hidden="true">↩</span> {zh ? "回到节目" : "Back to audio"}
+          </button>
+        ) : <span>{label}</span>}
         <select
           ref={choice}
           value={mode}
@@ -164,11 +228,15 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
           <option value="zh">中文</option>
           <option value="en">English</option>
         </select>
+        {floating && (
+          <button type="button" className="audio-caption-close" onClick={onClose}
+            aria-label={zh ? "关闭字幕" : "Turn off captions"}>×</button>
+        )}
       </div>
       {languages.map(lang => {
         const track = tracks[lang];
         if (track.failed) return null;
-        const line = inline?.[lang] ?? captionAt(track.cues, time)?.text;
+        const line = lines[lang];
         return <span key={lang} lang={lang}>{line || (track.pending ? "…" : "")}</span>;
       })}
       {failed.length > 0 && (
@@ -180,6 +248,12 @@ export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
           }}>{zh ? "重试" : "Retry"}</button>
         </div>
       )}
+    </div>
+  );
+  return (
+    <div ref={anchor} className="audio-caption-anchor" tabIndex={-1}
+      style={floating ? { height: reserved } : undefined}>
+      {floating ? createPortal(captions, document.body) : captions}
     </div>
   );
 }
