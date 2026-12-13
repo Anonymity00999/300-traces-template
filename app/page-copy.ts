@@ -3,7 +3,7 @@ export type PageCopy = Record<string, string>;
 export type EditableCopy = Record<string, string | undefined>;
 const strings: Record<CopyLocale, PageCopy> = {
   zh: {
-    intro: "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的人，汇总了 Ta 们在知乎上的发言。大部分发言写于那一周。",
+    intro: "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的村友，汇总了 Ta 们在知乎主页上的发言。",
     archive: "300条痕迹",
     startup: "档案正在靠近…",
     device: "阅读凭证",
@@ -184,7 +184,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     mediaPublic: "",
   },
   en: {
-    intro: "We traced the Zhihu posts of people who checked in on the “Good Morning” threads or took part in the evening challenges during the third week of March 2026. Most of the posts we collected were written that week.",
+    intro: "We looked up members of our online village who checked in on the “Good Morning” threads or took part in the evening challenges during the third week of March 2026. We gathered the posts we found on their Zhihu profiles.",
     archive: "300 traces",
     startup: "The archive is approaching…",
     device: "Reading pass",

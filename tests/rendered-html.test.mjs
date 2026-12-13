@@ -56,8 +56,11 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     ])
       assert.equal(t[k], "");
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
-    assert.match(t.intro, zh ? /早安帖.*晚间对战.*Ta 们在知乎/ : /Zhihu.*Good Morning.*evening challenges/);
-    assert.match(t.intro, zh ? /大部分发言写于那一周/ : /Most of the posts .* written that week/);
+    if (zh) {
+      assert.equal(t.intro, "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的村友，汇总了 Ta 们在知乎主页上的发言。");
+    } else {
+      assert.match(t.intro, /online village.*Good Morning.*evening challenges.*third week of March 2026.*their Zhihu profiles\.$/);
+    }
     assert.doesNotMatch(t.intro, /所有|全部|每一位|\beveryone\b|\ball (?:the )?(?:posts|participants)\b/i);
     assert.equal(t.randomField, undefined);
   }
