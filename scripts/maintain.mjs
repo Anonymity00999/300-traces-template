@@ -20,9 +20,9 @@ const count = (items, date) => items.filter(item => item.date === date).length;
 
 function videoLink(url, label, vimeo = false) {
   if (!vimeo && url === "") return null;
-  const pattern = vimeo ? /^https:\/\/vimeo\.com\/[1-9]\d*\/?$/ : /^https:\/\/(?:www\.)?bilibili\.com\/video\/BV[A-Za-z0-9]{10}\/?$/;
+  const pattern = vimeo ? /^https:\/\/vimeo\.com\/[1-9]\d*\/?$/ : /^https:\/\/(?:www\.)?bilibili\.com\/video\/BV[A-Za-z0-9]{10}\/?(?:\?p=[1-9]\d{0,4})?$/;
   if (typeof url !== "string" || !pattern.test(url))
-    throw new Error(label + " 地址格式不正确，请用 scripts/videos.mjs 设置无附加参数的 HTTPS 链接。");
+    throw new Error(label + " 地址格式不正确，请用 scripts/videos.mjs 设置 HTTPS 链接，B 站分集只保留 ?p= 分集号。");
   return url;
 }
 

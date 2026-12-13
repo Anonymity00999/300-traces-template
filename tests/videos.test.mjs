@@ -70,6 +70,17 @@ test("updates by ID, normalizes HTTPS addresses, and preserves unrelated bytes",
   assert.equal(fs.readdirSync(data).length, 2);
 });
 
+test("keeps three distinct part numbers when the film and extras share one BV", t => {
+  const { run, read } = fixture(t);
+  const result = run("--main", video + "/?p=1", "--one", id + "?p=2", "--two", video + "?p=3");
+  assert.equal(result.status, 0, result.stderr);
+  const [film, choices] = read();
+  assert.ok(film.includes(video + "/?p=1"));
+  assert.ok(choices.indexOf(video + "/?p=3") >= 0);
+  assert.ok(choices.indexOf(video + "/?p=2") > choices.indexOf(video + "/?p=3"));
+  assert.equal(run().status, 0);
+});
+
 test("rejects malformed, private and tracking URLs before changing any slot", t => {
   const { run, read } = fixture(t);
   for (const args of [
@@ -77,6 +88,8 @@ test("rejects malformed, private and tracking URLs before changing any slot", t 
     ["--one", "https://www.bilibili.com.example.org/video/" + id],
     ["--one", "https://name:PRIVATE@www.bilibili.com/video/" + id],
     ["--one", video + "?token=PRIVATE"], ["--one", video + "#PRIVATE"],
+    ["--one", video + "?p=0"], ["--two", video + "?p=2&share_source=copy_web"],
+    ["--two", video + "?p=1&p=2"], ["--one", video + "?p=-1"], ["--one", video + "?p=2.5"],
     ["--two", video + "/extra"], ["--two", "BVshort"], ["--two", "https://b23.tv/PRIVATE"],
     ["--vimeo", "https://vimeo.com/123/PRIVATE"], ["--vimeo", "https://vimeo.com/123?key=PRIVATE"],
     ["--vimeo", "https://vimeo.com.evil.test/123"], ["--vimeo", video],

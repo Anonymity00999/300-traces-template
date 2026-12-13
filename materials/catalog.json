@@ -161,8 +161,8 @@
   "mainVideo": {
     "config": "app/data/film-entrance.ts",
     "vimeo": "https://vimeo.com/1219703266",
-    "bilibili": null,
-    "status": "awaiting-user-bilibili-url",
+    "bilibili": "https://www.bilibili.com/video/BV1zJCyzJErx/?p=1",
+    "status": "configured",
     "defaults": {
       "en": "vimeo",
       "zh": "bilibili"
@@ -171,11 +171,11 @@
   },
   "scratchVideos": {
     "config": "app/data/scratch-films.ts",
-    "status": "awaiting-two-user-bilibili-urls",
+    "status": "configured",
     "enabled": true,
     "urls": {
-      "film-one": null,
-      "film-two": null
+      "film-one": "https://www.bilibili.com/video/BV1zJCyzJErx/?p=2",
+      "film-two": "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3"
     }
   },
   "originalDocuments": "Separate local source-materials ZIP; not part of public deployment.",

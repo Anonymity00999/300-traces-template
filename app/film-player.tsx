@@ -21,6 +21,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const iframe = useRef<HTMLIFrameElement>(null), stage = useRef<HTMLDivElement>(null), viewport = useRef<HTMLDivElement>(null), status = useRef<HTMLDivElement>(null), audio = useRef<HTMLAudioElement>(null);
   const fullscreenTrigger = useRef<HTMLButtonElement>(null);
   const pendingPlay = useRef(false), lastLocale = useRef(locale);
+  const routeSelected = useRef(false);
   const initializedPlayer = useRef<MessageEventSource | null>(null);
   const previousMode = useRef(preferences.enabled);
   const pendingSeek = useRef<number | null>(null), resumeDescription = useRef(false), audioPlayPending = useRef(false), nativeFullscreen = useRef(false);
@@ -78,6 +79,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     }).finally(() => { audioPlayPending.current = false; });
   }, [failDescription]);
   useEffect(() => {
+    routeSelected.current = false;
     setRoute(preferredFilmRoute(locale, vimeoUrl, bilibiliVideoUrl));
     setFrameState("idle"); setSeconds(0); setPlaying(false); setBuffering(false); setSourceMuted(false);
     setDescribed(false); setAudioReady(false); setAudioFailed(false); setPlayPending(false); pendingSeek.current = null; pendingPlay.current = false;
@@ -87,12 +89,16 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   useEffect(() => {
     if (lastLocale.current === locale) return;
     lastLocale.current = locale;
+    // Follow the language on the untouched cover, never interrupt an active film or a chosen route.
+    if (!routeSelected.current && frameState === "idle" && !described) {
+      setRoute(preferredFilmRoute(locale, vimeoUrl, bilibiliVideoUrl));
+    }
     if (described && frameState !== "idle" && !audioFailed && audio.current) {
       resumeDescription.current = playing || playPending;
       audio.current.pause(); post("pause"); setAudioReady(false);
       audio.current.src = FILM_DESCRIPTION_AUDIO[locale]; audio.current.load();
     }
-  }, [locale, described, frameState, audioFailed, playing, playPending, post]);
+  }, [locale, described, frameState, audioFailed, playing, playPending, post, vimeoUrl, bilibiliVideoUrl]);
   const pauseFilm = useCallback(() => {
     pendingPlay.current = false; resumeDescription.current = false;
     audio.current?.pause(); post("pause");
@@ -216,6 +222,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     if (frameState === "ready") { loadDescription(); post("setMuted", true); post("getMuted"); }
   };
   const selectRoute = (next: "vimeo" | "bilibili") => {
+    routeSelected.current = true;
     if (next === route) return;
     audio.current?.pause(); setDescribed(false); setPlaying(false); onCinemaModeChange(false); setFrameState("idle"); setRoute(next); closeViewer();
   };

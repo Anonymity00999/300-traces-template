@@ -19,9 +19,11 @@ function videoUrl(flag, value) {
     if (id) return `https://vimeo.com/${id}`;
     throw new Error("--vimeo 只接受 https://vimeo.com/数字，不含其他参数。");
   }
-  const id = /^(?:(?:https:\/\/(?:www\.)?|www\.)bilibili\.com\/video\/)?(BV[A-Za-z0-9]{10})\/?$/.exec(value)?.[1];
-  if (id) return `https://www.bilibili.com/video/${id}`;
-  throw new Error(`${flag} 只接受完整 BV 号或 B 站 HTTPS 视频链接，不含其他参数。`);
+  // Multiple parts can share one BV number. Only the public part selector is kept.
+  const match = /^(?:(?:https:\/\/(?:www\.)?|www\.)bilibili\.com\/video\/)?(BV[A-Za-z0-9]{10})\/?(?:\?p=([1-9]\d{0,4}))?$/.exec(value);
+  if (!match) throw new Error(flag + " 只接受 BV 号或 B 站 HTTPS 视频链接，可带分集号 ?p=2，不接受其他参数。");
+  const [, id, part] = match;
+  return "https://www.bilibili.com/video/" + id + (part ? "/?p=" + part : "");
 }
 
 function parse(args) {

@@ -39,6 +39,9 @@ try {
       const bilibili = choices.getByRole("button", { name: locale === "zh" ? "哔哩哔哩" : "Bilibili", exact: true });
       assert.equal(await vimeo.getAttribute("aria-pressed"), String(locale === "en"));
       assert.equal(await bilibili.getAttribute("aria-pressed"), String(locale === "zh"));
+      await page.locator(".language-switch").click();
+      assert.equal(await choices.locator("button").first().getAttribute("aria-pressed"), String(locale === "zh"));
+      await page.locator(".language-switch").click();
       if (locale === "en") await bilibili.click();
       assert.equal(await poster.getAttribute("href"), MAIN_BILIBILI_URL);
       assert.equal(await poster.getAttribute("target"), "_blank");
