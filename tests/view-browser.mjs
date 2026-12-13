@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { serve } from "./serve-build.mjs";
 import { defaultPageCopy } from "../app/page-copy.ts";
+import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
+import { audioDuration } from "../app/media.ts";
 import { MAIN_BILIBILI_URL, MAIN_VIMEO_URL } from "../app/data/film-entrance.ts";
 const [target = "dist", reference] = process.argv.slice(2);
 const widths = (process.env.VIEW_WIDTHS || "320,390,768,1440").split(",").map(Number);
@@ -298,6 +300,10 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     await article.press("Enter");
     assert.equal(Number(await progress.getAttribute("aria-valuenow")), count + 1);
     assert.equal(await page.getByRole("tab").count(), 7);
+    const audio = PERIOD_AUDIO.filter(entry => entry.status === "approved");
+    const credits = page.locator(".archive-footer .media-credits");
+    assert.equal(await credits.getAttribute("open"), null);
+    assert.equal(await credits.locator(".sound-license").count(), audio.filter(entry => entry.licenseUrl).length);
     let soundCount = 0;
     for (let day = 16; day <= 22; day++) {
       const id = "date-tab-2026-03-" + day;
@@ -315,7 +321,21 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       snapshots["links" + day] = await page
         .locator("#period-content a, #sound-section a")
         .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-      soundCount += await page.locator(".period-sound-card").count();
+      const cards = await page.locator(".period-sound-card").evaluateAll(items =>
+        items.map(item => ({
+          id: item.dataset.audioId,
+          duration: item.querySelector(".period-fragment-meta")?.textContent,
+          link: item.querySelector(".period-sound-actions a")?.getAttribute("href"),
+        })),
+      );
+      for (const card of cards) {
+        const recording = audio.find(entry => entry.id === card.id);
+        assert.ok(recording);
+        assert.equal(card.duration, audioDuration(recording.duration, locale) || undefined);
+        assert.equal(card.link, recording.sourceUrl);
+      }
+      assert.equal(await page.locator("#sound-section .media-credits, #sound-section .transcript-provenance").count(), 0);
+      soundCount += cards.length;
     }
     assert.equal(soundCount, 37);
     const dialog = page.getByRole("dialog");

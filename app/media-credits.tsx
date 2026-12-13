@@ -1,17 +1,28 @@
-import type { PeriodAudio } from "./data/period-audio";
-import { visibleSourceLabel } from "./media";
+import { approvedAudio } from "./reader-catalog";
 
-/** Required attribution is public and reachable, but not repeated in the reading flow. */
-export function MediaCredits({ entry, locale }: { entry: PeriodAudio; locale: "zh" | "en" }) {
-  if (!entry.license || !entry.licenseUrl) return null;
-  const title = locale === "zh" ? entry.titleZh : entry.titleEn;
-  return <details className="media-credits">
-    <summary aria-label={`${locale === "zh" ? "来源" : "Credits"}: ${title}`}>{locale === "zh" ? "来源" : "Credits"}</summary>
-    <div>
-      <span>{entry.creator || visibleSourceLabel(entry.sourceLabel)}</span>
-      <a href={entry.sourceUrl} target="_blank" rel="noreferrer">{title} ↗</a>
-      <a className="sound-license" href={entry.licenseUrl} target="_blank" rel="noreferrer">{entry.license}</a>
-      {entry.adaptation && <span>{locale === "zh" ? entry.adaptation.zh : entry.adaptation.en}</span>}
-    </div>
-  </details>;
+const recordings = approvedAudio.filter(entry => entry.license && entry.licenseUrl);
+
+// Keep attribution available even when the listener has moved to a different day.
+export function MediaCredits({ locale }: { locale: "zh" | "en" }) {
+  if (!recordings.length) return null;
+  const zh = locale === "zh";
+  return (
+    <details className="media-credits">
+      <summary>{zh ? "署名" : "Credits"}</summary>
+      <ul>
+        {recordings.map(entry => (
+          <li key={entry.id}>
+            <a href={entry.sourceUrl} target="_blank" rel="noreferrer">
+              {zh ? entry.titleZh : entry.titleEn} ↗
+            </a>
+            <span>{entry.creator || entry.sourceLabel}</span>
+            <a className="sound-license" href={entry.licenseUrl} target="_blank" rel="noreferrer">
+              {entry.license}
+            </a>
+            {entry.adaptation && <span>{entry.adaptation[locale]}</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { PERIOD_AUDIO, type PeriodAudio } from "./data/period-audio";
-import { audioDuration, periodAudioUrl, visibleSourceLabel } from "./media";
+import { audioDuration, periodAudioUrl } from "./media";
 import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, type CaptionMode } from "./media-accessibility";
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
-import { MediaCredits } from "./media-credits";
 import { useAudioPlayback, usePeriodPlayback } from "./use-period-playback";
 
 type Labels = {
@@ -128,7 +127,7 @@ function SoundCard({
   const active = playback.entry?.id === entry.id;
   const title = locale === "en" ? entry.titleEn : entry.titleZh;
   const note = locale === "en" ? entry.noteEn : entry.noteZh;
-  const source = locale === "en" ? entry.sourceLabelEn || entry.sourceLabel : entry.sourceLabel;
+  const duration = audioDuration(entry.duration, locale);
   const titleId = `sound-title-${entry.id}`;
   return (
     <article className="period-sound-card" data-audio-id={entry.id}>
@@ -140,10 +139,7 @@ function SoundCard({
         <i />
       </span>
       <div>
-        <span className="period-fragment-meta">
-          {visibleSourceLabel(source)}
-          {entry.duration && <> · {audioDuration(entry.duration, locale)}</>}
-        </span>
+        {duration && <span className="period-fragment-meta">{duration}</span>}
         <h3 id={titleId}>{title}</h3>
         {note && <p>{note}</p>}
         {playable && (
@@ -177,12 +173,12 @@ function SoundCard({
             {text.periodSoundDownload} ↓
           </a>
         )}
-        <MediaCredits entry={entry} locale={locale} />
       </div>
       {active && playback.status !== "failed" && (
         <SoundText entry={entry} locale={locale} playback={playback} settings={captions} />
       )}
       <MediaTextAlternative
+        showSource={false}
         titleId={titleId}
         id={entry.id}
         locale={locale}

@@ -92,20 +92,20 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   "wantok-pacific-2026-03-19": {
     kind: "programme-summary", language: "tpi", evidence: "publisher-description",
     sourceUrl: "https://embeds.rnz.co.nz/audio/2019027644", sourceLabel: "ABC Wantok · RNZ Pacific",
-    textZh: "Wantok是ABC Radio Australia面向太平洋听众的新闻与时事节目，使用巴布亚新几内亚托克皮辛语、所罗门群岛皮钦语和瓦努阿图比斯拉马语。RNZ Pacific提供3月19日这一期节目。",
-    textEn: "Wantok is ABC Radio Australia’s news and current-affairs programme for Pacific audiences, broadcast in Tok Pisin of Papua New Guinea, Solomon Islands Pijin and Bislama of Vanuatu. RNZ Pacific carries the 19 March edition.",
+    textZh: "这是3月19日的《Wantok》。这档面向太平洋地区听众的新闻与时事节目使用巴布亚新几内亚的托克皮辛语、所罗门群岛的皮钦语和瓦努阿图的比斯拉马语。",
+    textEn: "This is the 19 March edition of Wantok, a news and current affairs programme for Pacific audiences. The programme broadcasts in Papua New Guinea’s Tok Pisin, Solomon Islands Pijin and Vanuatu’s Bislama.",
   },
   "acb-braille-community-2026-03-19": {
     kind: "programme-summary", language: "en", evidence: "publisher-description",
     sourceUrl: "https://acb-community.pinecast.co/episode/9421e9d7/20260319-i-love-braille", sourceLabel: "ACB Community · I Love Braille",
-    textZh: "在美国盲人理事会社群3月19日播出的交流节目中，本月嘉宾分享自己学习盲文和在日常生活中使用盲文的经历。活动由East Bay Center for the Blind支持。",
-    textEn: "In an ACB Community conversation broadcast on 19 March, this month’s guest shares experiences of learning braille and using it in everyday life. The event is supported by the East Bay Center for the Blind.",
+    textZh: "在3月19日播出的视障社群交流节目中，本月嘉宾分享自己学习盲文和在日常生活中使用盲文的经历。活动由East Bay Center for the Blind支持。",
+    textEn: "In a conversation with blind and low-vision listeners broadcast on 19 March, this month’s guest shares experiences of learning braille and using it in everyday life. The event is supported by the East Bay Center for the Blind.",
   },
   "radio-nuevo-mundo-2026-03-20": {
     kind: "programme-summary", language: "es", evidence: "publisher-description",
     sourceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/", sourceLabel: "Radio Nuevo Mundo",
-    textZh: "《每条新闻的背后》是智利电台Radio Nuevo Mundo的西班牙语时事节目。3月20日发布的这一期讨论当天的新闻。",
-    textEn: "Behind Each News Story is a Spanish-language current-affairs programme from Chile’s Radio Nuevo Mundo. The 20 March edition discusses the day’s news.",
+    textZh: "《每条新闻的背后》是一档来自智利的西班牙语时事节目。3月20日发布的这一期讨论当天的新闻。",
+    textEn: "Behind Each News Story is a Spanish-language current-affairs programme from Chile. The 20 March edition discusses the day’s news.",
   },
   "rnz-polyfest-2026-03-21": {
     kind: "programme-summary", language: "en", evidence: "publisher-description",
@@ -125,8 +125,8 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   },
   "mainland-cctv-china-news-2026-03-16": {
     kind: "programme-summary", sourceUrl: "https://tv.cctv.com/2026/03/16/VIDEQ6S3oxsf12frGvPu9pvo260316.shtml", sourceLabel: "央视网 · 2026-03-16 19:00", language: "zh", evidence: "publisher-and-related-text",
-    textZh: "本期关注德黑兰中午再遭袭、以色列调整防御指引并允许部分学校复课，以及国际能源署准备投放紧急石油储备。国内部分关注2026年前两个月经济运行。同日央视网经济报道补充：1—2月制造业投资同比增长3.1%，高技术产业投资增长5.1%，并介绍基础设施项目和设备更新对投资的带动。",
-    textEn: "This edition covers renewed midday attacks on Tehran, revised Israeli civil-defence guidance allowing some schools to reopen, and planned emergency oil-stock releases. Domestic coverage concerns China's January-February economy. A same-day CCTV article adds that manufacturing investment rose 3.1% year on year and high-technology investment 5.1%, discussing infrastructure projects and equipment upgrades as investment drivers.",
+    textZh: "本期关注德黑兰中午再遭袭、以色列调整防御指引并允许部分学校复课，以及国际能源署准备投放紧急石油储备。国内部分关注2026年前两个月经济运行。据同日的相关经济报道，1—2月制造业投资同比增长3.1%，高技术产业投资增长5.1%，并介绍基础设施项目和设备更新对投资的带动。",
+    textEn: "This edition covers renewed midday attacks on Tehran, revised Israeli civil-defence guidance allowing some schools to reopen, and planned emergency oil-stock releases. Domestic coverage concerns China's January-February economy. A separate economic report published that day adds that manufacturing investment rose 3.1% year on year and high-technology investment 5.1%, discussing infrastructure projects and equipment upgrades as investment drivers.",
     relatedText: [{"url":"https://news.cctv.com/2026/03/16/ARTIxKufFpae8bbgrGbiOive260316.shtml","titleZh":"中国经济持续向新向优 · 3月16日","titleEn":"China's January–February economy · 16 March"}],
   },
   "mainland-cctv-china-news-2026-03-17": {
@@ -148,14 +148,14 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   },
   "mainland-cctv-china-news-2026-03-20": {
     kind: "programme-summary", sourceUrl: "https://tv.cctv.com/2026/03/20/VIDE7NinL2tRnUlrpMVvDQIA260320.shtml", sourceLabel: "央视网 · 2026-03-20 12:00", language: "zh", evidence: "publisher-and-related-text",
-    textZh: "本期转述伊朗声称击中美军F-35战机，报道特朗普与高市早苗会晤及欧洲油气价格上涨，并预告“爱达·花城号”当日出坞。当日下午的央视网报道补充：这艘邮轮设2130间舱房，计划借助9艘拖轮移泊码头；建造周期较首制船缩短近8个月，出坞后转入建造调试阶段。",
-    textEn: "The edition relays Iran's claim to have hit a US F-35, covers the Trump-Takaichi meeting and rising European energy prices, and previews that day's Adora Flora City float-out. A later CCTV article describes 2,130 cabins, a planned move to the quay with nine tugs, and construction almost eight months shorter than the first ship's. Quayside construction and commissioning would follow.",
+    textZh: "本期转述伊朗声称击中美军F-35战机，报道特朗普与高市早苗会晤及欧洲油气价格上涨，并预告“爱达·花城号”当日出坞。据当日下午的后续报道，这艘邮轮设2130间舱房，计划借助9艘拖轮移泊码头；建造周期较首制船缩短近8个月，出坞后转入建造调试阶段。",
+    textEn: "The edition relays Iran's claim to have hit a US F-35, covers the Trump-Takaichi meeting and rising European energy prices, and previews that day's Adora Flora City float-out. A follow-up report that afternoon describes 2,130 cabins, a planned move to the quay with nine tugs, and construction almost eight months shorter than the first ship's. Quayside construction and commissioning would follow.",
     relatedText: [{"url":"https://news.cctv.com/2026/03/20/ARTIYie5EcvykELOjhBFBJ3n260320.shtml","titleZh":"伊朗革命卫队称击中F-35战机 · 3月20日","titleEn":"Iran's Revolutionary Guard claims F-35 hit · 20 March"},{"url":"https://news.cctv.com/2026/03/20/ARTIgURuYkiGxWzB6m8bFIm3260320.shtml","titleZh":"国产大型邮轮建造 · 3月20日下午报道","titleEn":"Cruise-ship construction · afternoon report of 20 March"}],
   },
   "mainland-cctv-china-news-2026-03-21": {
     kind: "programme-summary", sourceUrl: "https://tv.cctv.com/2026/03/21/VIDEjWU0vTQ2eTkePvZwEgn6260321.shtml", sourceLabel: "央视网 · 2026-03-21 19:00", language: "zh", evidence: "publisher-and-related-text",
-    textZh: "本期关注“真实承诺-4”第70波行动、伊朗媒体关于纳坦兹遭袭的报道，以及美国降级表态与地面部队准备之间的矛盾。关于中东以外的导弹目标，同日央视新闻正文称伊朗方面确认向印度洋迪戈加西亚美英基地发射两枚弹道导弹；另据美方消息，两枚均未击中基地。",
-    textEn: "This edition covers the seventieth wave of Operation True Promise 4, Iranian media reports of attacks on Natanz, and tensions between US de-escalation statements and ground-force preparations. On the missile target beyond the Middle East, a same-day CCTV report attributes to Iran confirmation of two launches towards the US-UK base on Diego Garcia. It separately cites US information that neither missile hit the base.",
+    textZh: "本期关注“真实承诺-4”第70波行动、伊朗媒体关于纳坦兹遭袭的报道，以及美国降级表态与地面部队准备之间的矛盾。关于中东以外的导弹目标，同日的相关报道提到，伊朗方面确认向印度洋迪戈加西亚美英基地发射两枚弹道导弹；另据美方消息，两枚均未击中基地。",
+    textEn: "This edition covers the seventieth wave of Operation True Promise 4, Iranian media reports of attacks on Natanz, and tensions between US de-escalation statements and ground-force preparations. On the missile target beyond the Middle East, a separate report that day says Iran confirmed firing two missiles towards the US-UK base on Diego Garcia. It separately cites US information that neither missile hit the base.",
     relatedText: [{"url":"https://news.cctv.com/2026/03/21/ARTIxrk0wyhYXfsTtBuGb2xJ260321.shtml","titleZh":"迪戈加西亚导弹发射报道 · 3月21日","titleEn":"Reports of missile launches towards Diego Garcia · 21 March"}],
   },
   "mainland-cnr-classics-reading-2026-03-22": {
@@ -196,17 +196,17 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
   },
   "abc-news-briefing-2026-03-21": {
     kind: "programme-summary", sourceUrl: "https://www.abc.net.au/listen/programs/abc-news-top-stories/abc-news/106482518", sourceLabel: "ABC News Top Stories · 2026-03-21", language: "en", evidence: "audio-assisted-summary",
-    textZh: "简报以ABC预测工党在南澳连任开篇，并讨论自由党与一国党当时的计票形势。国际报道涉及美国一边表示考虑缩减中东军事行动、一边增派军力，以及战事和油价。末段追忆一位第一民族艺术领袖在广播、节庆与悉尼大型文化活动中的贡献。",
-    textEn: "The bulletin opens with ABC’s projection of Labor’s re-election in South Australia and the early count for the Liberals and One Nation. International coverage considers US statements about winding down Middle East operations alongside additional deployments, conflict and oil prices. It closes by remembering a First Nations arts leader’s contribution to broadcasting, festivals and major Sydney cultural events.",
+    textZh: "简报开篇提到，初步预测显示工党有望在南澳连任，并讨论自由党与一国党当时的计票形势。国际报道涉及美国一边表示考虑缩减中东军事行动、一边增派军力，以及战事和油价。末段追忆一位第一民族艺术领袖在广播、节庆与悉尼大型文化活动中的贡献。",
+    textEn: "The bulletin opens with an early projection that Labor will retain power in South Australia and a look at the vote count for the Liberals and One Nation. International coverage considers US statements about winding down Middle East operations alongside additional deployments, conflict and oil prices. It closes by remembering a First Nations arts leader’s contribution to broadcasting, festivals and major Sydney cultural events.",
   },
   "abc-news-briefing-2026-03-22": {
     kind: "programme-summary", sourceUrl: "https://www.abc.net.au/listen/programs/abc-news-top-stories/abc-news/106484142", sourceLabel: "ABC News Top Stories · 2026-03-22", language: "en", evidence: "audio-assisted-summary",
-    textZh: "简报介绍ABC对南澳选举的预测：一国党将首次在昆士兰以外的州选举赢得下议院席位，工党保持多数。国际部分转述沙特方面的导弹与无人机拦截消息，以及阿联酋附近商船遭遇爆炸的报告；末段关注北领地在既有洪灾清理和新一轮洪水风险下请求国防军支援。",
-    textEn: "The bulletin gives ABC’s South Australian election projections: One Nation is set for its first lower-house election win outside Queensland, while Labor retains a majority. It relays Saudi reports of missile and drone interceptions and an explosion near a merchant ship off the UAE. The final item concerns Northern Territory requests for defence assistance during flood recovery and renewed flood risk.",
+    textZh: "据简报介绍，当时的南澳选举预测显示，一国党有望首次在昆士兰以外的州选举中赢得下议院席位，工党则有望保持多数。国际部分转述沙特方面的导弹与无人机拦截消息，以及阿联酋附近商船遭遇爆炸的报告；末段关注北领地在既有洪灾清理和新一轮洪水风险下请求国防军支援。",
+    textEn: "The bulletin reports projections that One Nation will win its first state lower-house seat outside Queensland and that Labor will retain its majority in South Australia. It relays Saudi reports of missile and drone interceptions and an explosion near a merchant ship off the UAE. The final item concerns Northern Territory requests for defence assistance during flood recovery and renewed flood risk.",
   },
   "nga-wear-and-tear-2026-03-20": {
     kind: "programme-summary", sourceUrl: "https://nga.gov.au/on-demand/wear-tear-blaklash/", sourceLabel: "National Gallery of Australia · 2026-03-20", language: "en", evidence: "publisher-description",
-    textZh: "澳大利亚国家美术馆策展人Adam Ford主持，与Blaklash的Amanda Hayman、Troy Casey讨论以Country为中心的设计与文化场所营造。对谈以装置空间ALWAYS remember the rain为现场，涉及Magpie Goose、Aboriginal Art Co等实践，以及如何把第一民族知识带入当代设计，延续文化、联系与反思。",
+    textZh: "策展人Adam Ford主持，与Blaklash的Amanda Hayman、Troy Casey讨论以Country为中心的设计与文化场所营造。对谈以装置空间ALWAYS remember the rain为现场，涉及Magpie Goose、Aboriginal Art Co等实践，以及如何把第一民族知识带入当代设计，延续文化、联系与反思。",
     textEn: "Curator Adam Ford hosts Amanda Hayman and Troy Casey of Blaklash in a conversation about Country-centred design and cultural placemaking. Held within their installation ALWAYS remember the rain, it draws on enterprises including Magpie Goose and Aboriginal Art Co to consider how First Nations knowledge can shape contemporary design, reflection, connection and cultural continuity.",
   },
   "sbs-culture-360-cat-2026-03-22": {

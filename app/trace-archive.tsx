@@ -12,6 +12,7 @@ import { ScratchFilmEntrance } from "./scratch-film";
 import { useAccessibility, SkipLinks } from "./accessibility";
 import { AmbientSoundButton, PeriodSoundSection } from "./period-sound";
 import { MediaEntrance } from "./film-player";
+import { MediaCredits } from "./media-credits";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
 import { formatPeriodDate } from "./reader-labels";
 import { StartupClock, TimeEchoView, RiverLayer, useReaderClock } from "./reader-clock";
@@ -365,6 +366,7 @@ export function TraceArchive() {
           <footer className="archive-footer">
             <span>{t.footerLeft}</span>
             <span>{t.footerRight}</span>
+            <MediaCredits locale={locale} />
           </footer>
         </div>
       </main>

@@ -283,7 +283,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     mediaOpen: "Open video",
     periodSoundTitle: "Sounds of the day",
     periodSoundNote: "",
-    periodSoundOpen: "View source",
+    periodSoundOpen: "Open",
     periodSoundPlay: "Play",
     periodSoundContinue: "",
     periodSoundDownload: "Download audio",

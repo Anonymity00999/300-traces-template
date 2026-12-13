@@ -50,8 +50,8 @@ function useAudioClock(playerRef: RefObject<HTMLAudioElement | null> | undefined
   return time;
 }
 
-export function MediaTextAlternative({ id, locale, titleId, playerRef, active = false, onSeek, onRead, onAlternativePlay }: {
-  id: string; locale: "zh" | "en"; titleId?: string; playerRef?: RefObject<HTMLAudioElement | null>; active?: boolean; onSeek?: (seconds: number) => void; onRead?: () => void; onAlternativePlay?: () => void;
+export function MediaTextAlternative({ id, locale, titleId, showSource = true, playerRef, active = false, onSeek, onRead, onAlternativePlay }: {
+  id: string; locale: "zh" | "en"; titleId?: string; showSource?: boolean; playerRef?: RefObject<HTMLAudioElement | null>; active?: boolean; onSeek?: (seconds: number) => void; onRead?: () => void; onAlternativePlay?: () => void;
 }) {
   const zh = locale === "zh", alternative = MEDIA_ALTERNATIVES[id];
   const { preferences } = useAccessibility();
@@ -97,8 +97,14 @@ export function MediaTextAlternative({ id, locale, titleId, playerRef, active = 
       {timed && onSeek ? cues.length ? <div ref={recoveredText} tabIndex={-1} className="transcript-cues" lang={assets?.language}>{cues.map((cue, index) => <button className="transcript-cue" type="button" key={`${cue.start}-${index}`} aria-current={current === cue ? "true" : undefined} onClick={() => onSeek(cue.start)}><span className="sr-only">{zh ? "播放 " : "Play from "}</span><time>{captionTime(cue.start)}</time><span>{cue.text}</span></button>)}</div> : <TextLoadState failed={subtitles.failed} zh={zh} onRetry={retryText} />
         : transcript.text ? <div ref={recoveredText} tabIndex={-1} className="transcript-body" lang={assets?.language}>{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <TextLoadState failed={transcript.failed} zh={zh} onRetry={retryText} />}
     </>}
-    <p className="transcript-provenance">{visibleSourceLabel(alternative.sourceLabel)}</p>
-    <a href={alternative.captionSourceUrl || alternative.sourceUrl} target="_blank" rel="noreferrer">{alternative.captionSourceUrl ? (zh ? "旁白来源" : "Narration source") : (zh ? "文字来源" : "Text source")} ↗</a>
+    {showSource && (
+      <>
+        <p className="transcript-provenance">{visibleSourceLabel(alternative.sourceLabel)}</p>
+        <a href={alternative.captionSourceUrl || alternative.sourceUrl} target="_blank" rel="noreferrer">
+          {alternative.captionSourceUrl ? (zh ? "旁白来源" : "Narration source") : (zh ? "文字来源" : "Text source")} ↗
+        </a>
+      </>
+    )}
     {alternative.relatedText?.length ? <div className="media-related-text" role="group" aria-label={zh ? "相关文字" : "Related reading"}><h4>{zh ? "相关文字" : "Related reading"}</h4><ul>{alternative.relatedText.map(link => <li key={link.url}><a href={link.url} target="_blank" rel="noreferrer">{zh ? link.titleZh : link.titleEn} ↗</a></li>)}</ul></div> : null}
   </details>;
 }

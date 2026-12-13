@@ -81,9 +81,10 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 **声音**　在 [period-audio.ts](app/data/period-audio.ts) 填写出版或播出日期、双语标题和简介。在 [media-alternatives.ts](app/data/media-alternatives.ts) 用同一 ID 和来源地址填写可访问内容，如实区分节目简介、预告、逐字稿和声音描述。
 
-- 仅确认来源页时保留来源链接，省略播放和下载字段。
+- 声音卡片标题上方只显示已知时长。文字稿和提要不另列发布机构，保留节目原话、原始字幕和下载文件的署名。带许可的公开录音统一收进页脚折叠署名，切换日期仍可查阅。
+- 仅确认来源页时保留穿梭链接，省略播放和下载字段。
 - 使用发布方音频流时填写 `publisherStream.url` 与 `evidenceUrl`，按 [媒体校验](app/media.ts) 核对域名和实际播放来源。
-- 许可允许本地提供的文件放入 `public/period-audio/`，按许可范围设置 `playbackUrl` 和 `downloadUrl`。核对作者、许可名称、许可链接和双语改动说明，并展开[来源 / Credits](app/media-credits.tsx) 查看实际显示。
+- 许可允许本地提供的文件放入 `public/period-audio/`，按许可范围设置 `playbackUrl` 和 `downloadUrl`。核对作者、许可名称、许可链接和双语改动说明，并展开页脚的[署名 / Credits](app/media-credits.tsx) 查看实际显示。
 
 素材核对后才设为 `approved`。`candidate` 只影响列表展示，`public/` 文件仍可能直接访问，前端数据也可能随构建分发。未获授权的素材、授权凭证、密钥和参与者私密资料留在公开包之外。
 

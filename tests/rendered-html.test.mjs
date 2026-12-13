@@ -34,6 +34,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
       open: "old",
       periodIntro: "retired",
       periodSoundNote: "retired",
+      periodSoundOpen: "View source",
       submitIntro: "legacy",
       progressScope: "old",
       intro: "old",
@@ -44,7 +45,8 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     assert.equal(t.linksOpen, zh ? "穿梭" : "Open link");
     assert.equal(t.submitTitle, zh ? "反馈" : "Feedback");
     assert.equal(t.secondaryTitle, zh ? "友情链接" : "Related links");
-    for (const k of ["periodEventOpen", "periodSoundOpen", "periodImageOpen"])
+    assert.equal(t.periodSoundOpen, zh ? "穿梭" : "Open");
+    for (const k of ["periodEventOpen", "periodImageOpen"])
       assert.equal(t[k], zh ? "穿梭" : "View source");
     assert.equal(t.open, zh ? "穿梭" : "Read original");
     for (const k of [
