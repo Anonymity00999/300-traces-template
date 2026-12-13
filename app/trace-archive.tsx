@@ -25,6 +25,38 @@ import { SecondarySection } from "./secondary-section";
 import { ReadingSummary } from "./reading-summary";
 import "./held-water.css";
 
+// Preserve the reader's text and punctuation. Only the line breaks adapt.
+const passageLines = [
+  ["爱是恒久忍耐，", "又有恩慈；"],
+  ["爱是不嫉妒；", "爱是不自夸，", "不张狂，"],
+  ["不做害羞的事，", "不求自己的益处，"],
+  ["不轻易发怒，", "不计算人的恶，"],
+  ["不喜欢不义，", "只喜欢真理；"],
+  ["凡事包容，", "凡事相信，", "凡事盼望，", "凡事忍耐。"],
+];
+
+function ClosingPassage() {
+  return (
+    <figure id="love-passage" className="love-passage" lang="zh-CN">
+      <svg className="love-horizon" viewBox="0 0 180 46" aria-hidden="true" fill="none">
+        <circle cx="90" cy="13" r="8.5" fill="#b16d43" />
+        <g stroke="currentColor" strokeLinecap="round">
+          <path d="M1 25 Q33 24 62 25 T114 25 T179 25" opacity=".55" />
+          <path d="M37 29 Q53 28 67 29 M77 29 Q88 28 104 29 M111 29 H139" />
+          <path d="M60 33 H82 M89 33 H119 M72 37 H101 M87 41 H94" opacity=".68" />
+        </g>
+      </svg>
+      <blockquote>
+        {passageLines.map(line => (
+          <p key={line[0]}>{line.map(phrase => <span key={phrase}>{phrase}</span>)}</p>
+        ))}
+        <p className="love-closing">爱是永不止息。</p>
+      </blockquote>
+      <figcaption>哥林多前书 <span>13:4–8</span></figcaption>
+    </figure>
+  );
+}
+
 export function TraceArchive() {
   const { reducedMotion } = useAccessibility();
   const { startupPhase, timeGesture, triggerTimeGesture } = useReaderClock(reducedMotion);
@@ -53,11 +85,25 @@ export function TraceArchive() {
     markTraceRead,
     markContentRead,
   } = useReadingProgress(triggerTimeGesture);
-  const [locale, setLocale] = useState<CopyLocale>(() => (localRead(LOCALE_KEY) === "zh" ? "zh" : "en"));
+  // A direct link can open the Chinese passage without changing the saved language.
+  const [openPassage] = useState(() => typeof window !== "undefined" && window.location.hash === "#love-passage");
+  const [locale, setLocale] = useState<CopyLocale>(() => (openPassage || localRead(LOCALE_KEY) === "zh" ? "zh" : "en"));
+  const hasTraces = allTraces.length > 0;
+  useEffect(() => {
+    if (openPassage && hasTraces && startupPhase === "done") {
+      document.getElementById("love-passage")?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [openPassage, hasTraces, startupPhase]);
+  function chooseLocale(next: CopyLocale) {
+    if (next === "en" && window.location.hash === "#love-passage") {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    setLocale(next);
+    localWrite(LOCALE_KEY, next);
+  }
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
     document.title = locale === "zh" ? "300条痕迹 · 阅读档案" : "300 Traces · Reading archive";
-    localWrite(LOCALE_KEY, locale);
   }, [locale]);
   const t = useMemo(
     () => resolvePageCopy(locale, siteSettings[locale]),
@@ -140,7 +186,7 @@ export function TraceArchive() {
           {...labels}
           {...feedback}
           {...{
-            setLocale,
+            setLocale: chooseLocale,
             triggerTimeGesture,
             setNotice,
             passport,
@@ -253,6 +299,7 @@ export function TraceArchive() {
             ready={localStorageHydrated && syncReady}
             onReveal={(id) => markContentRead("film", id)}
           />
+          {locale === "zh" && <ClosingPassage />}
           {!IS_MAINLAND_BUILD && locale === "en" && (
             <section
               className="country-acknowledgement"

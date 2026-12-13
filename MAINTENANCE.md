@@ -44,6 +44,14 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 两条主片线路齐备时，中文默认打开哔哩哔哩，英文默认使用 Vimeo。分别测试切换、哔哩哔哩外链和 Vimeo 嵌入播放。若剪辑或时长变化，连同 [播放器](app/film-player.tsx)、[同步逻辑](app/film-logic.ts)、[描述时间轴](app/data/film-description.ts)、[字幕与文字稿](public/accessibility/transcripts/) 和 [双语描述音轨](public/accessibility/film-description/) 一起更新，核对片头、拖动后和片尾是否同步。
 
+## 中文结尾引文
+
+中文版在刮画彩蛋和页脚之间显示《哥林多前书》13:4–8 节选。英文版在同一位置保留 Acknowledgement of Country。直接访问本站的 `/#love-passage` 可查看中文引文，原来的语言偏好不变。读者主动切换到英文后退出此锚点。
+
+- [结尾引文](app/trace-archive.tsx) 中的 `passageLines` 按语意分组。更换文字时保留原文与标点，同时核对最后一句和出处。引文以网页文字呈现，装饰性线条不参与朗读。
+- [样式](app/held-water.css) 里搜索 `.love-passage`。小屏、放大字号时允许短句换行。减少动态、强制颜色及打印时保留静态字色。检查时关闭动效，整段也应可读。
+- 编辑后运行 `npm run test:release`。[浏览器检查](tests/view-browser.mjs) 覆盖位置、全文、标点、出处、横向溢出和中英文切换。核验新引文时把作者确认的原文单独作为测试依据。
+
 ## 首页海面封面
 
 两种尺寸取自主片同一帧，时间码为 `00:01:19:20`（30 帧/秒，从第 0 帧计）。[桌面图](public/media/ocean-walk-4k.webp) 使用完整 3840 × 2160 帧。[手机图](public/media/ocean-walk-mobile.webp) 自横坐标 50 起保留 2080 × 2160 像素。两者都用 WebP 编码。旧版空海面和分享封面另行保留。
