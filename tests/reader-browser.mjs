@@ -63,6 +63,11 @@ async function mockNetwork(context) {
         return route.abort("internetdisconnected");
       }
       const saved = record(input.ids, input.readingTime);
+      const previous = records.get(input.key)?.browsingData.scratchResetAt;
+      const resetAt = input.browsingData?.scratchResetAt;
+      if (previous || resetAt) {
+        saved.browsingData.scratchResetAt = previous && (!resetAt || previous > resetAt) ? previous : resetAt;
+      }
       records.set(input.key, saved);
       return route.fulfill({ json: saved });
     }
@@ -88,7 +93,7 @@ async function localProgress(page) {
   });
 }
 
-async function checkSurprise(page, locale, touch) {
+async function checkSurprise(page, locale, touch, network) {
   if (!SCRATCH_FILMS_ENABLED) return;
   // Each browser context represents a different reader. Never open the external video.
   const index = touch ? 1 : 0;
@@ -118,6 +123,39 @@ async function checkSurprise(page, locale, touch) {
   await revealed.waitFor();
   assert.equal(await revealed.getAttribute("aria-label"), title);
   assert.equal(await page.locator(".scratch-film-choice").count(), 0);
+
+  const before = await localProgress(page);
+  assert.ok(before.ids.includes("film-" + film.id));
+  const reset = page.locator("#scratch-films .scratch-film-reset");
+  const choices = page.locator(".scratch-film-choice");
+  const activate = (locator) => (touch ? locator.tap() : locator.press("Enter"));
+  await page.locator("#scratch-films .scratch-film-reset:enabled").waitFor();
+  assert.equal((await reset.innerText()).trim(), locale === "zh" ? "还原" : "Reset");
+  await activate(reset);
+  await choices.first().waitFor();
+  assert.equal(await choices.count(), 2);
+  assert.equal(await revealed.count(), 0);
+  const savedReset = () => network.records.get(before.key)?.browsingData.scratchResetAt;
+  await until(savedReset, "The reset was not synced to this reading pass");
+  assert.equal(new Date(savedReset()).toISOString(), savedReset());
+  await page.reload();
+  await page.locator('.scratch-film-choices[aria-busy="false"]').waitFor();
+  assert.equal(await choices.count(), 2);
+  assert.deepEqual(await localProgress(page), before, "Reset must preserve the pass and its reading history");
+
+  const other = SCRATCH_FILMS[1 - index];
+  const otherTitle = locale === "zh" ? other.titleZh : other.titleEn;
+  await activate(choices.nth(1 - index));
+  await activate(direct);
+  await revealed.waitFor();
+  assert.equal(await revealed.getAttribute("aria-label"), otherTitle);
+  await page.reload();
+  await revealed.waitFor();
+  assert.equal(await revealed.getAttribute("aria-label"), otherTitle);
+  const after = await localProgress(page);
+  assert.equal(after.key, before.key);
+  assert.ok(after.ids.includes("film-" + other.id));
+  assert.ok(before.ids.every((id) => after.ids.includes(id)));
 }
 
 async function checkReader(browser, locale, touch) {
@@ -269,7 +307,7 @@ async function checkReader(browser, locale, touch) {
     } catch (error) {
       failures.push("A missing pass must not replace local progress. " + error.message.split("\n")[0]);
     }
-    await checkSurprise(page, locale, touch);
+    await checkSurprise(page, locale, touch, network);
     assert.deepEqual(network.unexpectedWrites, []);
     assert.deepEqual(failures, [], label);
     console.log("PASS", label);

@@ -2,7 +2,7 @@ import { archiveRequest } from "./archive-service";
 import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
 import type { RelatedLink } from "./data/site-settings";
-import { revealedScratchFilm } from "./data/scratch-films";
+import { openedScratchFilms } from "./data/scratch-films";
 import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
@@ -71,7 +71,6 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
     input;
   const images = new Set(periodImageReadIds);
   const articles = new Set(periodArticleReadIds);
-  const scratch = revealedScratchFilm(readSet);
   const film = vimeoUrl || zhihuVideoUrl || bilibiliVideoUrl;
 
   function absolute(value?: string) {
@@ -148,17 +147,13 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
           },
         ]
       : []),
-    ...(scratch
-      ? [
-          {
-            kind: "film",
-            id: scratch.id,
-            titleZh: scratch.titleZh,
-            titleEn: scratch.titleEn,
-            sourceUrl: absolute(scratch.url),
-          },
-        ]
-      : []),
+    ...openedScratchFilms(readSet).map((scratch) => ({
+      kind: "film",
+      id: scratch.id,
+      titleZh: scratch.titleZh,
+      titleEn: scratch.titleEn,
+      sourceUrl: absolute(scratch.url),
+    })),
   ];
 }
 

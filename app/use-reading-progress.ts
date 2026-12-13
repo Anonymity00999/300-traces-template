@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { archiveRequest } from "./archive-service";
+import { nextScratchTime } from "./data/scratch-films";
 import {
   cleanIds,
   cleanOpeningTimes,
+  cleanScratchResetAt,
   mergeOpeningTimes,
   recordOpening,
   type OpeningTimes,
@@ -28,6 +30,7 @@ const validPass = /^[A-Za-z0-9_-]{16,80}$/;
 const LEGACY_OWNER = "trace-archive-legacy-owner-v1";
 interface Progress {
   ids: string[];
+  scratchResetAt?: string;
   periodImageIds: string[];
   periodArticleIds: string[];
   readingTime: OpeningTimes;
@@ -37,6 +40,7 @@ function decode(input: { ids?: unknown; browsingData?: Partial<Progress>; readin
   const data = input.browsingData;
   return {
     ids: cleanIds(data?.ids ?? input.ids),
+    scratchResetAt: cleanScratchResetAt(data?.scratchResetAt),
     periodImageIds: cleanIds(data?.periodImageIds),
     periodArticleIds: cleanIds(data?.periodArticleIds),
     readingTime: cleanOpeningTimes(input.readingTime),
@@ -88,6 +92,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const [passport, setPassport] = useState("");
   const [readIds, setReadIds] = useState<string[]>([]);
   const [readingTime, setReadingTime] = useState<OpeningTimes>({});
+  const [scratchResetAt, setScratchResetAt] = useState<string>();
   const [periodImageReadIds, setPeriodImageReadIds] = useState<string[]>([]);
   const [periodArticleReadIds, setPeriodArticleReadIds] = useState<string[]>([]);
   const [syncState, setSyncState] = useState<SyncState>("local");
@@ -103,11 +108,14 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     localWrite(PASSPORT_KEY, key);
     setPassport(key);
     setReadIds(data.ids);
+    setScratchResetAt(data.scratchResetAt);
     setPeriodImageReadIds(data.periodImageIds);
     setPeriodArticleReadIds(data.periodArticleIds);
     setReadingTime(data.readingTime);
   }, []);
   const merge = useCallback((data: Progress) => {
+    const reset = data.scratchResetAt;
+    if (reset) setScratchResetAt((old) => old && old > reset ? old : reset);
     setReadIds((ids) => combine(ids, data.ids));
     setPeriodImageReadIds((ids) => combine(ids, data.periodImageIds));
     setPeriodArticleReadIds((ids) => combine(ids, data.periodArticleIds));
@@ -162,8 +170,8 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
 
   // Persist immediately. Debounce network writes only, never the local snapshot.
   const browsingData = useMemo(
-    () => ({ ids: readIds, periodImageIds: periodImageReadIds, periodArticleIds: periodArticleReadIds }),
-    [readIds, periodImageReadIds, periodArticleReadIds],
+    () => ({ ids: readIds, periodImageIds: periodImageReadIds, periodArticleIds: periodArticleReadIds, scratchResetAt }),
+    [readIds, periodImageReadIds, periodArticleReadIds, scratchResetAt],
   );
   useEffect(() => {
     if (!passport) return;
@@ -191,7 +199,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     const snapshot = baseline?.key === passport ? baseline.snapshot : null;
     if (
       (snapshot?.found || registeredPass === passport) &&
-      !needsProgressSave({ ids: browsingData.ids, readingTime }, snapshot?.progress)
+      !needsProgressSave({ ...browsingData, readingTime }, snapshot?.progress)
     )
       return true;
     const current = session.current;
@@ -222,7 +230,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   useEffect(() => {
     if (!passport || baseline?.key !== passport) return;
     const { snapshot } = baseline;
-    const dirty = needsProgressSave({ ids: browsingData.ids, readingTime }, snapshot?.progress);
+    const dirty = needsProgressSave({ ...browsingData, readingTime }, snapshot?.progress);
     if (!dirty && snapshot) {
       setSyncState(snapshot.found || passport === registeredPass ? "synced" : "empty");
       return;
@@ -239,7 +247,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       void requestProgress(passport, payload)
         .then((saved) => {
           if (!active || current !== session.current) return;
-          if (dirty && needsProgressSave({ ids: browsingData.ids, readingTime }, saved.progress)) {
+          if (dirty && needsProgressSave({ ...browsingData, readingTime }, saved.progress)) {
             throw new Error("progress not acknowledged");
           }
           merge(saved.progress);
@@ -254,9 +262,8 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       window.clearTimeout(timer);
     };
   }, [passport, browsingData, readingTime, baseline, registeredPass, retry, merge]);
-  function mark(kind: ReadableKind, id: string, known = false) {
+  function mark(kind: ReadableKind, id: string, known = false, time = new Date().toISOString()) {
     const key = readableKey(kind, id);
-    const time = new Date().toISOString();
     setReadingTime((times) => recordOpening(times, key, time));
     if (known || readSet.has(key)) return;
     trigger("read");
@@ -278,6 +285,9 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     cancelRestore,
     ensurePass,
     confirmContributionPass,
+    scratchResetAt,
+    resetScratch: () => setScratchResetAt(nextScratchTime(readingTime, scratchResetAt)),
+    revealScratch: (id: string) => mark("film", id, false, nextScratchTime(readingTime, scratchResetAt)),
     markTraceRead: (trace: Trace) => mark("trace", traceId(trace), traceIsRead(readSet, trace)),
     markContentRead: (kind: Exclude<ReadableKind, "trace">, id: string) => mark(kind, id),
   };

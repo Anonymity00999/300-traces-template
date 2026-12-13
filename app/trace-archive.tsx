@@ -25,11 +25,34 @@ import { SecondarySection } from "./secondary-section";
 import { ReadingSummary } from "./reading-summary";
 import "./held-water.css";
 
+// Preserve the reader's text and punctuation. Only the line breaks adapt.
+const passageLines = [
+  ["爱是恒久忍耐，", "又有恩慈；"],
+  ["爱是不嫉妒；", "爱是不自夸，", "不张狂，"],
+  ["不做害羞的事，", "不求自己的益处，"],
+  ["不轻易发怒，", "不计算人的恶，"],
+  ["不喜欢不义，", "只喜欢真理；"],
+  ["凡事包容，", "凡事相信，", "凡事盼望，", "凡事忍耐。"],
+];
+
 function ClosingPassage() {
   return (
-    <blockquote id="love-passage" className="love-passage" lang="zh-CN">
-      <p>爱是恒久忍耐，又有恩慈；爱是不嫉妒；爱是不自夸，不张狂，不做害羞的事，不求自己的益处，不轻易发怒，不计算人的恶，不喜欢不义，只喜欢真理；凡事包容，凡事相信，凡事盼望，凡事忍耐。爱是永不止息。</p>
-    </blockquote>
+    <figure id="love-passage" className="love-passage" lang="zh-CN">
+      <svg className="love-horizon" viewBox="0 0 180 46" aria-hidden="true" fill="none">
+        <circle cx="90" cy="13" r="8.5" fill="#b16d43" />
+        <g stroke="currentColor" strokeLinecap="round">
+          <path d="M1 25 Q33 24 62 25 T114 25 T179 25" opacity=".55" />
+          <path d="M37 29 Q53 28 67 29 M77 29 Q88 28 104 29 M111 29 H139" />
+          <path d="M60 33 H82 M89 33 H119 M72 37 H101 M87 41 H94" opacity=".68" />
+        </g>
+      </svg>
+      <blockquote>
+        {passageLines.map(line => (
+          <p key={line[0]}>{line.map(phrase => <span key={phrase}>{phrase}</span>)}</p>
+        ))}
+        <p className="love-closing">爱是永不止息。</p>
+      </blockquote>
+    </figure>
   );
 }
 
@@ -63,6 +86,9 @@ export function TraceArchive() {
     confirmContributionPass,
     markTraceRead,
     markContentRead,
+    scratchResetAt,
+    resetScratch,
+    revealScratch,
   } = useReadingProgress(triggerTimeGesture);
   // A direct link can open the Chinese passage without changing the saved language.
   const [openPassage] = useState(() => typeof window !== "undefined" && window.location.hash === "#love-passage");
@@ -134,7 +160,7 @@ export function TraceArchive() {
     setNotice,
     triggerTimeGesture,
   });
-  const openedScratchFilm = revealedScratchFilm(readSet);
+  const openedScratchFilm = revealedScratchFilm(readSet, readingTime, scratchResetAt);
   const [showContribution, setShowContribution] = useState(false);
   const labels = { locale, t };
 
@@ -297,7 +323,8 @@ export function TraceArchive() {
             locale={locale}
             revealedFilm={openedScratchFilm}
             ready={localStorageHydrated && syncReady}
-            onReveal={(id) => markContentRead("film", id)}
+            onReveal={revealScratch}
+            onReset={resetScratch}
           />
           {locale === "zh" && <ClosingPassage />}
           {!IS_MAINLAND_BUILD && locale === "en" && (

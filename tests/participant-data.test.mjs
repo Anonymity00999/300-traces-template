@@ -1,12 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cleanIds, cleanOpeningTimes, mergeOpeningTimes, recordOpening, ownLocalWitnesses, personalExport, personalExportMarkdown, personalExportFile, exportFormats } from '../app/participant-data.ts';
-import { revealedScratchFilm } from '../app/data/scratch-films.ts';
-test('scratch choice is restored from this pass and cannot show the other revealed film', () => {
+import { nextScratchTime, openedScratchFilms, revealedScratchFilm } from '../app/data/scratch-films.ts';
+test('legacy passes keep the first scratch choice until an explicit reset', () => {
   assert.equal(revealedScratchFilm(new Set()), undefined);
   assert.equal(revealedScratchFilm(new Set(['film-film-two']))?.id, 'film-two');
   assert.equal(revealedScratchFilm(new Set(['film-film-two','film-film-one']))?.id, 'film-two');
   assert.equal(revealedScratchFilm(new Set(['film-main'])), undefined);
+});
+test("a reset covers earlier films without erasing their openings or revealing a stale choice", () => {
+  const ids = new Set(["film-main", "film-film-two", "film-film-one"]);
+  const times = recordOpening({}, "film-film-two", "2026-03-19T08:00:00.000Z");
+  const reset = "2026-03-19T08:00:00.000Z";
+  assert.equal(revealedScratchFilm(ids, times, reset), undefined);
+  assert.deepEqual(openedScratchFilms(ids).map(f => f.id), ["film-two", "film-one"]);
+  const newer = recordOpening(times, "film-film-one", "2026-03-20T08:00:00.000Z");
+  assert.equal(revealedScratchFilm(ids, newer, reset)?.id, "film-one");
+  const both = recordOpening(newer, "film-film-two", "2026-03-21T08:00:00.000Z");
+  assert.equal(revealedScratchFilm(ids, both, reset)?.id, "film-two");
+  const again = nextScratchTime(both, reset);
+  assert.equal(revealedScratchFilm(ids, both, again), undefined);
+  assert.ok(nextScratchTime(both, again) > again);
 });
 test('personal archive has exactly four categories and strips operational/private fields', () => {
   const data = personalExport('test-code', [{ id:'a', kind:'trace', sourceUrl:'https://example.org/a', excerptZh:'not needed', metadata:'secret' }], {}, [{ id:'w', url:'https://example.org', contact:'private', participantKey:'secret', status:'pending', metadata:{} }]);

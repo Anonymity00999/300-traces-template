@@ -1,11 +1,12 @@
 import type { Trace } from "./data/trace-types";
 import type { OpeningTimes } from "./participant-data";
 
-type OpenedItems = { ids: readonly string[]; readingTime: OpeningTimes };
+type OpenedItems = { ids: readonly string[]; readingTime: OpeningTimes; scratchResetAt?: string };
 
 // Date-based draws rotate automatically, even when the visitor never reads
 // anything. Include them in the next genuine save without causing a write.
 export function needsProgressSave(local: OpenedItems, remote?: OpenedItems) {
+  if (local.scratchResetAt && local.scratchResetAt > (remote?.scratchResetAt ?? "")) return true;
   const saved = new Set(remote?.ids);
   if (local.ids.some((id) => !saved.has(id))) return true;
   return Object.entries(local.readingTime).some(([id, times]) => {

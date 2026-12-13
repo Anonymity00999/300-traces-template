@@ -13,7 +13,7 @@ import {
   vimeoUrl,
   bilibiliVideoUrl,
 } from "./reader-catalog";
-import { SCRATCH_FILMS_ENABLED, revealedScratchFilm } from "./data/scratch-films";
+import { SCRATCH_FILMS_ENABLED, SCRATCH_FILMS, openedScratchFilms } from "./data/scratch-films";
 export function ReadingSummary({
   t,
   locale,
@@ -32,10 +32,10 @@ export function ReadingSummary({
   syncState: SyncState;
 }) {
   const hasFilm = Boolean(vimeoUrl || bilibiliVideoUrl);
-  const filmTotal = Number(hasFilm) + Number(SCRATCH_FILMS_ENABLED);
+  const filmTotal = Number(hasFilm) + (SCRATCH_FILMS_ENABLED ? SCRATCH_FILMS.length : 0);
   const filmRead =
     Number(hasFilm && readSet.has(readableKey("film", "main"))) +
-    Number(SCRATCH_FILMS_ENABLED && Boolean(revealedScratchFilm(readSet)));
+    (SCRATCH_FILMS_ENABLED ? openedScratchFilms(readSet).length : 0);
   const counts = {
     idea: { total: 0, read: 0 },
     article: { total: 0, read: 0 },

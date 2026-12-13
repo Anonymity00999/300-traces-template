@@ -90,6 +90,38 @@ test("replayed and older progress do not write, but a later opening does", async
   assert.equal(result.readingTime.first.lastOpenedAt, last);
 });
 
+test("a scratch reset alone never creates a pass, and invalid reset times are ignored on input", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  const missing = await progress.read(key);
+  assert.deepEqual(await progress.save(key, { browsingData: { scratchResetAt: first } }), missing);
+  assert.equal(store.records.size, 0);
+  for (const scratchResetAt of ["bad", 42, new Date(Date.now() + 3600000).toISOString()]) {
+    const result = await progress.save(key, { browsingData: { ids: ["film-film-one"], scratchResetAt } });
+    assert.equal(Object.hasOwn(result.browsingData, "scratchResetAt"), false);
+  }
+});
+
+test("the most recent scratch reset survives concurrent saves, replays and legacy clients", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  await progress.save(key, { ids: ["film-film-one"], readingTime: { "film-film-one": opened(first) } });
+  await Promise.all([
+    progress.save(key, { browsingData: { scratchResetAt: last } }),
+    progress.save(key, { browsingData: { ids: ["trace-1"], scratchResetAt: first } }),
+  ]);
+  assert.equal(store.conflicts, 1);
+  const etag = store.records.get(path).etag;
+  await progress.save(key, { browsingData: { scratchResetAt: first } });
+  await progress.save(key, { browsingData: { scratchResetAt: last } });
+  assert.equal(store.records.get(path).etag, etag);
+  await progress.save(key, { ids: ["film-film-two"], readingTime: { "film-film-two": opened(last) } });
+  const result = await progress.read(key);
+  assert.equal(result.browsingData.scratchResetAt, last);
+  assert.deepEqual(result.ids, ["film-film-one", "trace-1", "film-film-two"]);
+  assert.deepEqual(result.readingTime, { "film-film-one": opened(first), "film-film-two": opened(last) });
+});
+
 test("a contribution-only pass is restorable even after retrying a partial first write", async () => {
   const store = memoryStore();
   let failRegistration = true;
@@ -200,6 +232,7 @@ test("invalid stored shapes, mismatched passes and absent ETags cannot be overwr
     { ids: ["original"], readingTime: { one: {} } },
     { userCode: "different-reading-pass", ids: ["original"] },
     { browsingData: { ids: ["original"], periodImageIds: "malformed" } },
+    { browsingData: { ids: ["original"], scratchResetAt: "invalid" } },
   ]) {
     const store = memoryStore();
     await store.create(path, value);

@@ -4,6 +4,13 @@ const validId = (value: unknown): value is string => typeof value === "string" &
 export function cleanIds(value: unknown): string[] {
   return Array.isArray(value) ? [...new Set(value.filter(validId))].slice(0, 2000) : [];
 }
+export function cleanScratchResetAt(value: unknown): string | undefined {
+  if (typeof value !== "string") return;
+  const at = Date.parse(value);
+  if (!Number.isFinite(at) || at < 0 || at > Date.now() + 300000) return;
+  const iso = new Date(at).toISOString();
+  return iso === value ? iso : undefined;
+}
 export function cleanOpeningTimes(value: unknown): OpeningTimes {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const result: OpeningTimes = {};

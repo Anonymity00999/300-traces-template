@@ -19,18 +19,42 @@ export function ScratchFilmEntrance({
   revealedFilm,
   ready,
   onReveal,
+  onReset,
 }: {
   locale: "zh" | "en";
   revealedFilm?: ScratchFilm;
   ready: boolean;
   onReveal: (id: string) => void;
+  onReset: () => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const revealedButton = useRef<HTMLButtonElement>(null);
+  const choices = useRef<HTMLDivElement>(null);
   const zh = locale === "zh";
-  useEffect(() => {
-    if (revealedFilm) revealedButton.current?.focus({ preventScroll: true });
-  }, [revealedFilm]);
+  const reset = () => {
+    const index = revealedFilm ? SCRATCH_FILMS.indexOf(revealedFilm) : selected;
+    setSelected(null);
+    // Before a reveal the canvas is only local. Resetting it needs no progress write.
+    if (revealedFilm) onReset();
+    requestAnimationFrame(() => choices.current?.querySelectorAll("button")[index ?? 0]?.focus());
+  };
+  const resetButton = (
+    <button className="scratch-film-reset" type="button" onClick={reset} disabled={!ready}>
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 4v6h6 M4 10a8.5 8.5 0 1 1 1.6 7.3" />
+      </svg>
+      {zh ? "还原" : "Reset"}
+    </button>
+  );
   if (!SCRATCH_FILMS_ENABLED || SCRATCH_FILMS.length !== 2) return null;
   return (
     <section id="scratch-films" className="scratch-film" aria-labelledby="scratch-film-title">
@@ -40,11 +64,14 @@ export function ScratchFilmEntrance({
         </h2>
       </div>
       {revealedFilm ? (
-        <div className="scratch-film-stage is-revealed">
-          <RevealedFilm film={revealedFilm} zh={zh} buttonRef={revealedButton} />
-        </div>
+        <>
+          <div className="scratch-film-stage is-revealed">
+            <RevealedFilm key={revealedFilm.id} film={revealedFilm} zh={zh} />
+          </div>
+          <div className="scratch-film-actions">{resetButton}</div>
+        </>
       ) : selected === null ? (
-        <div className="scratch-film-choices" aria-busy={!ready}>
+        <div ref={choices} className="scratch-film-choices" aria-busy={!ready}>
           {SCRATCH_FILMS.map((film, i) => (
             <button
               type="button"
@@ -63,10 +90,12 @@ export function ScratchFilmEntrance({
       ) : (
         <ScratchSurface
           key={SCRATCH_FILMS[selected].id}
-          film={SCRATCH_FILMS[selected]}
           locale={locale}
-          onBack={() => setSelected(null)}
-          onReveal={() => onReveal(SCRATCH_FILMS[selected].id)}
+          resetButton={resetButton}
+          onReveal={() => {
+            onReveal(SCRATCH_FILMS[selected].id);
+            setSelected(null);
+          }}
         />
       )}
     </section>
@@ -74,14 +103,12 @@ export function ScratchFilmEntrance({
 }
 
 function ScratchSurface({
-  film,
   locale,
-  onBack,
+  resetButton,
   onReveal,
 }: {
-  film: ScratchFilm;
   locale: "zh" | "en";
-  onBack: () => void;
+  resetButton: React.ReactNode;
   onReveal: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -90,25 +117,23 @@ function ScratchSurface({
   const keyboard = useRef<Point>({ x: 0.5, y: 0.5 });
   const opened = useRef(false);
   const lastSample = useRef(0);
-  const [revealed, setRevealed] = useState(false);
   const [armed, setArmed] = useState(false);
   const [noCanvas, setNoCanvas] = useState(false);
   const [coverage, setCoverage] = useState(0);
   const [keyboardCursor, setKeyboardCursor] = useState<Point | null>(null);
-  const revealButton = useRef<HTMLButtonElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
   const zh = locale === "zh";
 
   const reveal = () => {
     if (opened.current) return;
     opened.current = true;
     pointer.current = null;
-    setRevealed(true);
     onReveal();
   };
 
   useEffect(() => {
-    revealButton.current?.focus({ preventScroll: true });
-    if (revealed || !canvas.current) return;
+    startButton.current?.focus({ preventScroll: true });
+    if (!canvas.current) return;
     const renderer = createScratchSurface(canvas.current);
     surface.current = renderer;
     setNoCanvas(!renderer);
@@ -117,7 +142,7 @@ function ScratchSurface({
       surface.current = null;
       renderer?.dispose();
     };
-  }, [revealed]);
+  }, []);
 
   const measure = (force = false) => {
     if (!surface.current || opened.current) return;
@@ -170,7 +195,7 @@ function ScratchSurface({
     pointer.current = null;
     setArmed(false);
     setKeyboardCursor(null);
-    requestAnimationFrame(() => revealButton.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => startButton.current?.focus({ preventScroll: true }));
   };
 
   const key = (event: KeyboardEvent<HTMLCanvasElement>) => {
@@ -190,56 +215,50 @@ function ScratchSurface({
 
   return (
     <div>
-      <div className={`scratch-film-stage ${revealed ? "is-revealed" : ""}`}>
+      <div className="scratch-film-stage">
         <div className="scratch-film-glow" aria-hidden="true" />
-        {revealed ? (
-          <RevealedFilm film={film} zh={zh} buttonRef={revealButton} />
-        ) : (
-          <>
-            <canvas
-              ref={canvas}
-              tabIndex={armed ? 0 : -1}
-              role="group"
-              aria-label={zh ? "刮画表面" : "Scratch card"}
-              hidden={noCanvas}
-              aria-describedby={noCanvas ? undefined : "scratch-film-help"}
-              className={armed ? "is-armed" : ""}
-              onPointerDown={down}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={up}
-              onLostPointerCapture={up}
-              onBlur={() => {
-                if (pointer.current) measure(true);
-                pointer.current = null;
-              }}
-              onKeyDown={key}
-            />
-            {!armed && (
-              <button
-                ref={revealButton}
-                type="button"
-                className="scratch-film-start"
-                onClick={() => {
-                  if (noCanvas) return reveal();
-                  setArmed(true);
-                  requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
-                }}
-              >
-                {noCanvas ? (zh ? "直接揭晓" : "Reveal now") : (zh ? "开始刮开" : "Start scratching")}
-              </button>
-            )}
-            {keyboardCursor && (
-              <span
-                className="scratch-film-cursor"
-                aria-hidden="true"
-                style={{ left: `${keyboardCursor.x * 100}%`, top: `${keyboardCursor.y * 100}%` }}
-              />
-            )}
-          </>
+        <canvas
+          ref={canvas}
+          tabIndex={armed ? 0 : -1}
+          role="group"
+          aria-label={zh ? "刮画表面" : "Scratch card"}
+          hidden={noCanvas}
+          aria-describedby={noCanvas ? undefined : "scratch-film-help"}
+          className={armed ? "is-armed" : ""}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onLostPointerCapture={up}
+          onBlur={() => {
+            if (pointer.current) measure(true);
+            pointer.current = null;
+          }}
+          onKeyDown={key}
+        />
+        {!armed && (
+          <button
+            ref={startButton}
+            type="button"
+            className="scratch-film-start"
+            onClick={() => {
+              if (noCanvas) return reveal();
+              setArmed(true);
+              requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
+            }}
+          >
+            {noCanvas ? (zh ? "直接揭晓" : "Reveal now") : zh ? "开始刮开" : "Start scratching"}
+          </button>
+        )}
+        {keyboardCursor && (
+          <span
+            className="scratch-film-cursor"
+            aria-hidden="true"
+            style={{ left: `${keyboardCursor.x * 100}%`, top: `${keyboardCursor.y * 100}%` }}
+          />
         )}
       </div>
-      {!revealed && !noCanvas && (
+      {!noCanvas && (
         <>
           <p id="scratch-film-help" className="scratch-film-help">
             {armed
@@ -268,36 +287,25 @@ function ScratchSurface({
           </div>
         </>
       )}
-      {!revealed && (
-        <div className="scratch-film-actions">
-          {armed && (
-            <button type="button" onClick={rest}>
-              {zh ? "暂时放下" : "Take a break"}
-            </button>
-          )}
-          <button type="button" onClick={onBack}>
-            {zh ? "回到两面" : "Back to both cards"}
+      <div className="scratch-film-actions">
+        {armed && (
+          <button type="button" onClick={rest}>
+            {zh ? "暂时放下" : "Take a break"}
           </button>
-        </div>
-      )}
+        )}
+        {resetButton}
+      </div>
     </div>
   );
 }
 
-function RevealedFilm({
-  film,
-  zh,
-  buttonRef,
-}: {
-  film: ScratchFilm;
-  zh: boolean;
-  buttonRef: React.RefObject<HTMLButtonElement | null>;
-}) {
+function RevealedFilm({ film, zh }: { film: ScratchFilm; zh: boolean }) {
   const url = safeBilibiliVideoUrl(film.url);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const region = useRef<HTMLDivElement>(null);
   useEffect(() => {
     (buttonRef.current || region.current)?.focus({ preventScroll: true });
-  }, [buttonRef]);
+  }, []);
   return (
     <div
       className="scratch-film-reveal"

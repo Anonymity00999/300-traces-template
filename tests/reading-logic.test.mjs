@@ -13,6 +13,8 @@ test("only new openings and changed times require a save, not passive draws or r
   const first = "2026-03-16T09:00:00.000Z";
   const last = "2026-03-17T09:00:00.000Z";
   const remote = { ids: ["a","b"], readingTime: { a: { firstOpenedAt: first, lastOpenedAt: last } } };
+  assert.equal(needsProgressSave({ ...remote, scratchResetAt: last }, remote), true);
+  assert.equal(needsProgressSave({ ...remote, scratchResetAt: first }, { ...remote, scratchResetAt: last }), false);
   assert.equal(needsProgressSave({ ...remote, ids: ["b","a"] }, remote), false);
   assert.equal(needsProgressSave({ ...empty, ids: ["a"] }, remote), false);
   assert.equal(needsProgressSave({ ...empty, ids: ["c"] }, remote), true);
