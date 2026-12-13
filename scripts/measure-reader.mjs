@@ -1,3 +1,4 @@
+import { checkProfile } from "./check-delivery.mjs";
 // Local, manual benchmark for a static reader build. All API calls are simulated.
 // Node 24 and the Playwright dependency from npm ci are required.
 import { createServer } from "node:http";
@@ -18,6 +19,7 @@ const {
     help: { type: "boolean", short: "h" },
     chromium: { type: "boolean" },
     save: { type: "boolean" },
+    gate: { type: "boolean" },
     compare: { type: "string" },
     runs: { type: "string", default: "3" },
     mobile: { type: "boolean" },
@@ -31,6 +33,7 @@ Run npm ci and npm run build in the repository first. Node 24 is required.
   --runs=3          Repeat each device profile 1–9 times.
   --mobile          Only test the 390 × 844 mobile view.
   --chromium        Use Playwright's locally installed Chromium instead of Chrome.
+  --gate            Require three or more runs on both profiles and check the budgets.
   --save            Save a JSON report in a new OS temporary directory.
   --compare=FILE    Compare with a previous JSON report using the same settings.
 
@@ -44,6 +47,7 @@ Use the first run's printed JSON path for --compare. Reports contain no audience
 const count = Number(opts.runs);
 assert(Number.isInteger(count) && count >= 1 && count <= 9, "Use --runs=1 through --runs=9");
 assert(/^[a-zA-Z0-9_-]+$/.test(label), "Choose a short alphanumeric label");
+if (opts.gate) assert.ok(count >= 3 && !opts.mobile, "Check all profiles at least three times");
 const root = await realpath(dist);
 const release = JSON.parse(await readFile(join(root, "version.json"), "utf8")).releaseId;
 const { chromium } = await import("playwright");
@@ -616,6 +620,7 @@ try {
       console.log("Delta", device, JSON.stringify(diff));
     }
   }
+  if (opts.gate) for (const {device} of profiles) checkProfile(device, report.summary[device]);
   if (opts.save) {
     const output = await mkdtemp(join(tmpdir(), "reader-measure-"));
     await writeFile(join(output, label + ".json"), JSON.stringify(report, null, 2) + "\n");

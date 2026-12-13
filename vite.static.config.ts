@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { coverSources } from "./app/reader-images";
 import { TITLE_TRANSLATIONS } from "./app/data/title-translations";
+import { readerOffline } from "./build/reader-offline";
 import { releaseManifestPlugin } from "./build/release-manifest";
 
 function archiveData() {
@@ -30,14 +31,14 @@ function archiveData() {
 }
 
 // Some in-app browsers keep a previously fetched code-split chunk even after
-// the HTML has revalidated. Make every public asset path carry a small source
-// fingerprint, so a new reading release cannot be held back by an older chunk.
+// the HTML has revalidated. Keep the release suffix on reader code. Stable
+// library chunks keep their own content hashes across unrelated editions.
 import { releaseIdentity } from "./build/release-files";
 const assetRelease = releaseIdentity(import.meta.dirname).sourceHash.slice(0, 10);
 
 export default defineConfig({
   plugins: [
-    react(), archiveData(), releaseManifestPlugin("global"),
+    react(), archiveData(), releaseManifestPlugin("global"), readerOffline(),
     {
       name: "preload-reader-cover",
       transformIndexHtml(_html, { filename }) {
@@ -63,7 +64,11 @@ export default defineConfig({
       },
       output: {
         entryFileNames: `assets/[name]-[hash]-${assetRelease}.js`,
-        chunkFileNames: `assets/[name]-[hash]-${assetRelease}.js`,
+        chunkFileNames(chunk) {
+          return ["react", "translations", "rolldown-runtime"].includes(chunk.name)
+            ? "assets/[name]-[hash].js"
+            : `assets/[name]-[hash]-${assetRelease}.js`;
+        },
         assetFileNames: `assets/[name]-[hash]-${assetRelease}[extname]`,
         manualChunks(id) {
           // Keep both translation tables together, separate from the reader UI.

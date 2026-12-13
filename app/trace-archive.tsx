@@ -16,6 +16,7 @@ import { filmForLocale, type FilmRoute } from "./media";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
 import { formatPeriodDate, initialReaderLocale } from "./reader-labels";
 import { StartupClock, TimeEchoView, RiverLayer, useReaderClock } from "./reader-clock";
+import { dayLight, riverDepth } from "./water-light";
 import { useArchiveData } from "./use-archive-data";
 import { useReadingProgress } from "./use-reading-progress";
 import { useFeedback } from "./use-feedback";
@@ -154,6 +155,7 @@ export function TraceArchive() {
       ? INITIAL_PERIOD_DATE
       : contributionDateFromLocation(window.location.search) || INITIAL_PERIOD_DATE,
   );
+  const depth = useMemo(() => riverDepth(allTraces, readSet), [allTraces, readSet]);
   const [cinemaMode, setCinemaMode] = useState(false);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -218,6 +220,7 @@ export function TraceArchive() {
         style={
           {
             ...(atmosphere.image ? { "--archive-image": `url(${atmosphere.image})` } : {}),
+            ...dayLight(periodDate),
             "--archive-image-opacity": String(siteSettings.backgroundOpacity ?? 0.15),
           } as CSSProperties
         }
@@ -261,7 +264,7 @@ export function TraceArchive() {
               <SpatialGlass locale={locale} />
             </div>
           </section>
-          <RiverLayer text={t} locale={locale} authors={riverAuthors} />
+          <RiverLayer text={t} locale={locale} authors={riverAuthors} depth={depth} />
           <ReadingSummary
             {...labels}
             {...{ allTraces, publicEventEntries, relatedLinks, readSet, syncState }}

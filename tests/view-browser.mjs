@@ -1,3 +1,4 @@
+import { appearance, checkAppearance } from "./visual-contract.mjs";
 // Run from a clean build: node tests/view-browser.mjs [dist] [optional comparison dist]
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -203,6 +204,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     await page.locator(".archive-shell.is-ready").waitFor();
     await page.locator(".period-image-primary img").waitFor();
     await page.evaluate(() => document.fonts.ready);
+    if (checkCurrent && !process.env.VIEW_WIDTHS) checkAppearance(await appearance(page),width,locale);
     const zh = locale === "zh";
     if (zh && checkCurrent) await checkGlass(page);
     const header = page.locator(".header-tools");

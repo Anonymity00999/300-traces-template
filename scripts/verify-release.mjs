@@ -1,3 +1,4 @@
+import { checkBuild } from "./check-delivery.mjs";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -23,3 +24,5 @@ console.log(
   Object.keys(sourceFiles).length,
   "files",
 );
+
+checkBuild(dist);

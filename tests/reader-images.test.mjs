@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { PERIOD_IMAGES } from "../app/data/period-images.ts";
 import images from "../app/data/reader-images.json" with {type:"json"};
@@ -47,9 +47,12 @@ test("both cover crops retain their aspect ratio and stay within the first-view 
   assert.ok(photos.reduce((sum, p) => sum + p.bytes,0) / photos.length < 110 * 1024);
 });
 
-test("immutable browser caching is confined to content-addressed reader images", () => {
+test("immutable caching is confined to versioned assets, never the worker or the API", () => {
   const config = JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url)));
   const cached = config.headers.filter(rule =>
     rule.headers.some(h => h.key.toLowerCase() === "cache-control" && h.value.includes("immutable")));
-  assert.deepEqual(cached.map(r=>r.source).sort(), ["/media/reader/:path*", "/period-images/reader/:path*"]);
+  assert.deepEqual(cached.map(r=>r.source).sort(), ["/assets/:path*", "/media/reader/:path*", "/period-images/reader/:path*"]);
+  const worker = config.headers.find(rule => rule.source === "/reader-sw.js");
+  assert.ok(worker.headers.some(h => h.key === "Cache-Control" && /no-cache/.test(h.value)));
+  assert.ok(!existsSync(new URL("../public/assets", import.meta.url)), "Reserve /assets for hashed build output");
 });

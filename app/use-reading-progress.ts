@@ -114,6 +114,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const [registeredPass, setRegisteredPass] = useState("");
   const syncReady = baseline?.key === passport;
   const [retry, setRetry] = useState(0);
+  const failures = useRef(0);
   const session = useRef(0);
   const activePass = useRef("");
   const restoreAttempt = useRef(0);
@@ -121,6 +122,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const load = useCallback((key: string, data: Progress) => {
     session.current++;
     activePass.current = key;
+    failures.current = 0;
     localWrite(PASSPORT_KEY, key);
     setPassport(key);
     setReadIds(data.ids);
@@ -249,7 +251,10 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   }, [passport, baseline, registeredPass, browsingData, readingTime, merge]);
 
   useEffect(() => {
-    const reconnect = () => setRetry((i) => i + 1);
+    const reconnect = () => {
+      failures.current = 0;
+      setRetry((i) => i + 1);
+    };
     const resume = () => {
       if (document.visibilityState === "visible" && syncState === "waiting") reconnect();
     };
@@ -260,15 +265,29 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       document.removeEventListener("visibilitychange", resume);
     };
   }, [syncState]);
+  // Connectivity often returns before the API can acknowledge a write.
+  // Retry a few times while the reader is visible, even if the browser never
+  // dispatches another online event. No timers run while offline or hidden.
+  useEffect(() => {
+    if (syncState !== "waiting" || !navigator.onLine || document.hidden || failures.current >= 4) return;
+    const timer = window.setTimeout(() => {
+      if (document.hidden || !navigator.onLine) return;
+      failures.current++;
+      setRetry((i) => i + 1);
+    }, 2500 * 2 ** failures.current);
+    return () => window.clearTimeout(timer);
+  }, [passport, syncState]);
+
   useEffect(() => {
     if (!passport || baseline?.key !== passport) return;
     const { snapshot } = baseline;
     const dirty = needsProgressSave({ ...browsingData, readingTime }, snapshot?.progress);
     if (!dirty && snapshot) {
+      failures.current = 0;
       setSyncState(snapshot.found || passport === registeredPass ? "synced" : "empty");
       return;
     }
-    if (!dirty && !retry) {
+    if (!navigator.onLine || (!dirty && !retry)) {
       setSyncState("waiting");
       return;
     }

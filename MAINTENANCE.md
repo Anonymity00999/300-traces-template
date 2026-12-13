@@ -2,6 +2,8 @@
 
 [日常维护与故障处理](docs/operations.md) · [图片预处理](scripts/prepare-images.mjs) · [本地冷启动测速](scripts/measure-reader.mjs)
 
+[离线阅读、网络分发及发布检查](docs/operations.md#离线阅读和重新联网) · [独立加密备份与恢复演练](docs/private-backup.md)
+
 ## 日常入口
 
 在含有 `package.json` 的目录中操作。使用 Node.js 24.x。前两个命令可直接运行，默认只读，不访问远端。
@@ -13,7 +15,7 @@
 | 修改后更新清单中的统计与视频字段 | `node scripts/maintain.mjs --refresh` |
 | 核对清单与代码，发现不一致时报错 | `node scripts/maintain.mjs --check` |
 | 在本机试改页面 | 首次安装用 `npm ci`，然后 `npm run dev` |
-| 发布前依次验证内容、编译、交互和浏览器布局 | `npm run test:release` |
+| 发布前验证内容、编译、交互、离线、视觉、无障碍和性能 | `npm run test:release` |
 
 `--refresh` 只合并可计算的字段。挑选公开文件、复核来源和许可、维护 `publicAssetFiles` 仍需逐项处理。统计可播放数量时检查链接配置，外站的实际可用性需要另测。更改后审阅差异，避免把无关资料放进 `public/`。
 

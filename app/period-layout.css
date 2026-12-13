@@ -46,7 +46,7 @@
   background: #25455412;
 }
 .held-water .period-section .period-timeline button.is-active {
-  background: #254554;
+  background: var(--day-ink, #254554);
   color: #fffefa;
 }
 .held-water .period-section .period-timeline button:focus-visible {

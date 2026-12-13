@@ -197,6 +197,18 @@ function RiverSurface() {
       <path d="M-5 126 Q114 93 279 115 T590 110 T910 100" />
       <path d="M-5 137 Q114 96 279 120 T590 117 T910 106" />
       <path d="M-5 108 Q167 143 308 118 T610 119 T909 107" />
+      <g className="river-eddy river-eddy-near">
+        <path d="M74 113 C35 124 138 138 217 125 S181 113 142 117" />
+        <path d="M84 114 C17 134 256 135 235 118 M118 123 Q151 129 189 121" />
+      </g>
+      <g className="river-eddy river-eddy-far">
+        <path d="M553 29 C642 4 877 14 810 31 S600 36 643 25" />
+        <path d="M592 27 C720 5 867 21 765 33 M644 28 Q674 19 739 26" />
+      </g>
+      <g className="river-eddy river-eddy-deep">
+        <path d="M284 19 Q403 38 481 16 M415 119 Q548 94 669 120 T912 117" />
+        <path d="M251 19 Q403 34 472 16 M421 122 Q542 96 665 122 T912 119" />
+      </g>
     </svg>
   );
 }
@@ -205,10 +217,12 @@ export function RiverLayer({
   text,
   authors,
   locale,
+  depth,
 }: {
   text: Record<string, string>;
   authors: string[];
   locale: Locale;
+  depth: number;
 }) {
   const [paused, setPaused] = useState(false);
   const pauseLabel =
@@ -240,6 +254,7 @@ export function RiverLayer({
       {authors.length ? (
         <div
           className={`river-stage ${paused ? "is-paused" : ""}`}
+          style={{ "--river-depth": depth.toFixed(3) } as CSSProperties}
           tabIndex={0}
           role="region"
           aria-label={text.riverHeading}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import "./period-layout.css";
 import { readerPhotos } from "./reader-images";
+import { shouldWaitForPhoto } from "./reader-delivery";
 import type { PublicContribution } from "./contribution-logic";
 import { ContributionLayer } from "./contributions";
 import { ARCHIVE_CONFIG } from "./data/archive-config";
@@ -122,6 +123,17 @@ function Photograph({ image, locale, t, onOpen, onSeen }: PhotoProps) {
   const [url, setUrl] = useState(preview?.url ?? image.imageUrl);
   const failed = state === "failed";
   const element = useRef<HTMLImageElement>(null);
+  const [nearby, setNearby] = useState(() => !shouldWaitForPhoto());
+  useEffect(() => {
+    if (nearby || !element.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setNearby(true);
+    }, { rootMargin: "320px 0px" });
+    observer.observe(element.current);
+    return () => observer.disconnect();
+  }, [nearby]);
   // Only count a successfully loaded photograph once it reaches the viewport.
   // Opening the source remains a separate, explicit action.
   useEffect(() => {
@@ -158,13 +170,13 @@ function Photograph({ image, locale, t, onOpen, onSeen }: PhotoProps) {
         >
           <img
             ref={element}
-            src={url}
+            src={nearby ? url : undefined}
             alt={alt}
             width={preview?.width}
             height={preview?.height}
             hidden={failed}
-            // Prepare only this draw behind the high-priority cover. Native
-            // lazy loading starts too late when the reader scrolls past the clock.
+            // Once eligible, start the selected rendition immediately. The
+            // visible-only observer remains separate from the preload margin.
             loading="eager"
             fetchPriority="low"
             decoding="async"

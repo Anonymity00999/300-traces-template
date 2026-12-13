@@ -16,7 +16,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "release:check": "npm run validate:content && npm test && npm run build && npm run verify:release",
     "test:browser": "node scripts/verify-browser.mjs",
-    "test:release": "npm run release:check && npm run test:browser"
+    "test:performance": "node scripts/measure-reader.mjs dist release --runs=3 --gate",
+    "test:release": "npm run release:check && npm run test:browser && npm run test:performance"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.0",

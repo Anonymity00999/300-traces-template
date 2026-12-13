@@ -129,7 +129,7 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water .river-stage { min-height:140px; border:0; border-radius:0; background:linear-gradient(176deg,transparent 2%,#d6dedf63 42%,#e9eeee80 67%,transparent 98%); box-shadow:none; }
 .held-water .river-stage::before,.held-water .river-stage::after { display:none; }
 .held-water .river-glint { opacity:.14; animation-duration:28s; }
-.held-water .river-name-track { animation-duration:320s; }
+.held-water .river-name-track { min-height:inherit; align-items:center; animation-duration:320s; }
 .held-water .river-name-set { gap:32px; padding:52px 16px 44px; }
 .held-water .river-name { color:#4c5255; font:400 13px/1.6 var(--held-sans); border:0; background:none; opacity:1; padding:5px 0; }
 .held-water .river-name:nth-child(3n) { font-size:13px; opacity:.78; --river-rise:-8px; --river-tilt:0deg; }
@@ -172,7 +172,21 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water :is(.period-section,.encounter-section,.period-sound-layer) { position:relative; isolation:isolate; }
 .held-water :is(.period-section,.encounter-section,.period-sound-layer)::before { content:""; position:absolute; z-index:-1; pointer-events:none; inset:-44px -16px -40px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); }
 .held-water .period-section { border-top-color:transparent; }
-.held-water .period-section::before { background:radial-gradient(ellipse 78% 530px at 80% 400px,#d4ddde70,transparent 100%); }
+.held-water .period-section::before {
+  /* Move the pool of light under the selected date, behind the original photograph. */
+  height: min(100%, 930px);
+  color: var(--day-wash, transparent);
+  background:
+    radial-gradient(ellipse 36% 50%, currentColor, transparent) no-repeat
+      calc(100% - var(--day-axis, 50%)) 0 / 200% 490px,
+    radial-gradient(ellipse 78% 530px at 80% 400px, #d4ddde70, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .held-water .period-section::before { transition: color .48s ease, background-position .48s ease; }
+}
+@media (forced-colors: active) {
+  .held-water .period-section::before { display: none; }
+}
 .held-water .encounter-section { border-top-color:transparent; }
 .held-water .encounter-section::before { background:radial-gradient(ellipse at 36% 46%,#f3eee5d6 4%,#ebe3d875 48%,transparent 76%); }
 .held-water .period-sound-layer { border-top-color:transparent; }
@@ -538,6 +552,7 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   isolation: isolate;
   min-height: 148px;
   background:
+    radial-gradient(ellipse 48% 53% at var(--day-axis, 50%) 48%, var(--day-wash, transparent), transparent),
     radial-gradient(ellipse 70% 53% at 23% 46%, #c5d5d580, transparent),
     radial-gradient(ellipse 65% 61% at 76% 54%, #d1d4c096, transparent),
     linear-gradient(178deg, transparent 6%, #dfe6df6b 45%, #e5e8df63 74%, transparent 96%);
@@ -558,6 +573,19 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
 .held-water .river-surface path:nth-child(even) {
   stroke: #fffef1c4;
   stroke-width: 1.15px;
+}
+.held-water .river-eddy {
+  stroke: var(--day-ink, #254554);
+  stroke-linecap: round;
+}
+/* The separate wakes deepen at overlapping rates, never underlining a name. */
+.held-water .river-eddy-near { opacity: min(.72, calc(3 * var(--river-depth))); }
+.held-water .river-eddy-far { opacity: clamp(0, calc(1.5 * var(--river-depth) - .28), .7); }
+.held-water .river-eddy-deep { opacity: max(0, calc(1.2 * var(--river-depth) - .52)); }
+@media (prefers-reduced-motion: no-preference) {
+  .held-water .river-stage:not(.is-paused):not(:focus-visible) .river-eddy {
+    transition: opacity .9s ease-out;
+  }
 }
 .held-water .river-glint {
   top: 18%;
