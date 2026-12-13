@@ -150,7 +150,15 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water .progress-track { height:3px; background:#dadbd9; margin-top:28px; }
 .held-water .progress-track span { background:#838683; }
 .held-water .progress-meta { color:var(--muted); font-size:11px; }
-.held-water .progress-scope { color:var(--muted); font-size:12px; line-height:1.7; }
+.held-water .progress-scope {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 400 max(14px, 0.875rem)/1.7 var(--held-sans);
+  text-wrap: pretty;
+}
+@media (max-width: 480px) {
+  .held-water:lang(zh) .progress-scope { max-width: 19em; }
+}
 .held-water .type-progress-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:25px 28px; margin-top:30px; }
 .held-water .type-progress-label { display:flex; align-items:center; font:11px/1.5 var(--held-sans); }
 .held-water .type-count { margin-left:auto; }

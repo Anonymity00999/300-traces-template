@@ -36,7 +36,7 @@ async function isolate(context, origin, locale) {
       "/api/progress": { found: true, ids: [], readingTime: {} },
       "/api/contributions": { items: [] },
       "/api/community": { traces: [], guestbook: [], events: [], media: [] },
-      "/api/site-settings": { zh: { intro: "过期简介" }, en: { intro: "Stale intro" } },
+      "/api/site-settings": { zh: { intro: "过期简介", progressScope: "" }, en: { intro: "Stale intro", progressScope: "Stale notice" } },
     };
     return route.fulfill({ json: mocks[url.pathname] || {} });
   });
@@ -297,6 +297,12 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       assert.ok(await reference.isVisible());
     }
     async function checkIntro(language) {
+      if (checkCurrent) {
+        const notice = page.locator(".progress-section .progress-meta + .progress-scope");
+        assert.equal(await notice.innerText(), defaultPageCopy(language).progressScope);
+        assert.ok(await notice.isVisible());
+        assert.ok(await notice.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
+      }
       const intro = page.locator(".archive-title-field .intro-copy");
       assert.equal(await intro.innerText(), defaultPageCopy(language).intro);
       assert.ok(await intro.evaluate(p => p.scrollWidth <= p.clientWidth + 1 && p.scrollHeight <= p.clientHeight + 1));

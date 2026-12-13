@@ -63,11 +63,13 @@ test("both languages keep authored titles while old settings cannot reintroduce 
       "periodIntro",
       "periodSoundNote",
       "submitIntro",
-      "progressScope",
       "materialsSourceNote",
       "mediaIntro",
     ])
       assert.equal(t[k], "");
+    assert.equal(t.progressScope, resolvePageCopy(locale).progressScope, "Old settings must not replace the retention notice");
+    assert.match(t.progressScope, zh ? /计划自最后一次同步起保存一年。该期限尚未生效/ : /plan to keep.*one year after your last sync.*isn’t in effect yet/);
+    assert.match(t.passportIntro, zh ? /清除浏览器数据.*未同步/ : /clear your browser data.*hasn’t synced/);
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
     if (zh) {
       assert.equal(t.intro, "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的村友，汇总了 Ta 们在知乎主页上的发言。");
