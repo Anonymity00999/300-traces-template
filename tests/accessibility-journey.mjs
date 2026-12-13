@@ -22,9 +22,16 @@ try {
     await page.route("**/api/**", (r) =>
       r.fulfill({ status: 200, contentType: "application/json", body: '{"ids":[],"items":[]}' }),
     );
+    const loading = page.locator(".media-frame .film-loading[role=status]");
+    async function checkLoading(message) {
+      await loading.waitFor({ state: "visible", timeout: 4000 });
+      assert.equal(await loading.textContent(), message);
+      assert.equal(await loading.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+    }
     let vimeoRequests = 0;
-    await page.route("https://player.vimeo.com/**", (r) => {
+    await page.route("https://player.vimeo.com/**", async (r) => {
       vimeoRequests++;
+      await checkLoading("Loading the film… This may take a moment.");
       return r.fulfill({
         status: 200,
         contentType: "text/html",
@@ -32,7 +39,8 @@ try {
       });
     });
     const biliRequests = [];
-    await page.route("https://player.bilibili.com/**", (route) => {
+    await page.route("https://player.bilibili.com/**", async (route) => {
+      await checkLoading("视频较长，加载中……");
       biliRequests.push(new URL(route.request().url()));
       return route.fulfill({ contentType: "text/html", body: "<title>Embedded film</title><main>Film</main>" });
     });
@@ -46,6 +54,7 @@ try {
       const target = zh ? MAIN_BILIBILI_URL : MAIN_VIMEO_URL;
       await page.locator(".header-tools").getByRole("button", { name: zh ? "EN" : "中文", exact: true }).waitFor();
       assert.equal(await player.count(), 0, "Changing language never launches another player");
+      assert.equal(await loading.count(), 0);
       if (!target) {
         assert.equal(await source.count(), 0);
         assert.equal(await poster.count(), 0);
@@ -76,6 +85,7 @@ try {
       else await poster.press("Enter");
       await player.waitFor({ state: "visible" });
       await page.frameLocator(".media-frame iframe").locator("main").waitFor();
+      await loading.waitFor({ state: "detached" });
       const film = new URL(MAIN_BILIBILI_URL);
       const embedded = biliRequests[0];
       assert.equal(embedded.pathname, "/player.html");
@@ -116,6 +126,7 @@ try {
     assert.equal(await page.locator(".media-frame iframe").count(), 0);
     await page.locator(".film-play-poster").click();
     await page.waitForFunction(() => document.querySelector(".film-description-audio")?.paused === false);
+    assert.equal(await loading.count(), 0);
     const frame = new URL(await player.getAttribute("src"));
     assert.equal(frame.origin, "https://player.vimeo.com");
     assert.equal(frame.pathname, "/video" + new URL(MAIN_VIMEO_URL).pathname.replace(/\/$/, ""));

@@ -96,7 +96,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     vimeoLabel: "Vimeo 影像",
     zhihuLabel: "知乎视频备用入口",
     bilibiliLabel: "Bilibili 视频入口",
-    mediaLoading: "影像正在靠近…",
+    mediaLoading: "视频较长，加载中……",
     mediaUnavailable: "影像暂时无法播放。",
     mediaRetry: "再试一次",
     mediaOpen: "打开外部入口",
@@ -277,7 +277,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     vimeoLabel: "Film on Vimeo",
     zhihuLabel: "Alternative video on Zhihu",
     bilibiliLabel: "Film on Bilibili",
-    mediaLoading: "Loading the film…",
+    mediaLoading: "Loading the film… This may take a moment.",
     mediaUnavailable: "The film is unavailable right now.",
     mediaRetry: "Try again",
     mediaOpen: "Open video",
@@ -528,7 +528,7 @@ const previousEnglish = new Map<string, readonly string[]>([
   ["materialsArchitecture", ["Download architecture"]],
   ["materialsArtDirection", ["Download art-direction references"]],
   ["materialsData", ["Download complete archive data"]],
-  ["mediaLoading", ["The film is approaching…"]],
+  ["mediaLoading", ["The film is approaching…", "Loading the film…"]],
   ["mediaOpen", ["Open external entrance"]],
   ["mediaTitle", ["Moving-image entrance"]],
   ["met", ["Your reading traces"]],
@@ -584,6 +584,7 @@ export function resolvePageCopy(locale: CopyLocale, overrides?: EditableCopy): P
   const text = defaultPageCopy(locale);
   for (const [key, value] of Object.entries(overrides ?? {})) {
     if (typeof value !== "string" || (locale === "en" && previousEnglish.get(key)?.includes(value))) continue;
+    if (locale === "zh" && key === "mediaLoading" && value === "影像正在靠近…") continue;
     // A setting can only override a field that exists in this language.
     if (editableKeys.has(key) && key in text) text[key] = value;
   }

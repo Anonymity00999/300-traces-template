@@ -278,8 +278,8 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               onError={() => setFrameState("failed")}
             />
           )}
-          {route === "vimeo" && frameState === "loading" && (
-            <div className="media-status" role="status">{text.mediaLoading}</div>
+          {frameState === "loading" && text.mediaLoading && (
+            <div className="film-loading" role="status">{text.mediaLoading}</div>
           )}
           {frameState === "failed" && (
             <div className="media-failure" ref={status} tabIndex={-1} role="status">
@@ -304,7 +304,6 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               {frameState === "ready" && !expanded && <button type="button" onClick={() => { onCinemaModeChange(!cinemaMode); if (!cinemaMode) post("play"); }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
             </>}
             {route === "bilibili" && showPlayer && <>
-              {frameState === "loading" && <span role="status">{text.mediaLoading}</span>}
               <button type="button" onClick={startFilm}>
                 {zh ? "重新加载" : "Reload player"}
               </button>

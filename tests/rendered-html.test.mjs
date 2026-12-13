@@ -35,6 +35,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
       periodIntro: "retired",
       periodSoundNote: "retired",
       periodSoundOpen: "View source",
+      mediaLoading: zh ? "影像正在靠近…" : "Loading the film…",
       submitIntro: "legacy",
       progressScope: "old",
       intro: "old",
@@ -46,6 +47,8 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     assert.equal(t.submitTitle, zh ? "反馈" : "Feedback");
     assert.equal(t.secondaryTitle, zh ? "友情链接" : "Related links");
     assert.equal(t.periodSoundOpen, zh ? "穿梭" : "Open");
+    assert.equal(t.mediaLoading, zh ? "视频较长，加载中……" : "Loading the film… This may take a moment.");
+    assert.equal(resolvePageCopy(locale, { mediaLoading: "Custom" }).mediaLoading, "Custom");
     for (const k of ["periodEventOpen", "periodImageOpen"])
       assert.equal(t[k], zh ? "穿梭" : "View source");
     assert.equal(t.open, zh ? "穿梭" : "Read original");
