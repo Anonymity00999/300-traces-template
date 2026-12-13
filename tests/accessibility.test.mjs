@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { captionAt, captionTime, parseSubtitles } from "../app/caption-logic.ts";
 import { audioDuration, periodAudioUrl, preferredFilmRoute, visibleSourceLabel, transcriptReadingText } from "../app/media.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
-import { MEDIA_ALTERNATIVES, mediaTextAssets } from "../app/data/media-alternatives.ts";
+import { MEDIA_ALTERNATIVES, mediaTextAssets, audioCaptionSource } from "../app/data/media-alternatives.ts";
 import { DEFAULT_READING_PREFERENCES, normalizeReadingPreferences, ordinaryEntryPreferences } from "../app/accessibility-logic.ts";
 import { descriptionSync, filmTime } from "../app/film-logic.ts";
 import { FILM_DESCRIPTION_CUES, FILM_DESCRIPTION_AUDIO } from "../app/data/film-description.ts";
@@ -313,4 +313,45 @@ test("described film has real paired sound assets and non-overlapping captions, 
     assert.ok(cues.every((c,i)=>c.end>c.start&&(!i||c.start>=cues[i-1].end)));
     assert.equal(cues.filter(c=>c.text.startsWith(locale==='zh'?'[音频描述]':'[Audio description]')).length,10);
   }
+});
+
+test("the player only offers CC for genuine timed pairs on playable items", () => {
+  const items = PERIOD_AUDIO.filter(entry => entry.status === "approved");
+  assert.ok(items.filter(entry => audioCaptionSource(entry.id)).length >= 8);
+  for (const item of items) {
+    const source = audioCaptionSource(item.id);
+    const alt = MEDIA_ALTERNATIVES[item.id];
+    if (item.playbackUrl) assert.ok(source, item.id);
+    if (alt.kind === "programme-summary" || !periodAudioUrl(item)) assert.equal(source, undefined);
+    if (!source) continue;
+    assert.ok(periodAudioUrl(item), item.id);
+    if (source.kind === "files") {
+      const [zh, en] = [source.zh, source.en].map(path => {
+        assert.match(path, /^\/accessibility\/transcripts\/[\w.-]+\.srt$/);
+        return parseSubtitles(fs.readFileSync(new URL("../public" + path, import.meta.url), "utf8"));
+      });
+      assert.ok(zh.length && zh.every(cue => cue.text.trim()));
+      assert.deepEqual(zh.map(x => [x.start, x.end]), en.map(x => [x.start, x.end]));
+    } else {
+      for (const [i, cue] of source.cues.entries()) {
+        assert.ok(cue.zh.trim() && cue.en.trim() && cue.end > cue.start);
+        assert.ok(cue.start >= (i ? source.cues[i - 1].end : 0));
+        assert.equal(captionAt(source.cues, cue.start), cue);
+      }
+    }
+  }
+});
+
+test("pronunciations and music use their own sound cues", () => {
+  for (const [slug, word] of [["finalduelle", "Finalduelle"], ["frequenzgang", "Frequenzgang"]]) {
+    const pair = audioCaptionSource("commons-de-" + slug + "-2026-03-22");
+    const cue = captionAt(pair.cues, 1);
+    assert.ok(cue.zh.includes(word) && cue.en.includes(word));
+    assert.equal(cue.end, 2.3);
+  }
+  const music = audioCaptionSource("john-philip-sousa-2026-03-21").cues;
+  assert.match(captionAt(music, 1).zh, /钢琴/);
+  assert.match(captionAt(music, 109).en, /high notes and low chords/);
+  assert.match(captionAt(music, 151).zh, /重音/);
+  assert.equal(captionAt(music, 154), undefined);
 });

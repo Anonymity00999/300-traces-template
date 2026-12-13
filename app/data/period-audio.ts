@@ -498,7 +498,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   {
     id: "john-philip-sousa-2026-03-21",
     creator: "John Philip Sousa · Gnissah · Wikimedia Commons",
-    adaptation: { zh: "音频格式转换", en: "Audio format converted" },
+    adaptation: { zh: "音频格式转换、钢琴演奏的中英声音描述", en: "Audio format converted, bilingual descriptions of the piano performance" },
     date: "2026-03-21",
     sourceDate: "2026-03-21",
     dateBasis: "publication",
@@ -570,7 +570,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   {
     id: "commons-de-finalduelle-2026-03-22",
     creator: "Jeuwre · Wikimedia Commons",
-    adaptation: { zh: "音频格式转换", en: "Audio format converted" },
+    adaptation: { zh: "音频格式转换、德语发音的中英文释义", en: "Audio format converted, Chinese and English glosses of the German word" },
     date: "2026-03-22",
     sourceDate: "2026-03-22",
     dateBasis: "publication",
@@ -591,7 +591,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   {
     id: "commons-de-frequenzgang-2026-03-22",
     creator: "Jeuwre · Wikimedia Commons",
-    adaptation: { zh: "音频格式转换", en: "Audio format converted" },
+    adaptation: { zh: "音频格式转换、德语发音的中英文释义", en: "Audio format converted, Chinese and English glosses of the German word" },
     date: "2026-03-22",
     sourceDate: "2026-03-22",
     dateBasis: "publication",

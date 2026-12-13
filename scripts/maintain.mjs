@@ -7,7 +7,7 @@ import { ARCHIVE_CONFIG } from "../app/data/archive-config.ts";
 import { PERIOD_EVENTS } from "../app/data/period-events.ts";
 import { PERIOD_IMAGES } from "../app/data/period-images.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
-import { MEDIA_ALTERNATIVES } from "../app/data/media-alternatives.ts";
+import { MEDIA_ALTERNATIVES, audioCaptionSource } from "../app/data/media-alternatives.ts";
 import { normalizeRelatedLinks } from "../app/data/site-settings.ts";
 import { periodAudioUrl } from "../app/media.ts";
 
@@ -34,6 +34,8 @@ function report() {
   const images = PERIOD_IMAGES.filter(approved);
   const audio = PERIOD_AUDIO.filter(approved);
   const playable = audio.filter(periodAudioUrl);
+  const captioned = playable.filter(item => audioCaptionSource(item.id));
+  const captionFiles = captioned.filter(item => audioCaptionSource(item.id).kind === "files");
   const localFiles = playable.filter(item => periodAudioUrl(item).startsWith("/")).length;
   const links = normalizeRelatedLinks(json("app/data/public-snapshot.json").settings.relatedLinks)
     .filter(item => item.enabled);
@@ -48,6 +50,7 @@ function report() {
     console.log(day.date, ...[day.events, day.images, day.sounds, day.playable].map(n => String(n).padStart(4)));
   console.log("合计", events.length + " 条事件，" + images.length + " 张图片，" + audio.length + " 条声音，" + playable.length + " 条可播放。");
 
+  console.log("中英同步字幕", captioned.length, "条，其中双语字幕文件", captionFiles.length, "条，发音或声音描述", captioned.length - captionFiles.length, "条。");
   const vimeo = videoLink(MAIN_VIMEO_URL, "主片 Vimeo", true);
   const bilibili = videoLink(MAIN_BILIBILI_URL, "主片 B 站");
   const urls = Object.fromEntries(SCRATCH_FILMS.map(film => [film.id, videoLink(film.url, film.id)]));
@@ -89,6 +92,9 @@ function report() {
       previewsHeldBack: PERIOD_AUDIO.filter(item => !approved(item) && MEDIA_ALTERNATIVES[item.id]?.kind === "event-preview").length,
     },
     accessibility: {
+      synchronizedAudioCount: captioned.length,
+      bilingualSubtitleFilePairs: captionFiles.length,
+      playableWithoutTimedCaptions: playable.length - captioned.length,
       externalSoundSummaryCount: audio.filter(item => MEDIA_ALTERNATIVES[item.id]?.kind === "programme-summary").length,
       fullBilingualHprCount: audio.filter(item => {
         const assets = MEDIA_ALTERNATIVES[item.id]?.localizedAssets;

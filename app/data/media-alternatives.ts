@@ -1,3 +1,8 @@
+export type AudioCue = { start: number; end: number; zh: string; en: string };
+export type AudioCaptionSource =
+  | { kind: "inline"; cues: readonly AudioCue[] }
+  | { kind: "files"; zh: string; en: string };
+
 export type MediaAlternative = {
   kind: "transcript" | "programme-summary" | "event-preview" | "sound-description" | "spoken-word" | "visual-description";
   sourceUrl: string;
@@ -7,6 +12,7 @@ export type MediaAlternative = {
   subtitlesUrl?: string;
   captionCoverage?: "narration-and-sound";
   captionSourceUrl?: string;
+  audioCues?: readonly AudioCue[];
   relatedText?: { url: string; titleZh: string; titleEn: string }[];
   localizedAssets?: Partial<Record<"zh" | "en", { transcriptUrl: string; subtitlesUrl: string }>>;
   textZh: string;
@@ -209,6 +215,20 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
     textEn: "Chan Yuk Ching introduces the ancient Chinese custom of ceremonially welcoming a cat into the household. Cats were valued for catching mice, and bringing one home could be treated as a ritual of respect. This episode considers the custom’s origins and meaning in everyday life and cultural tradition.",
   },
   "john-philip-sousa-2026-03-21": {
+    audioCues: [
+      { start: 0, end: 7.69, zh: "[钢琴独奏。几个重音反复响起，短暂停顿。]", en: "[Solo piano. A short, accented phrase repeats, then pauses.]" },
+      { start: 7.69, end: 23.7, zh: "[高音带出轻快的旋律，低音与和弦交替。]", en: "[High notes pick out a brisk tune over alternating bass notes and chords.]" },
+      { start: 23.7, end: 39.7, zh: "[同一段旋律再来一遍，以有力的和弦收尾。]", en: "[The melody repeats, closing with emphatic chords.]" },
+      { start: 39.7, end: 55.7, zh: "[旋律换了。几个明亮的高音在低音之间跳动。]", en: "[A new tune. Bright high notes skip between low chords.]" },
+      { start: 55.7, end: 71.7, zh: "[乐句重复，高音一层层落下。]", en: "[The phrase returns, the high notes stepping down.]" },
+      { start: 71.7, end: 87.7, zh: "[旋律转向中低音区，伴奏保持均匀的步点。]", en: "[The tune moves lower. The accompaniment keeps a steady marching pulse.]" },
+      { start: 87.7, end: 103.7, zh: "[这一段再次响起，和弦逐渐加重。]", en: "[The passage repeats with stronger accents on the chords.]" },
+      { start: 103.7, end: 111.69, zh: "[清亮的高音和低沉的和弦一问一答，稍停。]", en: "[Ringing high notes and low chords trade phrases. A brief pause.]" },
+      { start: 111.69, end: 127.7, zh: "[高音引出熟悉的旋律，和弦更密集。]", en: "[High notes lead back into a familiar tune, now with fuller chords.]" },
+      { start: 127.7, end: 135.69, zh: "[高低音再次交替，短暂停顿。]", en: "[High and low notes answer each other again, then pause.]" },
+      { start: 135.69, end: 149.7, zh: "[旋律再次响起，低音稳稳地向前推进。]", en: "[The tune returns over a steady bass pulse.]" },
+      { start: 149.7, end: 152.45, zh: "[几下短促的和弦，最后一个重音落下。]", en: "[Short chords and a final accented note.]" },
+    ],
     kind: "sound-description", sourceUrl: "https://commons.wikimedia.org/wiki/File:John_Philip_Sousa_-_Washington_Post_March_(1889).ogg", sourceLabel: "Gnissah · Wikimedia Commons · CC BY-SA 3.0", evidence: "audio-assisted-summary",
     textZh: "约2分33秒的钢琴进行曲。较高的旋律与较低的伴奏交织，节拍清晰，短小的乐句反复推进；没有歌唱或旁白。曲目为苏萨的《华盛顿邮报进行曲》，演奏者为Gnissah。",
     textEn: "An approximately 2-minute-33-second piano march. A higher melody interweaves with lower accompaniment, moving through repeated short phrases with a clear pulse. There is no singing or narration. The piece is Sousa’s The Washington Post March, performed by Gnissah.",
@@ -219,11 +239,17 @@ export const MEDIA_ALTERNATIVES: Record<string, MediaAlternative> = {
     textEn: "An approximately 8-minute-20-second soundscape recorded by Luisalvaz at the Estrella Roja terminal in Mexico City on 14 March 2026. Nearby and distant voices overlap with a steady traffic rumble; occasional voices come forward. Rolling and rattling become more prominent later. There is no single narrator.",
   },
   "commons-de-finalduelle-2026-03-22": {
+    audioCues: [
+      { start: 0, end: 2.3, zh: "Finalduelle（德语，决赛对决）", en: "Finalduelle (German for “final duels”)" },
+    ],
     kind: "spoken-word", language: "de", sourceUrl: "https://commons.wikimedia.org/wiki/File:De-Finalduelle.ogg", sourceLabel: "Jeuwre · Wikimedia Commons · CC BY-SA 4.0", evidence: "file-metadata",
     textZh: "德语发音：Finalduelle（决赛对决，复数）。Jeuwre录制的单个词语，约2.3秒。",
     textEn: "German pronunciation: Finalduelle (final duels, plural). A single word recorded by Jeuwre, approximately 2.3 seconds.",
   },
   "commons-de-frequenzgang-2026-03-22": {
+    audioCues: [
+      { start: 0, end: 2.3, zh: "Frequenzgang（德语，频率响应）", en: "Frequenzgang (German for “frequency response”)" },
+    ],
     kind: "spoken-word", language: "de", sourceUrl: "https://commons.wikimedia.org/wiki/File:De-Frequenzgang.ogg", sourceLabel: "Jeuwre · Wikimedia Commons · CC BY-SA 4.0", evidence: "file-metadata",
     textZh: "德语发音：Frequenzgang（频率响应）。Jeuwre录制的单个词语，约2.3秒。",
     textEn: "German pronunciation: Frequenzgang (frequency response). A single word recorded by Jeuwre, approximately 2.3 seconds.",
@@ -248,4 +274,15 @@ for (let index = 0; index < hprSummaries.length; index++) {
     },
     textZh: hprSummaries[index][0], textEn: hprSummaries[index][1],
   };
+}
+
+// Summaries and preview notes have no timing. Only expose a CC control for
+// paired files or explicit, time-bounded descriptions of the actual audio.
+export function audioCaptionSource(id: string): AudioCaptionSource | undefined {
+  const item = MEDIA_ALTERNATIVES[id];
+  if (!item || item.kind === "programme-summary" || item.kind === "event-preview") return;
+  if (item.audioCues?.length) return { kind: "inline", cues: item.audioCues };
+  const zh = item.localizedAssets?.zh?.subtitlesUrl;
+  const en = item.localizedAssets?.en?.subtitlesUrl;
+  if (zh && en && zh !== en) return { kind: "files", zh, en };
 }

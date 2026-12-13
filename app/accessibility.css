@@ -66,7 +66,87 @@ html :is(h2,h3)[tabindex="-1"] { scroll-margin-top:28px; }
 .held-water .media-entrance .media-frame { overflow:hidden; isolation:isolate; contain:layout paint; }
 .held-water .media-failure { background:#17333deb; color:#fffdf7; }
 .held-water .period-sound-card .media-text-alternative { grid-column:2/-1; }
-.audio-captions { grid-column:1/-1; min-height:3em; margin:0; padding:12px 16px; background:#173e4d; color:#fffdf7; font:16px/1.65 system-ui,sans-serif; text-wrap:pretty; }
+/* A quiet control by the sound, with text directly beneath the active card. */
+.audio-caption-start, .audio-caption-toggle {
+  display:inline-flex;
+  vertical-align:middle;
+  align-items:center;
+  gap:8px;
+  margin-inline-start:16px;
+  padding:6px 2px;
+  min-height:44px;
+  border:0;
+  background:none;
+  color:#254b4c;
+  font:500 14px/1.45 var(--archive-font-ui, system-ui);
+  cursor:pointer;
+}
+.audio-caption-start b, .audio-caption-toggle b {
+  border:1px solid currentColor;
+  padding:1px 4px;
+  font-size:12px;
+  line-height:1.2;
+  letter-spacing:.035em;
+  border-radius:3px;
+}
+.audio-caption-toggle[aria-pressed="true"] b { background:#194750; color:#fffdf7; }
+:is(.audio-caption-start,.audio-caption-toggle):hover { text-decoration:underline; text-underline-offset:4px; }
+.period-sound-continuity .audio-caption-toggle { margin:0; justify-self:start; }
+.period-sound-card :is(.audio-captions,.audio-summary) { grid-column:2/-1; }
+.audio-captions, .audio-summary {
+  min-width:0;
+  grid-column:1/-1;
+  overflow-wrap:anywhere;
+}
+.audio-captions {
+  padding:4px clamp(14px,2vw,24px) 18px;
+  background:#173e4d;
+  color:#fffdf7;
+  font:16px/1.55 system-ui,sans-serif;
+  text-wrap:pretty;
+}
+.audio-caption-bar, .audio-caption-issue {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 16px;
+  flex-wrap:wrap;
+}
+.audio-caption-bar {
+  font-size:.86em;
+  border-bottom:1px solid #ffffff42;
+  color:#d8e4e6;
+  margin-bottom:12px;
+}
+.audio-caption-bar select, .audio-caption-retry {
+  font:inherit;
+  color:inherit;
+  background:#173e4d;
+  min-width:44px;
+  min-height:44px;
+  max-width:100%;
+  border:0;
+  cursor:pointer;
+}
+.audio-caption-bar select { width:auto; padding-inline:6px; text-align:end; }
+.audio-caption-retry { text-decoration:underline; text-underline-offset:4px; }
+.audio-caption-bar select:focus-visible, .audio-caption-issue .audio-caption-retry:focus-visible {
+  outline:2px solid #fffdf7!important;
+  outline-offset:-3px!important;
+}
+.audio-captions > span[lang] { display:block; min-height:1.55em; }
+.audio-captions > span[lang] + span[lang] { margin-top:8px; color:#cfe5e9; }
+.audio-captions > span[lang=zh] { line-height:1.7; line-break:strict; }
+.audio-summary summary { min-height:44px; padding-block:10px; color:#254b4c; font:500 14px/1.6 system-ui,sans-serif; cursor:pointer; }
+.held-water .audio-summary p { margin:6px 0 14px; font-size:16px; line-height:1.7; max-width:65ch; }
+@media(max-width:580px) {
+  .held-water .period-sound-card :is(.audio-captions,.audio-summary) { grid-column:1/-1; }
+  .audio-caption-start, .audio-caption-toggle { margin-inline-start:10px; }
+}
+@media(forced-colors:active) {
+  .audio-caption-toggle[aria-pressed="true"] b { outline:2px solid Highlight; }
+  .audio-captions { border:1px solid CanvasText; }
+}
 .audio-captions-label { display:block; margin-bottom:5px; font-size:11px; color:#d8e4e6; }
 .film-captions { min-height:5em; padding:12px 16px; background:#17333deb; color:#fffdf7; font:16px/1.65 system-ui,sans-serif; white-space:pre-line; }
 .film-captions-toggle[aria-pressed="true"] { text-decoration:underline; text-underline-offset:5px; }
@@ -94,8 +174,6 @@ html[data-reading-size="larger"] :is(.film-captions,.audio-captions) { font-size
 .film-audio-status button { margin-inline-start:14px; min-height:44px; background:none; border:0; color:inherit; text-decoration:underline; }
 .film-described-standalone { display:grid; gap:10px; padding:14px 0; }
 .film-described-standalone audio { max-width:100%; width:100%; }
-.audio-caption-controls { grid-column:1/-1; }
-.audio-caption-controls>button { min-height:44px; min-width:28px; border:0; padding:8px 0; background:none; color:inherit; text-decoration:underline; text-underline-offset:5px; }
 .held-water .media-entrance.has-expanded-player { position:relative; z-index:2100!important; overflow:visible; transform:none; left:calc(50% - 50vw); }
 .film-viewport.is-expanded { position:fixed; inset:0; z-index:2200; display:flex; flex-direction:column; box-sizing:border-box; width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); background:#102a35; color:#fffdf7; overflow:auto; }
 .film-viewport.is-expanded:fullscreen { height:100%; }

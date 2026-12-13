@@ -64,6 +64,15 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 素材核对后才设为 `approved`。`candidate` 只影响列表展示，`public/` 文件仍可能直接访问，前端数据也可能随构建分发。未获授权的素材、授权凭证、密钥和参与者私密资料留在公开包之外。
 
+### 新增中英音频字幕
+
+节目卡片的「CC 带字幕播放」会打开中英双语字幕。正在播放时，用「CC 字幕」开关和语言菜单选择中文、English 或双语。无障碍模式下的全文与按时间定位仍可用。
+
+1. 确认音频版本、公开文字与翻译的使用范围。只有节目介绍时保留双语提要，不能拿介绍配上任意时间轴。
+2. 有逐句稿件时，把经过听校的中英 SRT 和 TXT 放在 `public/accessibility/transcripts/`，在 [声音替代文本](app/data/media-alternatives.ts) 按条目 ID 填写两种语言的 `localizedAssets`。两份字幕逐句对应起止时间，正文、来源、译文和署名分别保留。已有五期 HPR 可作格式参考。
+3. 对短发音或没有人声的材料，按实际声响填写 `audioCues`，使用秒为单位的开始、结束时间和双语文字。复听停顿、重复与结尾，在 [声音条目](app/data/period-audio.ts) 保留创作者、来源、许可与改动说明。
+4. 如有新文件，复核可公开范围并登记素材清单。执行 `node scripts/maintain.mjs --refresh` 和 `npm run test:release`，用实际音频抽查片头、拖动、跨日、双语切换和末尾。来源节目变更后重新校时。
+
 ## 前后端各改哪里
 
 | 需求 | 主要入口 | 改后检查 |

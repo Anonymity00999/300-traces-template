@@ -4,7 +4,11 @@ Episodes: Hacker Public Radio hpr4596–hpr4600, published 16–20 March 2026.
 
 Retrieved: 18 October 2026. Each `.txt` and `.srt` is the unmodified file linked by its official episode page at `https://hackerpublicradio.org/eps/hprNNNN/index.html`, via the source's `hub.hackerpublicradio.org/ccdn.php` download redirect. The episode intro identifies the licence as CC BY-SA; the archive's original media credits retain the CC BY-SA 4.0 link. Credit the episode's named host and Hacker Public Radio when reusing.
 
-These are English source transcripts, not human-verified transcriptions or Chinese translations. They are fetched from the same site origin only after the transcript disclosure is opened. No third-party transcription service or visitor tracking is involved.
+The English files are publisher transcripts. Each matching .zh.srt is a Chinese translation with the same cue boundaries. The five pairs contain 2,523 cues per language. No new word-by-word listening review is claimed. The player loads the same-origin captions on request. The transcript panel loads its own text on opening. No listener audio is sent to a transcription service.
+
+## Audio captions
+
+Use CC on an eligible sound card for simultaneous Chinese and English, or select either language. Two German single-word recordings by Jeuwre have timed bilingual glosses (CC BY-SA 4.0). The Washington Post March, performed on piano by Gnissah, has 12 descriptive cues (CC BY-SA 3.0). These short paired cues live in app/data/media-alternatives.ts. The recording sources, authors, licences and adaptation details are in Credits on each card.
 
 ## Main film narration and environmental sound
 
@@ -14,4 +18,4 @@ Sound review used the local film audio, waveform/silence analysis and AST AudioS
 
 Models, original audio, classifier results and private source-file paths are not deployed with the website. No paid transcription or third-party audio upload was used.
 
-The website's explicit Accessible reading switch must be on before these media alternatives or new caption controls appear. Publication descriptions and brief audio-assisted summaries are kept separately in `app/data/media-alternatives.ts`; they are not labelled as full transcripts.
+The film and full transcript panels remain opt-in accessibility features. Sound-card CC controls are available in ordinary reading mode. Publication descriptions and brief audio-assisted summaries are kept separately in `app/data/media-alternatives.ts`; they are not labelled as full transcripts.

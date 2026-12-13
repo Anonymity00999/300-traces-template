@@ -21,7 +21,7 @@ export function parseSubtitles(source: string): CaptionCue[] {
   return cues.sort((a, b) => a.start - b.start);
 }
 
-export function captionAt(cues: readonly CaptionCue[], time: number): CaptionCue | undefined {
+export function captionAt<T extends { start: number; end: number }>(cues: readonly T[], time: number): T | undefined {
   if (!Number.isFinite(time) || time < 0) return;
   let low = 0, high = cues.length - 1;
   while (low <= high) {

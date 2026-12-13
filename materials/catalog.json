@@ -140,7 +140,10 @@
     "default": "ordinary mode; auxiliary tools require opt-in",
     "externalSoundSummaryCount": 29,
     "fullBilingualHprCount": 5,
-    "rawDocxIncluded": false
+    "rawDocxIncluded": false,
+    "synchronizedAudioCount": 8,
+    "bilingualSubtitleFilePairs": 5,
+    "playableWithoutTimedCaptions": 23
   },
   "sounds": {
     "data": "app/data/period-audio.ts",

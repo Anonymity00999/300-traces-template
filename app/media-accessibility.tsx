@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { captionAt, captionTime, parseSubtitles } from "./caption-logic";
-import { MEDIA_ALTERNATIVES, mediaTextAssets } from "./data/media-alternatives";
+import { MEDIA_ALTERNATIVES, mediaTextAssets, type AudioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
 import { FILM_DESCRIPTION_AUDIO } from "./data/film-description";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
@@ -43,8 +43,8 @@ function useAudioClock(playerRef: RefObject<HTMLAudioElement | null> | undefined
     if (!player) return;
     const update = () => setTime(player.currentTime);
     update();
-    for (const event of ["timeupdate", "seeked", "emptied", "loadedmetadata"]) player.addEventListener(event, update);
-    return () => { for (const event of ["timeupdate", "seeked", "emptied", "loadedmetadata"]) player.removeEventListener(event, update); };
+    for (const event of ["timeupdate", "seeking", "seeked", "emptied", "loadedmetadata", "ended"]) player.addEventListener(event, update);
+    return () => { for (const event of ["timeupdate", "seeking", "seeked", "emptied", "loadedmetadata", "ended"]) player.removeEventListener(event, update); };
   }, [playerRef]);
   return time;
 }
@@ -66,7 +66,7 @@ export function MediaTextAlternative({ id, locale, titleId, playerRef, active = 
   useEffect(() => { if (!preferences.enabled) { setOpen(false); setTimed(false); retryFocus.current = false; } }, [preferences.enabled]);
   useEffect(() => { const player = independentAudio.current; return () => { player?.pause(); }; }, [preferences.enabled, open]);
   const cues = useMemo(() => parseSubtitles(subtitles.text), [subtitles.text]);
-  const time = useAudioClock(playerRef);
+  const time = useAudioClock(open && timed && active ? playerRef : undefined);
   const current = active ? captionAt(cues, time) : undefined;
   useEffect(() => {
     if (open && retryFocus.current && (timed ? cues.length : transcript.text)) {
@@ -106,19 +106,95 @@ function TextLoadState({ failed, zh, onRetry }: { failed: boolean; zh: boolean; 
   return <div><p role="status">{failed ? (zh ? "文字稿未能加载。" : "The transcript could not load.") : (zh ? "正在加载文字稿…" : "Loading transcript…")}</p>{failed && <button className="transcript-retry" type="button" onClick={onRetry}>{zh ? "重试" : "Retry"}</button>}</div>;
 }
 
-export function AudioCaptions({ id, locale, playerRef }: { id: string; locale: "zh" | "en"; playerRef: RefObject<HTMLAudioElement | null> }) {
-  const { preferences, update } = useAccessibility();
-  const alternative = MEDIA_ALTERNATIVES[id];
-  const assets = mediaTextAssets(alternative, locale);
-  const subtitles = useMediaText(assets?.subtitlesUrl, preferences.enabled && preferences.captions, 0);
-  const cues = useMemo(() => parseSubtitles(subtitles.text), [subtitles.text]);
+type CaptionLocale = "zh" | "en";
+export type CaptionMode = "both" | CaptionLocale;
+
+function useTimedTrack(url: string | undefined) {
+  const [attempt, setAttempt] = useState(0);
+  const loaded = useMediaText(url, Boolean(url), attempt);
+  const cues = useMemo(() => parseSubtitles(loaded.text), [loaded.text]);
+  const failed = loaded.failed || (!!loaded.text && !cues.length);
+  function retry() {
+    if (url && failed) {
+      // The HTTP request may have succeeded with an invalid subtitle file.
+      resources.delete(url);
+      setAttempt(n => n + 1);
+    }
+  }
+  return { cues, failed, retry, pending: !!url && !failed && !loaded.text };
+}
+
+export function AudioCaptions({ source, locale, playerRef, mode, setMode }: {
+  mode: CaptionMode;
+  setMode: (mode: CaptionMode) => void;
+  source: AudioCaptionSource;
+  locale: CaptionLocale;
+  playerRef: RefObject<HTMLAudioElement | null>;
+}) {
+  const zh = locale === "zh";
+  const chinese = useTimedTrack(source.kind === "files" ? source.zh : undefined);
+  const english = useTimedTrack(source.kind === "files" ? source.en : undefined);
   const time = useAudioClock(playerRef);
-  const cue = captionAt(cues, time);
-  if (!preferences.enabled || !assets?.subtitlesUrl) return null;
-  return <div className="audio-caption-controls"><button type="button" aria-pressed={preferences.captions} onClick={() => update({ captions: !preferences.captions })}>{locale === "zh" ? "CC · 字幕" : "CC · captions"}</button>{preferences.captions && <div className="audio-captions" role="region" aria-label={locale === "zh" ? "同步文字" : "Synchronized text"}>
-    <span className="audio-captions-label">{locale === "zh" ? "同步文字" : "Synchronized text"}</span>
-    <span lang={cue?.text ? assets.language : locale}>{cue?.text || (subtitles.failed ? (locale === "zh" ? "同步文字暂不可用，可下载文字稿。" : "Synchronized text unavailable. You can download the transcript.") : "…")}</span>
-  </div>}</div>;
+  // Leave the single-word gloss readable after a two-second pronunciation ends.
+  const inline = source.kind === "inline"
+    ? (source.cues.length === 1 && time >= source.cues[0].end ? source.cues[0] : captionAt(source.cues, time))
+    : undefined;
+  const tracks = { zh: chinese, en: english };
+  const languages: CaptionLocale[] = mode === "both" ? (zh ? ["zh", "en"] : ["en", "zh"]) : [mode];
+  const failed = languages.filter(lang => tracks[lang].failed);
+  const label = zh ? "同步字幕" : "Synchronized captions";
+  const choice = useRef<HTMLSelectElement>(null);
+  const failure = failed.length === 2
+    ? (zh ? "字幕未能加载。" : "Captions could not load.")
+    : failed[0] === "zh"
+      ? (zh ? "中文字幕未能加载。" : "Chinese captions could not load.")
+      : (zh ? "英文字幕未能加载。" : "English captions could not load.");
+
+  return (
+    <div className="audio-captions" role="region" aria-label={label}>
+      <div className="audio-caption-bar">
+        <span>{label}</span>
+        <select
+          ref={choice}
+          value={mode}
+          aria-label={zh ? "字幕语言" : "Caption language"}
+          onChange={event => setMode(event.target.value as CaptionMode)}
+        >
+          <option value="both">{zh ? "中英双语" : "English + 中文"}</option>
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      {languages.map(lang => {
+        const track = tracks[lang];
+        if (track.failed) return null;
+        const line = inline?.[lang] ?? captionAt(track.cues, time)?.text;
+        return <span key={lang} lang={lang}>{line || (track.pending ? "…" : "")}</span>;
+      })}
+      {failed.length > 0 && (
+        <div className="audio-caption-issue">
+          <span role="status">{failure}</span>
+          <button type="button" className="audio-caption-retry" onClick={() => {
+            choice.current?.focus({ preventScroll: true });
+            for (const lang of failed) tracks[lang].retry();
+          }}>{zh ? "重试" : "Retry"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AudioSummary({ id, locale }: { id: string; locale: CaptionLocale }) {
+  const item = MEDIA_ALTERNATIVES[id];
+  if (item?.kind !== "programme-summary") return null;
+  const zh = locale === "zh";
+  return (
+    <details className="audio-summary">
+      <summary>{zh ? "中英提要" : "Bilingual summary"}</summary>
+      <p lang={locale}>{zh ? item.textZh : item.textEn}</p>
+      <p lang={zh ? "en" : "zh"}>{zh ? item.textEn : item.textZh}</p>
+    </details>
+  );
 }
 
 export function FilmCaptions({ locale, seconds, enabled, described = false }: { locale: "zh" | "en"; seconds: number; enabled: boolean; described?: boolean }) {

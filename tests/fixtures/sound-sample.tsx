@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import React, { useState } from "react";
 import { PeriodSoundSection, AmbientSoundButton } from "../../app/period-sound";
 import { claimPlayback } from "../../app/media-coordination";
+import { AccessibilityProvider } from "../../app/accessibility";
 function App() {
   const [locale, lang] = useState("en");
   const [day, setDay] = useState(16);
@@ -18,9 +19,11 @@ function App() {
       <button id="lang" onClick={() => lang("zh")}>
         中
       </button>
-      <button id="day" onClick={() => setDay(17)}>
-        17
-      </button>
+      {[17, 18, 19, 20].map(value => (
+        <button key={value} id={value === 17 ? "day" : "day-" + value} onClick={() => setDay(value)}>
+          {value}
+        </button>
+      ))}
       <button id="film" onClick={() => claimPlayback("main-film")}>
         Film
       </button>
@@ -37,4 +40,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("app")).render(<App />);
+createRoot(document.getElementById("app")).render(
+  <AccessibilityProvider><App /></AccessibilityProvider>,
+);
