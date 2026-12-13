@@ -217,7 +217,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     snapshots.reading = await page.locator(".encounter-section").ariaSnapshot();
     assert.equal(await page.locator(".trace-card").getByRole("button").count(), 0, "No extra read toggle");
     async function checkFooter(language) {
-      const passage = page.locator("figure.love-passage");
+      const passage = page.locator("blockquote.love-passage");
       const section = page.locator(".country-acknowledgement");
       const reference = page.locator('a[href="https://www.indigenous.gov.au/acknowledgement-country"]');
       if (language === "zh") {
@@ -227,14 +227,17 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
         assert.doesNotMatch(await page.locator("main").innerText(), /Gadigal Country|原住民土地致意/);
         if (!checkCurrent) return;
         assert.equal(await passage.count(), 1);
-        assert.equal(await page.locator("#scratch-films + figure.love-passage + .archive-footer").count(), 1);
-        const quote = passage.locator("blockquote");
+        assert.equal(await page.locator("#scratch-films + blockquote.love-passage + .archive-footer").count(), 1);
+        const quote = passage.locator("p");
+        assert.equal(await quote.count(), 1);
         assert.ok(await quote.isVisible());
         assert.equal(
-          (await quote.textContent()).replace(/\s/g, ""),
+          await quote.textContent(),
           "爱是恒久忍耐，又有恩慈；爱是不嫉妒；爱是不自夸，不张狂，不做害羞的事，不求自己的益处，不轻易发怒，不计算人的恶，不喜欢不义，只喜欢真理；凡事包容，凡事相信，凡事盼望，凡事忍耐。爱是永不止息。",
         );
-        assert.match((await passage.locator("figcaption").innerText()).replace(/\s/g, ""), /哥林多前书》?13[:：]4–8/);
+        assert.equal(await passage.locator("figcaption, br, svg, span").count(), 0);
+        assert.doesNotMatch(await page.locator("main").innerText(), /哥林多前书|13[:：]4–8/);
+        assert.equal(await passage.textContent(), await quote.textContent());
         assert.ok(await quote.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
           `Chinese passage fits at ${width}px`);
         return;

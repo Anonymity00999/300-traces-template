@@ -46,11 +46,11 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 ## 中文结尾引文
 
-中文版在刮画彩蛋和页脚之间显示《哥林多前书》13:4–8 节选。英文版在同一位置保留 Acknowledgement of Country。直接访问本站的 `/#love-passage` 可查看中文引文，原来的语言偏好不变。读者主动切换到英文后退出此锚点。
+中文版在刮画彩蛋和页脚之间显示一段连续正文。英文版保留原致意。中文直达地址为 /#love-passage，打开它不覆盖读者的语言偏好。
 
-- [结尾引文](app/trace-archive.tsx) 中的 `passageLines` 按语意分组。更换文字时保留原文与标点，同时核对最后一句和出处。引文以网页文字呈现，装饰性线条不参与朗读。
-- [样式](app/held-water.css) 里搜索 `.love-passage`。小屏、放大字号时允许短句换行。减少动态、强制颜色及打印时保留静态字色。检查时关闭动效，整段也应可读。
-- 编辑后运行 `npm run test:release`。[浏览器检查](tests/view-browser.mjs) 覆盖位置、全文、标点、出处、横向溢出和中英文切换。核验新引文时把作者确认的原文单独作为测试依据。
+- [结尾引文](app/trace-archive.tsx) 中的 ClosingPassage 保留作者原文及标点，不显示章节标注。使用单段自然换行，末句与前文同字号。
+- 在 [排版样式](app/held-water.css) 中搜索 .love-passage。使用阅读字号检查段落宽度，避免逐句指定分行。
+- [浏览器测试](tests/view-browser.mjs) 核对完整正文、无章节行、无强制换行、横向溢出以及语言切换。
 
 ## 首页海面封面
 

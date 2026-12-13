@@ -283,67 +283,15 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water .country-acknowledgement h2 { font-size:22px; }
 .held-water .country-acknowledgement p:not(.eyebrow) { font-size:14px; line-height:1.8; }
 
-/* Chinese closing quotation. Phrases can wrap as units, including punctuation. */
-.love-passage {
-  margin: clamp(88px, 10vw, 156px) auto 0;
-  padding-bottom: clamp(12px, 3vw, 42px);
-  text-align: center;
-  color: #303d3d;
-  font: 400 clamp(18px, 1.6vw, 23px)/2.04 var(--held-serif);
-  letter-spacing: .075em;
+.held-water .love-passage {
+  max-width: 35em;
+  margin: clamp(56px, 7vw, 96px) auto 0;
+  font: 400 clamp(17px, 1.4vw, 19px)/1.95 var(--held-serif);
+  color: var(--ink);
+  text-align: start;
   line-break: strict;
 }
-.love-horizon {
-  display: block;
-  width: clamp(126px, 14vw, 180px);
-  margin: 0 auto 1.55em;
-  color: #4d7777;
-}
-.love-passage blockquote, .love-passage p { margin: 0; }
-.love-passage p { text-wrap: balance; padding-left: .5em; }
-.love-passage p span { display: inline-block; max-width: 100%; }
-.love-passage p:nth-last-child(2) { margin-top: .8em; }
-@media (max-width: 500px) {
-  .love-passage { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: .055em; }
-  .love-passage p:nth-child(2) span:first-child { display: block; }
-  .love-passage p:nth-last-child(2) { max-width: 13em; margin-inline: auto; }
-}
-.love-passage .love-closing {
-  width: fit-content;
-  margin: 1.1em auto .55em;
-  color: #174d50;
-  font-size: 1.48em;
-  letter-spacing: .16em;
-  line-height: 1.6;
-}
-.love-passage figcaption {
-  color: #655a4d;
-  font-size: var(--reading-small-size, 14px);
-  letter-spacing: .14em;
-}
-.love-passage figcaption span { margin-left: .24em; letter-spacing: .06em; }
-
-/* A glint crosses the final line as it enters the viewport. Ink stays legible. */
-@supports (background-clip: text) {
-  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    html:not([data-reading-motion="reduced"]) .love-passage .love-closing {
-      background: linear-gradient(105deg, #174d50 35%, #92512e 50%, #174d50 65%) 100% 0 / 340% 100%;
-      background-clip: text;
-      color: transparent;
-    }
-    @supports (animation-timeline: view()) {
-      .love-passage:not(:target) .love-closing {
-        animation: closing-reflection linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 220%;
-      }
-    }
-    .is-ready .love-passage:target .love-closing {
-      animation: closing-reflection 2.8s ease-in-out both;
-    }
-  }
-}
-@keyframes closing-reflection { to { background-position: 0 0; } }
+.love-passage p { margin: 0; }
 
 .held-water .archive-footer { margin-top:66px; padding-top:0; border-top:0; }
 .held-water .surreal-clock-field { opacity:.022; mix-blend-mode:multiply; }
