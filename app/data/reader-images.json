@@ -28,10 +28,22 @@
         "bytes": 172290
       },
       {
+        "url": "/media/reader/ocean-walk-4k-1920-13769be909e31c7a.webp",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 249050
+      },
+      {
         "url": "/media/reader/ocean-walk-4k-2560-c4ce07f9199e9008.webp",
         "width": 2560,
         "height": 1440,
         "bytes": 358872
+      },
+      {
+        "url": "/media/reader/ocean-walk-4k-2880-fc3bf9046ad0afeb.webp",
+        "width": 2880,
+        "height": 1620,
+        "bytes": 426016
       },
       {
         "url": "/media/ocean-walk-4k.webp",

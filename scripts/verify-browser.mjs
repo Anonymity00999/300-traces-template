@@ -15,6 +15,7 @@ const { server, origin } = await serve(dist);
 try {
   await run("tab-progress-browser");
   await run("image-recovery-browser", [dist]);
+  await run("first-frame-browser", [dist]);
   await run("delivery-browser", [dist]);
   await run("offline-reader-browser", [dist]);
   await run("water-light-browser", [dist]);

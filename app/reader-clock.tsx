@@ -32,9 +32,18 @@ const TIME_GESTURE_COPY: Record<TimeGesture, string> = {
 function timeGestureLabel(gesture: TimeGesture, text: Record<string, string>) {
   return text[TIME_GESTURE_COPY[gesture]] || text.timeGestureEncounter;
 }
+// The built reader already shows the clock during download. Never restart
+// the full introduction once the reader mounts, even on a slow connection.
+function remainingIntro() {
+  if (!document.getElementById("reader-first-clock")) return 360;
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.workerStart) return 0;
+  return Math.max(0, 360 - (performance.now() - (navigation?.responseStart ?? 0)));
+}
 export function useReaderClock(reducedMotion: boolean) {
+  const [hold] = useState(() => typeof document === "undefined" ? 0 : remainingIntro());
   const [startupPhase, setStartupPhase] = useState<StartupPhase>(() =>
-    reducedMotion || typeof window === "undefined" || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    !hold || reducedMotion || typeof window === "undefined" || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "done" : "show",
   );
   const [timeGesture, setTimeGesture] = useState<TimeEcho | null>(null);
@@ -52,13 +61,13 @@ export function useReaderClock(reducedMotion: boolean) {
       window.addEventListener(type, finish, { passive: true, signal: events.signal });
     }
     const timer = startupPhase === "show"
-      ? window.setTimeout(() => setStartupPhase("leaving"), 360)
+      ? window.setTimeout(() => setStartupPhase("leaving"), hold)
       : window.setTimeout(finish, 420);
     return () => {
       events.abort();
       window.clearTimeout(timer);
     };
-  }, [reducedMotion, startupPhase]);
+  }, [reducedMotion, startupPhase, hold]);
   const triggerTimeGesture = useCallback(
     (gesture: TimeGesture) => {
       if (reducedMotion) return;

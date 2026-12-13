@@ -23,6 +23,8 @@ const {
     compare: { type: "string" },
     runs: { type: "string", default: "3" },
     mobile: { type: "boolean" },
+    metered: { type: "boolean" },
+    retina: { type: "boolean" },
   },
 });
 if (opts.help) {
@@ -32,6 +34,8 @@ if (opts.help) {
 Run npm ci and npm run build in the repository first. Node 24 is required.
   --runs=3          Repeat each device profile 1–9 times.
   --mobile          Only test the 390 × 844 mobile view.
+  --metered         Test 400 ms latency with the browser's Save-Data hint.
+  --retina          Use 3× mobile and 2× desktop pixel density.
   --chromium        Use Playwright's locally installed Chromium instead of Chrome.
   --gate            Require three or more runs on both profiles and check the budgets.
   --save            Save a JSON report in a new OS temporary directory.
@@ -47,17 +51,17 @@ Use the first run's printed JSON path for --compare. Reports contain no audience
 const count = Number(opts.runs);
 assert(Number.isInteger(count) && count >= 1 && count <= 9, "Use --runs=1 through --runs=9");
 assert(/^[a-zA-Z0-9_-]+$/.test(label), "Choose a short alphanumeric label");
-if (opts.gate) assert.ok(count >= 3 && !opts.mobile, "Check all profiles at least three times");
+if (opts.gate) assert.ok(count >= 3 && !opts.mobile && !opts.metered && !opts.retina, "Check all profiles at least three times");
 const root = await realpath(dist);
 const release = JSON.parse(await readFile(join(root, "version.json"), "utf8")).releaseId;
 const { chromium } = await import("playwright");
 const profiles = [
-  { device: "mobile", width: 390, height: 844, dpr: 2 },
-  { device: "desktop", width: 1440, height: 900, dpr: 1 },
+  { device: "mobile", width: 390, height: 844, dpr: opts.retina ? 3 : 2 },
+  { device: "desktop", width: 1440, height: 900, dpr: opts.retina ? 2 : 1 },
 ].slice(0, opts.mobile ? 1 : 2);
 const network = {
   offline: false,
-  latency: 150,
+  latency: opts.metered ? 400 : 150,
   downloadThroughput: 500000,
   uploadThroughput: 500000,
   connectionType: "cellular4g",
@@ -152,7 +156,7 @@ const report = {
   measurements: [],
   summary: {},
   method:
-    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, 150 ms latency. Cold browser context per run, disabled cache and workers, Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. Element Timing is preferred, fallback is the first visible loaded frame followed by one animation frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
+    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, " + network.latency + " ms latency, Save-Data " + (opts.metered ? "on" : "off") + ". Cold browser context per run, disabled cache and workers, Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. The decoded cover must be unobstructed for a paint. Photos use Element Timing or a visible loaded frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
 };
 
 function monitor(seed) {
@@ -178,7 +182,11 @@ function monitor(seed) {
     }),
   );
   observe("layout-shift", (e) => {
-    if (!e.hadRecentInput) d.shifts.push({ t: e.startTime, value: e.value });
+    if (!e.hadRecentInput) d.shifts.push({
+      t: e.startTime,
+      value: e.value,
+      sources: e.sources?.map(item => item.node?.className || item.node?.nodeName || ""),
+    });
   });
   observe("resource", (e) => d.resources.push({ name: e.name, start: e.startTime, end: e.responseEnd }));
   const heroSelector = '.media-entrance[data-cover="true"]';
@@ -223,6 +231,7 @@ function monitor(seed) {
     );
   };
   const rendered = new Set();
+  let checkingCover = false;
   function frame() {
     if (!d.cover && hero && d.ready && !document.querySelector(".startup-screen") && visible(hero)) {
       const css = getComputedStyle(hero).backgroundImage;
@@ -232,7 +241,16 @@ function monitor(seed) {
       const inside = hero.querySelector("img");
       if (inside?.currentSrc) candidates.push(inside.currentSrc);
       const resource = d.resources.findLast((e) => candidates.includes(e.name));
-      if (resource) d.cover = { url: resource.name, frame: performance.now() };
+      if (resource && !checkingCover && inside?.complete && inside.naturalWidth) {
+        checkingCover = true;
+        inside.decode().then(() => requestAnimationFrame(() => {
+          if (visible(hero) && inside.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+              inside.currentSrc === resource.name && !document.querySelector(".startup-screen")) {
+            d.cover = { url: resource.name, frame: performance.now() };
+          }
+          checkingCover = false;
+        }), () => { checkingCover = false; });
+      }
     }
     const url = img?.currentSrc;
     // A placeholder is not the first archive photo. A switch of responsive
@@ -297,6 +315,9 @@ async function sample(profile, index) {
     responseErrors = [],
     timings = [];
   await context.addInitScript(monitor, seed);
+  if (opts.metered) await context.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+  });
   await context.route("**/*", (r) => {
     const u = new URL(r.request().url());
     if (u.origin === origin) return r.continue();
@@ -382,10 +403,9 @@ async function sample(profile, index) {
       (r) => r.type === "Image" || /\.(webp|avif|png|jpe?g|svg|ico)$/i.test(r.path),
     );
     const lcp = d.lcps.findLast((e) => e.t < d.scroll);
-    const coverEntry = [...d.elements, ...d.lcps]
-      .filter((e) => e.url === d.cover.url && e.t >= d.ready && e.t < d.scroll)
-      .sort((a, b) => a.t - b.t)[0];
-    const coverTime = coverEntry && coverEntry.t >= d.ready ? coverEntry.t : d.cover.frame;
+    // Element Timing may fire behind the clock. Count only a decoded,
+    // unobstructed frame, using exactly the same test for older builds.
+    const coverTime = d.cover.frame;
     const photoInfo = (p, trigger) => {
       const event = d.elements.find((e) => e.id === "photo" && e.url === p.url && e.t >= trigger - 1);
       const r = data.findLast((r) => r.path === short(p.url) && r.start <= p.frame + 1);
@@ -429,7 +449,7 @@ async function sample(profile, index) {
       cover: {
         path: short(d.cover.url),
         frame: round(d.cover.frame),
-        basis: coverEntry && coverEntry.t >= d.ready ? "paint timing" : "visible frame estimate",
+        basis: "decoded unobstructed frame",
       },
       first,
       next,

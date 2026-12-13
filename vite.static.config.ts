@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { StartupClock } from "./app/reader-clock";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
@@ -40,15 +43,24 @@ export default defineConfig({
   plugins: [
     react(), archiveData(), releaseManifestPlugin("global"), readerOffline(),
     {
-      name: "preload-reader-cover",
-      transformIndexHtml(_html, { filename }) {
-        if (filename !== resolve(import.meta.dirname, "index.html")) return;
-        return coverSources.map(({ media, srcSet, sizes }) => ({
-          tag: "link",
-          attrs: { rel: "preload", as: "image", media, imagesrcset: srcSet, imagesizes: sizes, fetchpriority: "high" },
-          // Evaluate the media queries only after the viewport meta tag.
-          injectTo: "head" as const,
-        }));
+      name: "reader-first-frame",
+      transformIndexHtml: {
+        order: "post",
+        handler(html, { filename }) {
+          if (filename !== resolve(import.meta.dirname, "index.html")) return;
+          // Resolve the viewport before choosing a crop, ahead of the module queue.
+          const hints = coverSources.map(({ media, srcSet, sizes }) =>
+            `<link rel="preload" as="image" media="${media.replace(">", "&gt;")}" imagesrcset="${srcSet}" imagesizes="${sizes}" fetchpriority="high">`,
+          );
+          // Both stylesheets keep their cascade order. Discover them early so the
+          // clock can paint while the archive and React are still in flight.
+          const styles = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+          for (const tag of styles) html = html.replace(tag, "");
+          const clock = renderToStaticMarkup(createElement(StartupClock, { phase: "show", caption: "" }));
+          return html
+            .replace("<!--reader-priority-->", [...hints, ...styles].join("\n    "))
+            .replace("<!--reader-clock-->", clock);
+        },
       },
     },
   ],
@@ -57,7 +69,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        archive: resolve(import.meta.dirname, "index.html"),
+        main: resolve(import.meta.dirname, "index.html"),
         instructionLibrary: resolve(import.meta.dirname, "instruction-library/index.html"),
         watchRoom: resolve(import.meta.dirname, "watch-room/index.html"),
         contributionReview: resolve(import.meta.dirname, "review/index.html"),
@@ -65,12 +77,17 @@ export default defineConfig({
       output: {
         entryFileNames: `assets/[name]-[hash]-${assetRelease}.js`,
         chunkFileNames(chunk) {
-          return ["react", "translations", "rolldown-runtime"].includes(chunk.name)
+          return ["react", "translations", "rolldown-runtime", "modulepreload-polyfill"].includes(chunk.name)
             ? "assets/[name]-[hash].js"
             : `assets/[name]-[hash]-${assetRelease}.js`;
         },
         assetFileNames: `assets/[name]-[hash]-${assetRelease}[extname]`,
         manualChunks(id) {
+          // Bundle small shared helpers together. Separate HTML entries keep
+          // the full archive out of the watch room and invitation library.
+          if (id.endsWith("/src/mount-reader.tsx") ||
+              /\/app\/(accessibility(-logic)?|archive-service|contribution-(channel|logic)|record-id|page-copy|reader-(labels|storage)|submission-queue)\.tsx?$/.test(id))
+            return "reader-common";
           // Keep both translation tables together, separate from the reader UI.
           if (id.endsWith("/app/data/excerpt-translations.ts") || id.endsWith("/app/data/title-translations.ts"))
             return "translations";

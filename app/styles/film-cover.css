@@ -166,12 +166,12 @@
 }
 @media (max-width: 600px) {
   /* First row: play and change platform. Second row: visit or continue reading. */
-  html[data-reading-enabled="off"] .held-water .media-entrance[data-cover="true"] .vimeo-preview:has(.film-switch) {
+  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"] .vimeo-preview:has(.film-switch) {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 4px 8px;
   }
-  html[data-reading-enabled="off"] .held-water .media-entrance[data-cover="true"] .film-route-footer:has(.film-switch) {
+  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"] .film-route-footer:has(.film-switch) {
     display: contents;
   }
   .held-water .media-entrance[data-cover="true"] :is(.film-switch, .film-reading-link) {

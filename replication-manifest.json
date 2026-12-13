@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T22:20:56.694332+00:00",
+  "preparedAt": "2026-12-13T22:39:48.561432+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T22:20:56.694332+00:00",
-    "tests": 173,
+    "checkedAt": "2026-12-13T22:39:48.561432+00:00",
+    "tests": 174,
     "browserWidths": [
       320,
       390,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-d87a57cd5dd7",
+    "releaseId": "global-f206bc81484a",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -95,7 +95,8 @@
     "offline": "Test offline restart in two languages, failed updates, retries and merged progress. Only the static reader and bounded, previously loaded photographs may be retained.",
     "delivery": "Revalidate the worker and reuse content-hashed scripts, CSS and responsive images. Constrained connections defer the photo until the gallery approaches.",
     "recoveryDrill": "Authenticated archive and isolated restore tested with synthetic data. Production backups are private operator actions.",
-    "releaseChecks": "npm run test:release runs the performance budget, visual reference, keyboard and accessibility journeys, offline tests and restore drill."
+    "releaseChecks": "npm run test:release runs the performance budget, visual reference, keyboard and accessibility journeys, offline tests and restore drill.",
+    "opening": "Clock rendered with HTML, early responsive image, 1920 and 2880 desktop sources, independent routes. Cover measured after decoding and removal of the overlay. No raw visitor tracking."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

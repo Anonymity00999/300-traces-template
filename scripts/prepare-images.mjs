@@ -55,7 +55,7 @@ for (const {imageUrl} of PERIOD_IMAGES.filter(p => p.status === "approved")) {
   photos[imageUrl] = preview.bytes.length < 0.9 * source.bytes ? save(preview) : source;
 }
 
-for (const [key, sizes] of [["mobile",[1040,1456]], ["4k",[1600,2560]]]) {
+for (const [key, sizes] of [["mobile",[1040,1456]], ["4k",[1600,1920,2560,2880]]]) {
   const source = original("/media/ocean-walk-" + key + ".webp");
   covers[key] = [...sizes.map(width => save(encode(source, width, 86))), source];
 }

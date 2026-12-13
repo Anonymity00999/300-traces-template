@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--reader-priority-->
     <meta name="theme-color" content="#f4f0e9" />
     <title>300条痕迹 · 阅读档案</title>
     <meta name="description" content="为三月的第三个星期作见证 · 300条痕迹" />
@@ -21,18 +22,20 @@
     <style>
       html, body { margin: 0; background: #080c18; }
       .boot-fallback { min-height: 100svh; background: #080c18; display: grid; place-items: center; }
-      .boot-fallback::before {
-        content: ""; width: 46px; aspect-ratio: 1; border: 1px solid #bac7cb65; border-radius: 50%;
-        background: linear-gradient(#c9d4d5, #c9d4d5) center 26% / 1px 32% no-repeat;
+      .boot-fallback .startup-clock {
+        --startup-hour-angle: -5.6deg;
+        --startup-minute-angle: 16.5deg;
+        --startup-second-angle: 53.2deg;
       }
+      .boot-fallback .startup-caption { min-height: 1.6em; }
       @media (prefers-reduced-motion: no-preference) {
-        .boot-fallback::before { animation: arrive 4s linear infinite; }
-        @keyframes arrive { to { transform: rotate(360deg); } }
+        .boot-fallback .startup-clock-second { animation: arrive 20s linear infinite; }
+        @keyframes arrive { to { transform: translateX(-50%) rotate(413.2deg); } }
       }
     </style>
   </head>
   <body>
-    <div id="root"><main class="boot-fallback" aria-busy="true" aria-label="加载中"></main></div>
+    <div id="root"><main class="boot-fallback" aria-busy="true" aria-label="加载中"><div aria-hidden="true" id="reader-first-clock"><!--reader-clock--></div></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

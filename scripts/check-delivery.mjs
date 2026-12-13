@@ -8,6 +8,12 @@ export function checkBuild(root) {
   const read = name => readFileSync(resolve(root, name));
   const html = read("index.html").toString();
   const scripts = [...new Set([...html.matchAll(/(?:src|href)="\/(assets\/[\w.-]+\.(?:js|css))"/g)].map(m => m[1]))];
+  const viewport = html.indexOf('name="viewport"');
+  const firstModule = html.indexOf('<script type="module"');
+  const hints = [...html.matchAll(/<link rel="preload" as="image"[^>]+>/g)];
+  assert.equal(hints.length, 2, "A responsive cover needs two mutually exclusive media queries");
+  assert.ok(viewport > 0 && hints.every(m => viewport < m.index && m.index < firstModule));
+  assert.ok(html.includes('id="reader-first-clock"') && html.includes('class="startup-clock"'));
   const files = readdirSync(resolve(root,"assets")).filter(n => !n.startsWith("."));
   for (const file of files)
     assert.match(file, /-[\w-]{8}(?:-[0-9a-f]{10})?\.(?:js|css)$/, "Unversioned immutable asset: " + file);
@@ -25,7 +31,7 @@ export function checkBuild(root) {
 export function checkProfile(device, values) {
   // For the local 4 Mbps / 150 ms profile only. Use medians, never a single fast sample.
   const budget = {
-    initialBytes: 650 * 1024, initialImageCount: 3, coverVisible: 3900,
+    initialBytes: 650 * 1024, initialImageCount: 3, coverVisible: 2800,
     changeToVisible: 1500, clsOverall: 0.05,
   };
   for (const [name, limit] of Object.entries(budget)) {
