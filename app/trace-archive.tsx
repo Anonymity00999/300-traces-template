@@ -91,20 +91,30 @@ export function TraceArchive() {
     resetScratch,
     revealScratch,
   } = useReadingProgress(triggerTimeGesture);
-  // A direct link can open the Chinese passage without changing the saved language.
-  const [openPassage] = useState(() => typeof window !== "undefined" && window.location.hash === "#love-passage");
+  const [openingSection] = useState(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash;
+    if (hash === "#love-passage" || hash === "#period-events-heading") return hash.slice(1);
+  });
+  // Only the passage link overrides the saved language.
+  const openPassage = openingSection === "love-passage";
   const [locale, setLocale] = useState(() => initialReaderLocale(localRead(LOCALE_KEY), openPassage));
   const [filmChoice, setFilmChoice] = useState<{ route: FilmRoute; load: boolean }>();
   const film = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, filmChoice?.route);
   const alternate = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, film.route === "vimeo" ? "bilibili" : "vimeo");
   const hasTraces = allTraces.length > 0;
   useEffect(() => {
-    if (!openPassage || !hasTraces || startupPhase !== "done") return;
-    const passage = document.getElementById("love-passage");
-    if (!passage?.parentElement) return;
+    if (!openingSection || !hasTraces || startupPhase !== "done") return;
+    if (window.location.hash !== "#" + openingSection) return;
+    const target = document.getElementById(openingSection);
+    const content = target?.closest(".archive-content");
+    if (!target || !content) return;
     // Earlier sections may still be loading, especially when the startup clock
     // is skipped. Keep the link aligned only until the reader takes control.
-    const align = () => passage.scrollIntoView({ block: "center", behavior: "instant" });
+    const align = () => target.scrollIntoView({
+      block: openPassage ? "center" : "start",
+      behavior: "instant",
+    });
     align();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(align);
@@ -115,12 +125,12 @@ export function TraceArchive() {
       observer.disconnect();
       events.abort();
     }
-    observer.observe(passage.parentElement);
+    observer.observe(content);
     for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange"]) {
       window.addEventListener(type, stop, { passive: true, signal: events.signal });
     }
     return stop;
-  }, [openPassage, hasTraces, startupPhase]);
+  }, [openingSection, openPassage, hasTraces, startupPhase]);
   function chooseLocale(next: CopyLocale) {
     if (next === "en" && window.location.hash === "#love-passage") {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);

@@ -320,6 +320,27 @@ async function checkReader(browser, locale, touch) {
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  try {
+    await mockNetwork(context);
+    const page = await context.newPage();
+    await page.goto(new URL("/?day=2026-03-21#period-events-heading", url).href);
+    await page.locator(".archive-shell.is-ready").waitFor();
+    await page.waitForFunction(() => {
+      const y = document.getElementById("period-events-heading")?.getBoundingClientRect().top;
+      return y >= 48 && y <= 240;
+    }, null, { timeout: 6000 });
+    assert.equal(await page.locator("#date-tab-2026-03-21").getAttribute("aria-selected"), "true");
+    await page.keyboard.press("Control+Home");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.setViewportSize({ width: 350, height: 780 });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.evaluate(() => scrollY), 0, "Manual scrolling must take priority over the news link");
+    console.log("PASS direct link to daily news");
+  } finally {
+    await context.unrouteAll({ behavior: "wait" });
+    await context.close();
+  }
   const cases = ["zh", "en"].flatMap((locale) => [false, true].map((touch) => [locale, touch]));
   const results = await Promise.allSettled(
     cases.map(([locale, touch]) => checkReader(browser, locale, touch)),
