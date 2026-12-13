@@ -238,7 +238,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     await jump.press("Enter");
     await page.waitForFunction(() => document.activeElement?.id === "encounter-heading");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    for (const selector of [".site-header", ".intro-block", ".encounter-section", ".archive-footer"])
+    for (const selector of [".site-header", ".intro-block", ".encounter-section"])
       await capture(selector, selector);
     snapshots.headerNames = await header.ariaSnapshot();
     snapshots.reading = await page.locator(".encounter-section").ariaSnapshot();
@@ -246,6 +246,14 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     async function checkFooter(language) {
       const passage = page.locator("figure.love-passage");
       const section = page.locator(".country-acknowledgement");
+      if (checkCurrent) {
+        const footer = page.locator(".archive-footer");
+        assert.equal(await page.locator(".media-credits, .archive-footer details").count(), 0);
+        if (await footer.count()) {
+          assert.ok((await footer.innerText()).trim(), "Do not render empty footers");
+          assert.doesNotMatch(await footer.innerText(), /署名|Credits/i);
+        }
+      }
       const reference = page.locator('a[href="https://www.indigenous.gov.au/acknowledgement-country"]');
       if (language === "zh") {
         assert.equal(await section.count(), 0);
@@ -254,7 +262,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
         assert.doesNotMatch(await page.locator("main").innerText(), /Gadigal Country|原住民土地致意/);
         if (!checkCurrent) return;
         assert.equal(await passage.count(), 1);
-        assert.equal(await page.locator("#scratch-films + figure.love-passage + .archive-footer").count(), 1);
+        assert.equal(await page.locator("#scratch-films + figure.love-passage").count(), 1);
         const quote = passage.locator("blockquote");
         assert.ok(await quote.isVisible());
         assert.equal(
@@ -269,7 +277,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       assert.equal(await passage.count(), 0);
       assert.doesNotMatch(await page.locator("main").innerText(), /爱是恒久忍耐|爱是永不止息/);
       assert.equal(
-        await page.locator("#scratch-films + .country-acknowledgement + .archive-footer").count(),
+        await page.locator("#scratch-films + .country-acknowledgement").count(),
         1,
       );
       assert.equal(await section.getByRole("heading").innerText(), "Acknowledgement of Country");
@@ -305,9 +313,6 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     assert.equal(Number(await progress.getAttribute("aria-valuenow")), count + 1);
     assert.equal(await page.getByRole("tab").count(), 7);
     const audio = PERIOD_AUDIO.filter(entry => entry.status === "approved");
-    const credits = page.locator(".archive-footer .media-credits");
-    assert.equal(await credits.getAttribute("open"), null);
-    assert.equal(await credits.locator(".sound-license").count(), audio.filter(entry => entry.licenseUrl).length);
     let soundCount = 0;
     for (let day = 16; day <= 22; day++) {
       const id = "date-tab-2026-03-" + day;

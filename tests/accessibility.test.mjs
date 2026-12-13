@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { captionAt, captionTime, parseSubtitles } from "../app/caption-logic.ts";
 import { audioDuration, periodAudioUrl, filmForLocale, visibleSourceLabel, transcriptReadingText } from "../app/media.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
+import { audioLicences } from "../build/audio-licences.ts";
 import { MEDIA_ALTERNATIVES, mediaTextAssets, audioCaptionSource } from "../app/data/media-alternatives.ts";
 import { DEFAULT_READING_PREFERENCES, normalizeReadingPreferences, ordinaryEntryPreferences } from "../app/accessibility-logic.ts";
 import { descriptionSync, filmTime } from "../app/film-logic.ts";
@@ -209,17 +210,23 @@ test("media alternatives are opt-in, collapsed and lazy; ordinary mode has no au
   assert.match(media, /controls preload="none"/);
 });
 
-test("accessibility keeps necessary controls and licensing stays in accessible collapsed credits", () => {
+test("accessibility keeps necessary controls and recording licences are separate from the reading page", () => {
   const controls = fs.readFileSync(new URL("../app/accessibility.tsx",import.meta.url),"utf8");
-  const credits = fs.readFileSync(new URL("../app/media-credits.tsx",import.meta.url),"utf8");
+  const licences = audioLicences();
   assert.doesNotMatch(controls, /增强对比度|Higher contrast|专注阅读|Focused reading/);
   assert.deepEqual(Object.keys(DEFAULT_READING_PREFERENCES).sort(), ["captions","enabled","reduceMotion","textSize"]);
   const migrated=normalizeReadingPreferences({ enabled:true,contrast:true,readingMode:true,textSize:"larger",captions:false });
   assert.deepEqual(migrated,{enabled:true,captions:false,reduceMotion:false,textSize:"larger"});
   assert.equal(normalizeReadingPreferences({contrast:true,readingMode:true}).enabled,false);
-  assert.match(credits, /<details className="media-credits">/);
-  assert.doesNotMatch(credits, /<details[^>]+\bopen\b/);
-  for(const item of PERIOD_AUDIO.filter(item=>item.license)) {
+  for (const item of PERIOD_AUDIO.filter(entry => entry.license)) {
+    if (item.status !== "approved") {
+      assert.ok(!licences.includes(item.sourceUrl), item.id);
+      continue;
+    }
+    for (const field of [item.titleZh, item.titleEn, item.creator, item.sourceUrl, item.license,
+      item.licenseUrl, item.adaptation?.zh, item.adaptation?.en].filter(Boolean)) {
+      assert.ok(licences.includes(field), item.id);
+    }
     assert.ok(item.creator && item.licenseUrl,item.id);
     assert.doesNotMatch(visibleSourceLabel(item.sourceLabel),/CC[ -]BY|Public domain/i);
   }

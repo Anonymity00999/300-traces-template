@@ -140,7 +140,7 @@ function RelatedLinksSection({
   );
 }
 
-function ProjectMaterials({ t }: Pick<SecondaryProps, "t">) {
+function ProjectMaterials({ t, locale }: Pick<SecondaryProps, "t" | "locale">) {
   return (
     <details className="project-materials-section" aria-labelledby="project-materials-heading">
       <summary className="project-materials-toggle">
@@ -160,6 +160,9 @@ function ProjectMaterials({ t }: Pick<SecondaryProps, "t">) {
             rel="noreferrer"
           >
             {t.materialsSource} <span aria-hidden="true">↗</span>
+          </a>
+          <a className="offer-button" href="/project-materials/audio-licences.txt" target="_blank" rel="noreferrer">
+            {locale === "zh" ? "音频许可" : "Audio licences"} <span aria-hidden="true">↗</span>
           </a>
         </div>
         {t.materialsSourceNote && <p className="project-materials-note">{t.materialsSourceNote}</p>}
@@ -274,7 +277,7 @@ export function SecondarySection(props: SecondaryProps) {
               )}
             </div>
           </section>
-          <ProjectMaterials t={t} />
+          <ProjectMaterials t={t} locale={locale} />
         </div>
       )}
     </section>

@@ -13,7 +13,6 @@ import { useAccessibility, SkipLinks } from "./accessibility";
 import { AmbientSoundButton, PeriodSoundSection } from "./period-sound";
 import { MediaEntrance } from "./film-player";
 import { filmForLocale, type FilmRoute } from "./media";
-import { MediaCredits } from "./media-credits";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
 import { formatPeriodDate } from "./reader-labels";
 import { StartupClock, TimeEchoView, RiverLayer, useReaderClock } from "./reader-clock";
@@ -371,11 +370,12 @@ export function TraceArchive() {
               </div>
             </section>
           )}
-          <footer className="archive-footer">
-            <span>{t.footerLeft}</span>
-            <span>{t.footerRight}</span>
-            <MediaCredits locale={locale} />
-          </footer>
+          {(t.footerLeft.trim() || t.footerRight.trim()) && (
+            <footer className="archive-footer">
+              {t.footerLeft.trim() && <span>{t.footerLeft}</span>}
+              {t.footerRight.trim() && <span>{t.footerRight}</span>}
+            </footer>
+          )}
         </div>
       </main>
       {feedbackDialog}

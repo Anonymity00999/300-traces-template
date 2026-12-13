@@ -7,6 +7,7 @@ import { ARCHIVE_CONFIG } from "../app/data/archive-config";
 
 const DATA_FILES = ["trace-data-0.json", "trace-data-1.json", "trace-data-2.json"];
 import { releaseIdentity } from "./release-files";
+import { audioLicences, licenceFile } from "./audio-licences";
 function gitCommit(root: string) {
   try {
     return (
@@ -34,7 +35,14 @@ function archiveDataset(root: string) {
 export function releaseManifestPlugin(region: "global" | "mainland"): Plugin {
   return {
     name: "archive-release-manifest",
+    configureServer(server) {
+      server.middlewares.use("/" + licenceFile, (_req, res) => {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(audioLicences());
+      });
+    },
     generateBundle() {
+      this.emitFile({ type: "asset", fileName: licenceFile, source: audioLicences() });
       const root = resolve(import.meta.dirname, "..");
       const dataset = archiveDataset(root);
       const commit = gitCommit(root);

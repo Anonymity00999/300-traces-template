@@ -81,10 +81,10 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 **声音**　在 [period-audio.ts](app/data/period-audio.ts) 填写出版或播出日期、双语标题和简介。在 [media-alternatives.ts](app/data/media-alternatives.ts) 用同一 ID 和来源地址填写可访问内容，如实区分节目简介、预告、逐字稿和声音描述。
 
-- 声音卡片标题上方只显示已知时长。文字稿和提要不另列发布机构，保留节目原话、原始字幕和下载文件的署名。带许可的公开录音统一收进页脚折叠署名，切换日期仍可查阅。
+- 声音卡片标题上方只显示已知时长。文字稿和提要不另列发布机构，保留节目原话、原始字幕和下载文件的署名。未配置文字时省略页脚和它的留白。构建时从已公开录音自动生成双语许可文件，入口在“友情链接 → 项目材料 → 音频许可”。
 - 仅确认来源页时保留穿梭链接，省略播放和下载字段。
 - 使用发布方音频流时填写 `publisherStream.url` 与 `evidenceUrl`，按 [媒体校验](app/media.ts) 核对域名和实际播放来源。
-- 许可允许本地提供的文件放入 `public/period-audio/`，按许可范围设置 `playbackUrl` 和 `downloadUrl`。核对作者、许可名称、许可链接和双语改动说明，并展开页脚的[署名 / Credits](app/media-credits.tsx) 查看实际显示。
+- 许可允许本地提供的文件放入 `public/period-audio/`，按许可范围设置 `playbackUrl` 和 `downloadUrl`。核对作者、许可名称、许可链接和双语改动说明，并核对[生成规则](build/audio-licences.ts)及生成的许可文件。
 
 素材核对后才设为 `approved`。`candidate` 只影响列表展示，`public/` 文件仍可能直接访问，前端数据也可能随构建分发。未获授权的素材、授权凭证、密钥和参与者私密资料留在公开包之外。
 
@@ -106,7 +106,7 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 1. 在[声音条目](app/data/period-audio.ts)确认节目日期、标题、原始播放地址和文字发表权限。外部节目以实际播放的那一版录音为准。来源更新、片头广告或时长改变时，先对照开头、中段、末尾，再调整时间。
 2. 新的外部节目在[声音替代文本](app/data/media-alternatives.ts)的 `broadcastCaptions` 中登记稳定 ID。在 `public/accessibility/transcripts/` 配套放置 `<id>.zh.srt` 和 `<id>.en.srt`。两份从序号 1 开始，用 UTF-8、相同的毫秒边界、不重叠的时段。节目提要单独保留。机器辅助字幕要核听人名、数字、否定词、转场、片头片尾和长空白，不得将节目简介当作字幕。
-3. 有授权的全文和时间稿可像五期 HPR 一样登记两种语言的 `localizedAssets`，保留 TXT 和 SRT。英文 HPR 字幕沿用原始文件名。发音与纯音乐使用按实际声音编写的 `audioCues`，起止时间单位为秒。署名和改动说明在「来源」核对。
+3. 有授权的全文和时间稿可像五期 HPR 一样登记两种语言的 `localizedAssets`，保留 TXT 和 SRT。英文 HPR 字幕沿用原始文件名。发音与纯音乐使用按实际声音编写的 `audioCues`，起止时间单位为秒。作者与改动说明在「项目材料」的音频许可文件内核对。
 4. 在 `materials/catalog.json` 的 `publicAssetFiles` 登记新增文件。执行 `node scripts/maintain.mjs --refresh`、`npm run release:check` 和 `npm run test:browser`。确认所有可播放项目均有中英时间轴。单独抽测慢网、单侧失效后的重试、拖动、切日、滚动、关闭和键盘选择。检查正式站的 SRT 响应与本地字节一致。
 5. 只发布获准的同步字幕。音频由原发布者提供，原音、工作转写、模型、授权材料及未完成稿不得放进 `public/` 或公开仓库。当前发布记录不向复用者授予第三方作品的再许可。
 
