@@ -91,7 +91,15 @@ export function createProgressService(store: ProgressStore) {
       const incoming = normalize(input);
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         const saved = await load(path, key);
+        // Only a deliberate pass registration may create an empty record.
+        if (!saved && input.ensurePass !== true &&
+          !Object.values(incoming.browsingData).some(ids => ids.length) &&
+          !Object.keys(incoming.readingTime).length) return response(incoming, false);
         const next = saved ? merge(saved.progress, incoming) : incoming;
+        // Merge preserves existing order. Replays and older snapshots need no write.
+        if (saved && JSON.stringify(saved.progress) === JSON.stringify(next)) {
+          return response(saved.progress, true);
+        }
         const record = { userCode: key, ...next };
         const written = saved
           ? await store.replace(path, record, saved.etag)

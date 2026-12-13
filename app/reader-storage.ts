@@ -1,3 +1,4 @@
+import { newRecordId } from "./record-id";
 import { personalExport } from "./participant-data";
 import type { SubmissionBody } from "./submission-queue";
 export const READ_KEY = "trace-archive-read-v2";
@@ -82,5 +83,5 @@ export function rememberLocalSubmission(
 }
 
 export function makePassport() {
-  return crypto.randomUUID().replace(/-/g, "");
+  return newRecordId().replace(/-/g, "");
 }

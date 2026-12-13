@@ -1,11 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { traceId,traceIsRead,traceCandidates,nextDistinctId,nextTraceId,ensurePeriodImage,periodImageSelection,periodSelection,hasTraceExcerpt,translationFor } from "../app/reading-logic.ts";
+import { traceId,traceIsRead,traceCandidates,nextDistinctId,nextTraceId,ensurePeriodImage,periodImageSelection,periodSelection,hasTraceExcerpt,translationFor,needsProgressSave } from "../app/reading-logic.ts";
 import { PERIOD_IMAGES } from "../app/data/period-images.ts";
 import { createHash } from "node:crypto";
 
 const traces=Array.from({length:8},(_,i)=>({id:i+1,sourceId:`source-${i+1}`,type:i===7?"idea":"article",title:`Article ${i+1}`,excerpt:"A real excerpt",sourceUrl:`https://example.com/${i+1}`}));
+test("only new openings and changed times require a save, not passive draws or reordered IDs", () => {
+  const empty = { ids: [], readingTime: {}, periodImageIds: ["photo"], periodArticleIds: ["preview"] };
+  assert.equal(needsProgressSave(empty), false);
+  const first = "2026-03-16T09:00:00.000Z";
+  const last = "2026-03-17T09:00:00.000Z";
+  const remote = { ids: ["a","b"], readingTime: { a: { firstOpenedAt: first, lastOpenedAt: last } } };
+  assert.equal(needsProgressSave({ ...remote, ids: ["b","a"] }, remote), false);
+  assert.equal(needsProgressSave({ ...empty, ids: ["a"] }, remote), false);
+  assert.equal(needsProgressSave({ ...empty, ids: ["c"] }, remote), true);
+  const earlier = { ...remote, readingTime: { a: { firstOpenedAt: first, lastOpenedAt: first } } };
+  assert.equal(needsProgressSave(earlier, remote), false);
+  assert.equal(needsProgressSave(remote, earlier), true);
+});
 test("storage hydration cannot consume two initial images before either is rendered",()=>{
   const pool=[{id:"a"},{id:"b"},{id:"c"}];
   const first=ensurePeriodImage(pool,new Set(),{currentId:null,cycleIds:[]});

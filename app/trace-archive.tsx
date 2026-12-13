@@ -82,6 +82,9 @@ export function TraceArchive() {
     syncState,
     localStorageHydrated,
     restorePass,
+    cancelRestore,
+    ensurePass,
+    confirmContributionPass,
     markTraceRead,
     markContentRead,
   } = useReadingProgress(triggerTimeGesture);
@@ -176,6 +179,7 @@ export function TraceArchive() {
           participantKey={passport}
           onClose={() => setShowContribution(false)}
           onSubmitted={(draft, receipt) => {
+            confirmContributionPass(draft.participantKey ?? "");
             rememberLocalSubmission(
               "/api/contributions",
               receipt.id,
@@ -209,6 +213,8 @@ export function TraceArchive() {
             setNotice,
             passport,
             restorePass,
+            ensurePass,
+            cancelRestore,
             showContribution,
             setShowContribution,
           }}

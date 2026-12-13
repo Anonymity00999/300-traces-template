@@ -13,6 +13,7 @@ async function run(name, args = [], env = {}) {
 }
 const { server, origin } = await serve(dist);
 try {
+  await run("mailbox-browser", [dist]);
   await run("reader-browser", [], { READER_URL: origin });
   await run("accessibility-journey", [], { A11Y_URL: origin });
 } finally {

@@ -1,4 +1,18 @@
 import type { Trace } from "./data/trace-types";
+import type { OpeningTimes } from "./participant-data";
+
+type OpenedItems = { ids: readonly string[]; readingTime: OpeningTimes };
+
+// Date-based draws rotate automatically, even when the visitor never reads
+// anything. Include them in the next genuine save without causing a write.
+export function needsProgressSave(local: OpenedItems, remote?: OpenedItems) {
+  const saved = new Set(remote?.ids);
+  if (local.ids.some((id) => !saved.has(id))) return true;
+  return Object.entries(local.readingTime).some(([id, times]) => {
+    const other = remote?.readingTime[id];
+    return !other || times.firstOpenedAt < other.firstOpenedAt || times.lastOpenedAt > other.lastOpenedAt;
+  });
+}
 
 export function traceId(trace: Trace) { return trace.sourceId || String(trace.id); }
 export function traceIsRead(read: ReadonlySet<string>, trace: Trace) {

@@ -28,7 +28,7 @@ async function isolate(context, origin, locale) {
       });
     }
     if (req.method() === "POST" && url.pathname === "/api/guestbook")
-      return route.fulfill({ status: 201, json: { ok: true } });
+      return route.fulfill({ status: 201, json: { ok: true, id: req.headers()["x-archive-submission-id"], createdAt: "2026-03-20T10:00:00Z" } });
     const mocks = {
       "/api/progress": { found: true, ids: [], readingTime: {} },
       "/api/contributions": { items: [] },

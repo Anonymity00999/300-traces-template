@@ -14,6 +14,9 @@ type HeaderProps = {
   setNotice: (s: string) => void;
   passport: string;
   restorePass: (key: string) => Promise<boolean>;
+  cancelRestore: () => void;
+  ensurePass: () => Promise<boolean>;
+  deliveryStatus?: "queued" | "sent" | "failed";
   showContribution: boolean;
   setShowContribution: (open: boolean) => void;
   feedbackTriggerRef: RefObject<HTMLButtonElement | null>;
@@ -28,6 +31,9 @@ export function ReaderHeader({
   setNotice,
   passport,
   restorePass,
+  cancelRestore,
+  ensurePass,
+  deliveryStatus,
   feedbackTriggerRef,
   openFeedback,
   showWitnessForm,
@@ -39,7 +45,10 @@ export function ReaderHeader({
   const [showInstruction, setShowInstruction] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrError, setQrError] = useState(false);
-  const [passStatus, setPassStatus] = useState<"copied" | "copyError" | "restoreError" | null>(null);
+  const [passStatus, setPassStatus] = useState<string | null>(null);
+  const [passBusy, setPassBusy] = useState<"copy" | "restore" | null>(null);
+  const passRequest = useRef(0);
+  const zh = locale === "zh";
   const [restoreValue, setRestoreValue] = useState("");
   const toolsRef = useRef<HTMLDetailsElement>(null);
   // While a dialog owns focus, keep its menu trigger available for the return trip.
@@ -83,13 +92,27 @@ export function ReaderHeader({
       .then(setQrDataUrl)
       .catch(() => setQrError(true));
   }, [showQr]);
-  function closePassport() {
-    setShowPassport(false);
+  function cancelPassRequest() {
+    ++passRequest.current;
+    cancelRestore();
+    setPassBusy(null);
     setPassStatus(null);
   }
+  function closePassport() {
+    cancelPassRequest();
+    setShowPassport(false);
+    setRestoreValue("");
+  }
   async function restore() {
-    if (!(await restorePass(restoreValue.trim()))) {
-      setPassStatus("restoreError");
+    if (passBusy) return;
+    const attempt = ++passRequest.current;
+    setPassBusy("restore");
+    setPassStatus(null);
+    const restored = await restorePass(restoreValue.trim());
+    if (attempt !== passRequest.current) return;
+    setPassBusy(null);
+    if (!restored) {
+      setPassStatus(t.restoreError);
       return;
     }
     closePassport();
@@ -97,15 +120,31 @@ export function ReaderHeader({
     triggerTimeGesture("restore");
   }
   async function copyPassport() {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(passport);
+    if (passBusy || !passport) return;
+    const attempt = ++passRequest.current;
+    setPassBusy("copy");
+    setPassStatus(null);
+    // Clipboard access needs the original gesture. Don't wait for the network first.
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(passport);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const [copied, available] = await Promise.all([copy(), ensurePass()]);
+    if (attempt !== passRequest.current) return;
+    setPassBusy(null);
+    if (copied) {
       localWrite(PASSPORT_SEEN_KEY, "yes");
-      setPassStatus("copied");
       triggerTimeGesture("restore");
-    } catch {
-      setPassStatus("copyError");
     }
+    const syncNote = zh
+      ? "尚未确认同步，联网后请再试。"
+      : "Sync not confirmed. Try again when you’re online.";
+    const result = copied ? t.copied : t.copyError;
+    setPassStatus(available ? result : result + (zh && copied ? "。" : " ") + syncNote);
   }
   function downloadQr() {
     if (!qrDataUrl) return;
@@ -139,7 +178,11 @@ export function ReaderHeader({
             className="reader-tools"
             ref={toolsRef}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && event.currentTarget.open && !event.currentTarget.closest("[inert]")) {
+              if (
+                event.key === "Escape" &&
+                event.currentTarget.open &&
+                !event.currentTarget.closest("[inert]")
+              ) {
                 event.preventDefault();
                 event.currentTarget.open = false;
                 event.currentTarget.querySelector("summary")?.focus();
@@ -209,6 +252,11 @@ export function ReaderHeader({
                 onClick={openFeedback}
               >
                 {locale === "zh" ? "反馈" : "Feedback"}
+                {deliveryStatus && (
+                  <span className="delivery-badge" data-status={deliveryStatus} aria-hidden="true">
+                    {deliveryStatus === "sent" ? "✓" : deliveryStatus === "queued" ? "…" : "!"}
+                  </span>
+                )}
               </button>
             </div>
           </details>
@@ -231,26 +279,38 @@ export function ReaderHeader({
             <h2 id="passport-title">{t.passportTitle}</h2>
             <p>{t.passportIntro}</p>
             <code>{passport}</code>
-            <button className="read-button" type="button" onClick={copyPassport}>
-              {t.copy}
+            <button
+              className="read-button"
+              type="button"
+              onClick={copyPassport}
+              disabled={!!passBusy || !passport}
+            >
+              {passBusy === "copy" ? (zh ? "正在保存…" : "Saving…") : t.copy}
             </button>
             <hr />
             <label>
               {t.restoreLabel}
               <input
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                maxLength={100}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) void restore();
+                }}
                 value={restoreValue}
                 onChange={(event) => {
-                  setPassStatus(null);
+                  cancelPassRequest();
                   setRestoreValue(event.target.value);
                 }}
               />
             </label>
-            <button className="open-button" type="button" onClick={restore}>
-              {t.restoreButton}
+            <button className="open-button" type="button" onClick={restore} disabled={!!passBusy}>
+              {passBusy === "restore" ? (zh ? "正在取回…" : "Restoring…") : t.restoreButton}
             </button>
             {passStatus && (
               <p className="dialog-feedback" role="status" aria-atomic="true">
-                {t[passStatus]}
+                {passStatus}
               </p>
             )}
           </section>
@@ -277,7 +337,11 @@ export function ReaderHeader({
             <p className="eyebrow">{t.qr}</p>
             <h2 id="qr-title">{t.qrTitle}</h2>
             {qrDataUrl ? (
-              <img className="qr-code" src={qrDataUrl} alt={locale === "zh" ? "阅读档案二维码" : "QR code for the reading archive"} />
+              <img
+                className="qr-code"
+                src={qrDataUrl}
+                alt={locale === "zh" ? "阅读档案二维码" : "QR code for the reading archive"}
+              />
             ) : (
               <div className="qr-loading" role="status" aria-busy={!qrError}>
                 {qrError ? t.qrError : t.qrPreparing}

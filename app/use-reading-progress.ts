@@ -19,22 +19,21 @@ import {
   PASSPORT_SEEN_KEY,
 } from "./reader-storage";
 import { readableKey, type ReadableKind } from "./reader-catalog";
-import { traceId, traceIsRead } from "./reading-logic";
+import { needsProgressSave, traceId, traceIsRead } from "./reading-logic";
 import type { Trace } from "./data/trace-types";
 import type { TimeGesture } from "./reader-clock";
 
-export type SyncState = "local" | "syncing" | "synced" | "waiting";
+export type SyncState = "local" | "empty" | "syncing" | "synced" | "waiting";
+const validPass = /^[A-Za-z0-9_-]{16,80}$/;
+const LEGACY_OWNER = "trace-archive-legacy-owner-v1";
 interface Progress {
   ids: string[];
   periodImageIds: string[];
   periodArticleIds: string[];
   readingTime: OpeningTimes;
 }
-function decode(input: {
-  ids?: unknown;
-  browsingData?: Partial<Progress>;
-  readingTime?: unknown;
-}): Progress {
+type Snapshot = { found: boolean; progress: Progress };
+function decode(input: { ids?: unknown; browsingData?: Partial<Progress>; readingTime?: unknown }): Progress {
   const data = input.browsingData;
   return {
     ids: cleanIds(data?.ids ?? input.ids),
@@ -43,24 +42,27 @@ function decode(input: {
     readingTime: cleanOpeningTimes(input.readingTime),
   };
 }
-function loadLocal(key: string): Progress {
+function loadLocal(key: string, allowLegacy = false): Progress {
   const value = localRead("trace-archive-personal-v3:" + key);
   if (value) {
     try {
       const data = JSON.parse(value);
-      if (data?.browsingData && (!data.userCode || data.userCode === key)) return decode(data);
+      if (data?.browsingData && (data.userCode === undefined || data.userCode === key)) return decode(data);
     } catch {
-      /* Keep older per-collection IDs available. */
+      /* Never import unscoped data over a different or unreadable pass. */
     }
+    return decode({});
   }
+  const owner = localRead(LEGACY_OWNER);
+  if (!allowLegacy || (owner && owner !== key)) return decode({});
   return {
-    ids: localStringArray(READ_KEY),
-    periodImageIds: localStringArray(PERIOD_IMAGE_READ_KEY),
-    periodArticleIds: localStringArray(PERIOD_ARTICLE_READ_KEY),
+    ids: cleanIds(localStringArray(READ_KEY)),
+    periodImageIds: cleanIds(localStringArray(PERIOD_IMAGE_READ_KEY)),
+    periodArticleIds: cleanIds(localStringArray(PERIOD_ARTICLE_READ_KEY)),
     readingTime: {},
   };
 }
-async function requestProgress(key: string, payload: Record<string, unknown>) {
+async function requestProgress(key: string, payload: Record<string, unknown>): Promise<Snapshot> {
   const response = await archiveRequest("/api/progress", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -68,8 +70,14 @@ async function requestProgress(key: string, payload: Record<string, unknown>) {
   });
   if (!response.ok) throw new Error("progress unavailable");
   const result = await response.json();
-  if (!Array.isArray(result?.ids ?? result?.browsingData?.ids)) throw new Error("invalid progress");
-  return { found: result.found !== false, progress: decode(result) };
+  if (
+    typeof result?.found !== "boolean" ||
+    (result.userCode !== undefined && result.userCode !== key) ||
+    !Array.isArray(result.browsingData?.ids ?? result.ids)
+  )
+    throw new Error("invalid progress");
+  if (!result.found && payload.action !== "read") throw new Error("unconfirmed pass");
+  return { found: result.found, progress: result.found ? decode(result) : decode({}) };
 }
 function combine(local: string[], remote: string[]) {
   const merged = cleanIds([...local, ...remote]);
@@ -83,7 +91,9 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const [periodImageReadIds, setPeriodImageReadIds] = useState<string[]>([]);
   const [periodArticleReadIds, setPeriodArticleReadIds] = useState<string[]>([]);
   const [syncState, setSyncState] = useState<SyncState>("local");
-  const [syncReady, setSyncReady] = useState(false);
+  const [baseline, setBaseline] = useState<{ key: string; snapshot: Snapshot | null }>();
+  const [registeredPass, setRegisteredPass] = useState("");
+  const syncReady = baseline?.key === passport;
   const [retry, setRetry] = useState(0);
   const session = useRef(0);
   const restoreAttempt = useRef(0);
@@ -107,18 +117,17 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     });
   }, []);
   useEffect(() => {
-    const key = localRead(PASSPORT_KEY) || makePassport();
-    load(key, loadLocal(key));
+    const previous = localRead(PASSPORT_KEY);
+    const key = previous && validPass.test(previous) ? previous : makePassport();
+    load(key, loadLocal(key, !previous || previous === key));
     const current = session.current;
     void requestProgress(key, { action: "read" })
-      .then(({ progress }) => {
-        if (current === session.current) merge(progress);
-      })
-      .catch(() => {
-        if (current === session.current) setSyncState("waiting");
-      })
-      .finally(() => {
-        if (current === session.current) setSyncReady(true);
+      .catch(() => null)
+      .then((snapshot) => {
+        if (current !== session.current) return;
+        if (snapshot) merge(snapshot.progress);
+        // An explicit copy may already have registered this pass.
+        setBaseline((prior) => (prior?.key === key ? prior : { key, snapshot }));
       });
     return () => {
       session.current++;
@@ -126,17 +135,23 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     };
   }, [load, merge]);
 
+  const cancelRestore = useCallback(() => {
+    restoreAttempt.current++;
+  }, []);
   const restorePass = useCallback(
     async (key: string) => {
-      if (!/^[A-Za-z0-9_-]{16,80}$/.test(key)) return false;
       const attempt = ++restoreAttempt.current;
+      if (!validPass.test(key)) return false;
       try {
-        const { found, progress } = await requestProgress(key, { action: "read" });
-        if (!found || restoreAttempt.current !== attempt) return false;
-        if (key === passport) merge(progress);
-        else load(key, progress);
+        const snapshot = await requestProgress(key, { action: "read" });
+        if (!snapshot.found || restoreAttempt.current !== attempt) return false;
+        // Preserve unsynced work already on this device for the requested pass
+        // only. The current reader's data belongs to a separate snapshot.
+        if (key !== passport) load(key, loadLocal(key));
+        else session.current++;
+        merge(snapshot.progress);
+        setBaseline({ key, snapshot });
         localWrite(PASSPORT_SEEN_KEY, "yes");
-        setSyncReady(true);
         return true;
       } catch {
         return false;
@@ -152,30 +167,83 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   );
   useEffect(() => {
     if (!passport) return;
-    localWrite(READ_KEY, JSON.stringify(browsingData.ids));
-    localWrite(PERIOD_IMAGE_READ_KEY, JSON.stringify(browsingData.periodImageIds));
-    localWrite(PERIOD_ARTICLE_READ_KEY, JSON.stringify(browsingData.periodArticleIds));
     localWrite(
       "trace-archive-personal-v3:" + passport,
       JSON.stringify({ userCode: passport, browsingData, readingTime }),
     );
+    // A second tab may already have switched the active pass.
+    if (localRead(PASSPORT_KEY) !== passport) return;
+    localWrite(LEGACY_OWNER, passport);
+    localWrite(READ_KEY, JSON.stringify(browsingData.ids));
+    localWrite(PERIOD_IMAGE_READ_KEY, JSON.stringify(browsingData.periodImageIds));
+    localWrite(PERIOD_ARTICLE_READ_KEY, JSON.stringify(browsingData.periodArticleIds));
   }, [passport, browsingData, readingTime]);
+
+  const confirmContributionPass = useCallback(
+    (key: string) => {
+      if (key && key === passport) setRegisteredPass(key);
+    },
+    [passport],
+  );
+
+  const ensurePass = useCallback(async () => {
+    if (!passport) return false;
+    const snapshot = baseline?.key === passport ? baseline.snapshot : null;
+    if (
+      (snapshot?.found || registeredPass === passport) &&
+      !needsProgressSave({ ids: browsingData.ids, readingTime }, snapshot?.progress)
+    )
+      return true;
+    const current = session.current;
+    try {
+      const saved = await requestProgress(passport, { ensurePass: true, browsingData, readingTime });
+      if (session.current !== current) return false;
+      merge(saved.progress);
+      setBaseline({ key: passport, snapshot: saved });
+      return true;
+    } catch {
+      if (current === session.current) setSyncState("waiting");
+      return false;
+    }
+  }, [passport, baseline, registeredPass, browsingData, readingTime, merge]);
+
   useEffect(() => {
     const reconnect = () => setRetry((i) => i + 1);
+    const resume = () => {
+      if (document.visibilityState === "visible" && syncState === "waiting") reconnect();
+    };
     window.addEventListener("online", reconnect);
-    return () => window.removeEventListener("online", reconnect);
-  }, []);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      window.removeEventListener("online", reconnect);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [syncState]);
   useEffect(() => {
-    if (!syncReady || !passport) return;
+    if (!passport || baseline?.key !== passport) return;
+    const { snapshot } = baseline;
+    const dirty = needsProgressSave({ ids: browsingData.ids, readingTime }, snapshot?.progress);
+    if (!dirty && snapshot) {
+      setSyncState(snapshot.found || passport === registeredPass ? "synced" : "empty");
+      return;
+    }
+    if (!dirty && !retry) {
+      setSyncState("waiting");
+      return;
+    }
     let active = true;
     const current = session.current;
     setSyncState("syncing");
     const timer = window.setTimeout(() => {
-      void requestProgress(passport, { ids: browsingData.ids, browsingData, readingTime })
-        .then(({ progress }) => {
+      const payload = dirty ? { ids: browsingData.ids, browsingData, readingTime } : { action: "read" };
+      void requestProgress(passport, payload)
+        .then((saved) => {
           if (!active || current !== session.current) return;
-          merge(progress);
-          setSyncState("synced");
+          if (dirty && needsProgressSave({ ids: browsingData.ids, readingTime }, saved.progress)) {
+            throw new Error("progress not acknowledged");
+          }
+          merge(saved.progress);
+          setBaseline({ key: passport, snapshot: saved });
         })
         .catch(() => {
           if (active && current === session.current) setSyncState("waiting");
@@ -185,7 +253,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [passport, browsingData, readingTime, syncReady, retry, merge]);
+  }, [passport, browsingData, readingTime, baseline, registeredPass, retry, merge]);
   function mark(kind: ReadableKind, id: string, known = false) {
     const key = readableKey(kind, id);
     const time = new Date().toISOString();
@@ -207,6 +275,9 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     syncState,
     localStorageHydrated: Boolean(passport),
     restorePass,
+    cancelRestore,
+    ensurePass,
+    confirmContributionPass,
     markTraceRead: (trace: Trace) => mark("trace", traceId(trace), traceIsRead(readSet, trace)),
     markContentRead: (kind: Exclude<ReadableKind, "trace">, id: string) => mark(kind, id),
   };

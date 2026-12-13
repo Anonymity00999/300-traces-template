@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { receiptCode } from "./record-id";
+import { ReceiptDetails, ReceiptMark, lastDelivery, saveDelivery, type Delivery } from "./receipt";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useModalDialog } from "./accessibility";
 import { archiveRequest } from "./archive-service";
 import type { CopyLocale, PageCopy } from "./page-copy";
@@ -32,57 +34,85 @@ async function sendRecord(record: QueuedSubmission) {
       body: JSON.stringify(record.body),
     }),
   );
-  if (record.path === feedbackPath && response.ok && (await response.json())?.ok !== true) {
+  if (record.path !== feedbackPath || !response.ok) return { response };
+  // A 202 acknowledgement or an unrelated 200 is not evidence of delivery.
+  if (response.status === 202) return { response: new Response(null, { status: 400 }) };
+  const data = await response.json();
+  if (
+    (response.status !== 200 && response.status !== 201) ||
+    data?.ok !== true ||
+    data.id !== record.id ||
+    typeof data.createdAt !== "string" ||
+    !Number.isFinite(Date.parse(data.createdAt))
+  ) {
     throw new Error("Feedback receipt missing");
   }
-  return response;
+  return { response, receivedAt: data.createdAt as string };
 }
 
-// Keep the original submission ID across network retries. Feedback is private and
-// deliberately excluded from the reader's exported witness history.
-async function deliverFeedback(body: SubmissionBody) {
+function useDelivery() {
+  const [latest, setLatest] = useState(lastDelivery);
+  const retrying = useRef(false);
+  const posting = useRef(false);
+
+  const recordDelivery = useCallback(
+    (record: QueuedSubmission, state: Delivery["state"], receivedAt?: string) => {
+      const result = { code: receiptCode(record.id), queuedAt: record.createdAt, state, receivedAt };
+      setLatest(saveDelivery(result));
+      return result;
+    },
+    [],
+  );
+
   // IndexedDB unavailable, a full disk or an aborted transaction must leave the draft editable.
-  const record = await queueSubmission(feedbackPath, body).catch(() => null);
-  if (!record) return "unsaved";
-  const response = await sendRecord(record).catch(() => null);
-  if (!response || retryableResponse(response)) return { pendingId: record.id };
-  await removeQueuedSubmission(record.id).catch(() => {
-    // A later cleanup can retry with the same ID. Keep the server's receipt authoritative.
-  });
-  return response.ok ? "sent" : "failed";
-}
+  async function deliver(body: SubmissionBody) {
+    posting.current = true;
+    try {
+      const record = await queueSubmission(feedbackPath, body).catch(() => null);
+      if (!record) return null;
+      const reply = await sendRecord(record).catch(() => null);
+      if (!reply || retryableResponse(reply.response)) return recordDelivery(record, "queued");
+      const result = recordDelivery(record, reply.receivedAt ? "sent" : "failed", reply.receivedAt);
+      // Cleanup can safely retry with the same ID if the transaction was interrupted.
+      await removeQueuedSubmission(record.id).catch(() => undefined);
+      return result;
+    } finally {
+      posting.current = false;
+    }
+  }
 
-function useQueueRetry() {
-  // A retry may finish while the original receipt is still on screen.
-  const receipt = useRef<{ id: string; confirm: () => void } | null>(null);
   useEffect(() => {
-    let pending = false;
     const retry = async () => {
-      if (pending) return;
-      pending = true;
+      if (retrying.current || posting.current) return;
+      retrying.current = true;
       try {
         await flushQueuedSubmissions(async (record) => {
-          const response = await sendRecord(record);
-          if (response.ok && receipt.current?.id === record.id) receipt.current.confirm();
+          const { response, receivedAt } = await sendRecord(record);
+          if (record.path === feedbackPath && !retryableResponse(response)) {
+            recordDelivery(record, receivedAt ? "sent" : "failed", receivedAt);
+          }
           return response;
         });
       } catch {
         /* Leave unsent records in the queue until the next attempt. */
       } finally {
-        pending = false;
+        retrying.current = false;
       }
     };
+    const syncOtherTab = () => setLatest(lastDelivery());
     void retry();
     window.addEventListener("online", retry);
+    window.addEventListener("storage", syncOtherTab);
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "hidden") void retry();
     }, 45_000);
     return () => {
       window.removeEventListener("online", retry);
+      window.removeEventListener("storage", syncOtherTab);
       window.clearInterval(timer);
     };
-  }, []);
-  return receipt;
+  }, [recordDelivery]);
+  return { latest, deliver };
 }
 
 function FeedbackRating({
@@ -196,8 +226,10 @@ function FeedbackDialog({
   locale,
   t,
   onClose,
-  receipt,
-}: Pick<FeedbackProps, "locale" | "t"> & { onClose: () => void; receipt: ReturnType<typeof useQueueRetry> }) {
+  delivery,
+}: Pick<FeedbackProps, "locale" | "t"> & { onClose: () => void; delivery: ReturnType<typeof useDelivery> }) {
+  const [current, setCurrent] = useState<Delivery | null>(null);
+  const { latest } = delivery;
   const [rating, setRating] = useState(0);
   const [state, setState] = useState<FeedbackState>("editing");
   const dialog = useRef<HTMLElement>(null);
@@ -210,7 +242,17 @@ function FeedbackDialog({
   const sending = state === "sending";
 
   useModalDialog(dialog, true, onClose);
-  useEffect(() => () => { receipt.current = null; }, [receipt]);
+  useEffect(() => {
+    if (
+      state === "queued" &&
+      latest &&
+      latest.code === current?.code &&
+      latest.queuedAt === current.queuedAt
+    ) {
+      setCurrent(latest);
+      setState(latest.state);
+    }
+  }, [latest, current, state]);
   useEffect(() => {
     if (showReceipt) receiptButton.current?.focus();
     if (failed) errorRef.current?.focus();
@@ -227,15 +269,10 @@ function FeedbackDialog({
     submitting.current = true;
     setState("sending");
     try {
-      const delivery = await deliverFeedback(Object.fromEntries(new FormData(form)));
-      // A previous dialog can finish sending after the reader closed it and opened another.
+      const result = await delivery.deliver(Object.fromEntries(new FormData(form)));
       if (!form.isConnected) return;
-      if (typeof delivery === "string") {
-        setState(delivery);
-      } else {
-        receipt.current = { id: delivery.pendingId, confirm: () => setState("sent") };
-        setState("queued");
-      }
+      setCurrent(result);
+      setState(result?.state ?? "unsaved");
     } catch {
       if (form.isConnected) setState("failed");
     } finally {
@@ -264,10 +301,13 @@ function FeedbackDialog({
         </button>
         {showReceipt ? (
           <div className="feedback-received" role="status">
-            <span aria-hidden="true">◌</span>
+            <ReceiptMark pending={state === "queued"} />
             <div>
               <h2 id="feedback-dialog-title">{state === "sent" ? t.sent : t.queuedTitle}</h2>
               {state === "queued" && <p>{t.queued}</p>}
+              {state === "sent" && current?.receivedAt && (
+                <ReceiptDetails code={current.code} receivedAt={current.receivedAt} locale={locale} />
+              )}
               <button ref={receiptButton} className="read-button" type="button" onClick={onClose}>
                 {zh ? "回到档案" : "Return to the archive"}
               </button>
@@ -276,24 +316,29 @@ function FeedbackDialog({
         ) : (
           <>
             <h2 id="feedback-dialog-title">{t.participationReference}</h2>
+            {latest && !failed && !sending && (
+              <div className="delivery-history" role="status">
+                {latest.state === "sent" && latest.receivedAt ? (
+                  <>
+                    <span>{zh ? "✓ 本机上次反馈已收到" : "✓ Last feedback received on this device"}</span>
+                    <ReceiptDetails code={latest.code} receivedAt={latest.receivedAt} locale={locale} />
+                  </>
+                ) : latest.state === "queued" ? (
+                  t.queuedTitle
+                ) : zh ? (
+                  "上次反馈未送达，请重新提交。"
+                ) : (
+                  "Your last message didn’t go through. Please try again."
+                )}
+              </div>
+            )}
             <form className="reference-form contribution-form" onSubmit={submit} aria-busy={sending}>
               {t.submitIntro && <p>{t.submitIntro}</p>}
-              <FeedbackRating
-                rating={rating}
-                label={t.feedbackRating}
-                locale={locale}
-                onChange={setRating}
-              />
+              <FeedbackRating rating={rating} label={t.feedbackRating} locale={locale} onChange={setRating} />
               <FeedbackFields t={t} locale={locale} />
               {t.consent && <p className="consent-note">{t.consent}</p>}
               {failed && (
-                <p
-                  ref={errorRef}
-                  className="dialog-feedback"
-                  role="alert"
-                  tabIndex={-1}
-                  aria-atomic="true"
-                >
+                <p ref={errorRef} className="dialog-feedback" role="alert" tabIndex={-1} aria-atomic="true">
                   {state === "unsaved"
                     ? zh
                       ? "反馈未保存。请保持页面打开，再试一次。"
@@ -315,14 +360,20 @@ function FeedbackDialog({
 export function useFeedback(props: FeedbackProps) {
   const [showWitnessForm, setOpen] = useState(false);
   const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
-  const receipt = useQueueRetry();
+  const delivery = useDelivery();
   function openFeedback() {
     props.triggerTimeGesture("offer");
     props.setNotice("");
     setOpen(true);
   }
   const feedbackDialog = showWitnessForm && (
-    <FeedbackDialog receipt={receipt} locale={props.locale} t={props.t} onClose={() => setOpen(false)} />
+    <FeedbackDialog delivery={delivery} locale={props.locale} t={props.t} onClose={() => setOpen(false)} />
   );
-  return { feedbackTriggerRef, openFeedback, feedbackDialog, showWitnessForm };
+  return {
+    feedbackTriggerRef,
+    openFeedback,
+    feedbackDialog,
+    showWitnessForm,
+    deliveryStatus: delivery.latest?.state,
+  };
 }

@@ -1,3 +1,5 @@
+import { receiptCode, newRecordId } from "./record-id";
+import { ReceiptMark, ReceiptDetails } from "./receipt";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { archiveRequest } from "./archive-service";
 import { useModalDialog } from "./accessibility";
@@ -72,8 +74,7 @@ export function useContributions() {
         if (live && Array.isArray(data.items))
           setItems(
             data.items.filter(
-              (item: PublicContribution) =>
-                item?.id && item?.url && CONTRIBUTION_DATES.includes(item.date),
+              (item: PublicContribution) => item?.id && item?.url && CONTRIBUTION_DATES.includes(item.date),
             ),
           );
       } catch {
@@ -117,7 +118,7 @@ export function ContributionDialog({
     key = `trace-archive-contribution-draft:${participantKey}`;
   const blank = useCallback(
     (): Draft => ({
-      id: crypto.randomUUID(),
+      id: newRecordId(),
       date,
       url: "",
       name: "",
@@ -138,7 +139,7 @@ export function ContributionDialog({
     return blank();
   });
   const [busy, setBusy] = useState(false),
-    [sent, setSent] = useState(false),
+    [sent, setSent] = useState<Receipt | null>(null),
     [error, setError] = useState("");
   const dialog = useRef<HTMLElement>(null),
     errorRef = useRef<HTMLParagraphElement>(null),
@@ -168,7 +169,7 @@ export function ContributionDialog({
   }, [sent]);
   const update = (field: keyof ContributionInput, value: string) => {
     setError("");
-    setDraft((previous) => ({ ...previous, [field]: value, id: crypto.randomUUID() }));
+    setDraft((previous) => ({ ...previous, [field]: value, id: newRecordId() }));
   };
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -184,7 +185,13 @@ export function ContributionDialog({
         body: JSON.stringify(submitted),
       });
       const result = await response.json();
-      if (!response.ok || result.accepted !== true || result.id !== submitted.id || !result.createdAt)
+      if (
+        !response.ok ||
+        result.accepted !== true ||
+        result.id !== submitted.id ||
+        typeof result.createdAt !== "string" ||
+        !Number.isFinite(Date.parse(result.createdAt))
+      )
         throw new Error(result.code || "failed");
       onSubmitted(submitted, result);
       try {
@@ -193,7 +200,7 @@ export function ContributionDialog({
       } catch {
         /* A later draft must not be erased by an earlier reply. */
       }
-      if (alive.current) setSent(true);
+      if (alive.current) setSent(result);
     } catch (reason) {
       if (alive.current) {
         const code = reason instanceof Error ? reason.message : "failed";
@@ -227,14 +234,16 @@ export function ContributionDialog({
         {sent ? (
           <div className="contribution-receipt">
             <p ref={receiptRef} role="status" tabIndex={-1}>
+              <ReceiptMark />
               {t.sent}
+              <ReceiptDetails code={receiptCode(sent.id)} receivedAt={sent.createdAt} locale={locale} />
             </p>
             <button
               className="read-button"
               type="button"
               onClick={() => {
                 setDraft(blank());
-                setSent(false);
+                setSent(null);
                 requestAnimationFrame(() => document.getElementById("contribution-url")?.focus());
               }}
             >

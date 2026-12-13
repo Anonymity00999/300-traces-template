@@ -517,3 +517,62 @@
   align-items: center;
   gap: 12px;
 }
+
+.passport-dialog:not(.contribution-dialog) {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.passport-dialog code {
+  user-select: all;
+}
+.feedback-header-entry .delivery-badge {
+  font-size: 1em;
+  color: #315f59;
+  margin-inline-start: 0.45em;
+}
+.feedback-header-entry .delivery-badge[data-status="failed"] { color: #8e402d; }
+.delivery-mark {
+  display: block;
+  color: #31695f;
+  flex: none;
+}
+.feedback-received > div { min-width: 0; }
+.feedback-received { padding-inline-end: 23px; }
+.delivery-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  margin: 6px 0 22px;
+  font: 14px/1.6 var(--archive-font-ui);
+  color: #385556;
+}
+.delivery-details bdi {
+  font-family: ui-monospace, monospace;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.delivery-history {
+  font: 14px/1.6 var(--archive-font-ui);
+  color: #2b5953;
+  border-block: 1px solid var(--line);
+  margin-block: 16px;
+  padding: 12px 0;
+}
+.delivery-history .delivery-details,
+.contribution-receipt .delivery-details { margin-bottom: 0; }
+.contribution-receipt .delivery-mark { margin-bottom: 14px; }
+@media(max-width: 420px) {
+  .feedback-received { display: block; padding-inline: 0; }
+  .feedback-received .delivery-mark { margin-bottom: 18px; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  html:not([data-reading-motion="reduced"]) .delivery-mark path {
+    stroke-dasharray: 32;
+    animation: trace-receipt .42s ease-out;
+  }
+}
+@keyframes trace-receipt {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}

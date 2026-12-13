@@ -16,12 +16,47 @@
 }
 .contribution-review h1 {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
-  margin: 3rem 0 2rem;
+  margin: 2.5rem 0 1.2rem;
 }
 .contribution-review a {
   color: #28596a;
   text-underline-offset: 0.3em;
   overflow-wrap: anywhere;
+}
+.contribution-review :is(.quiet-link, .read-button) {
+  color: #294c55;
+  font-size: 0.92rem;
+  min-height: 44px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+.contribution-review .quiet-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.contribution-review button:disabled {
+  opacity: 0.68;
+  cursor: progress;
+}
+.review-views {
+  display: flex;
+  gap: 0.6rem 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.8rem;
+  font: 1rem/1.5 var(--archive-font-system);
+  border-bottom: 1px solid #abbab7;
+}
+.review-views a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.review-views a[aria-current] {
+  color: #193f44;
+  border-color: currentColor;
+  font-weight: 600;
 }
 .review-unlock {
   max-width: 28rem;
@@ -134,6 +169,65 @@
 .contribution-review :focus-visible {
   outline: 2px solid #28596a;
   outline-offset: 4px;
+}
+.feedback-inbox {
+  overflow-wrap: anywhere;
+  font: 1rem/1.65 var(--archive-font-system);
+}
+.feedback-inbox .review-tools {
+  align-items: end;
+}
+.inbox-search {
+  flex: 1 1 16rem;
+  max-width: 34rem;
+}
+.feedback-inbox .review-notice:empty {
+  min-height: 0;
+}
+.inbox-item time,
+.inbox-meta {
+  font-size: 0.9rem;
+  color: #445c60;
+}
+.inbox-item h2 {
+  font-variant-numeric: tabular-nums;
+}
+.inbox-meta {
+  display: flex;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+.inbox-item[data-state="received"] strong {
+  color: #87442f;
+}
+.inbox-item[data-state="received"] strong::before {
+  content: "";
+  display: inline-block;
+  width: 0.48em;
+  height: 0.48em;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 0.5em;
+  vertical-align: 0.1em;
+}
+.inbox-message {
+  white-space: pre-wrap;
+  margin: 1rem 0;
+  max-width: 70ch;
+  font: 1.15rem/1.75 var(--archive-font-reading);
+}
+.inbox-item summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  color: #28596a;
+}
+.inbox-item details bdi {
+  display: block;
+  user-select: all;
+}
+.inbox-item .review-actions {
+  margin-top: 0.7rem;
 }
 @media (max-width: 600px) {
   .review-fields {

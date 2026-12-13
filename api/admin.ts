@@ -1,15 +1,18 @@
 import { del } from "@vercel/blob";
 import { bodyOf, isAdmin, listJson, readJson, sendJson, updatePublicCommunityIndex, writeJson } from "./_archive.js";
 import { contributionReviewHandler } from "../server/contribution-handlers.js";
+import { feedbackInbox, type Feedback } from "../server/feedback-service.js";
 
 type TraceType = "idea" | "article" | "answer";
 type Submission = { id: string; recordKind?: "witness" | "guestbook" | "event" | "media"; participantKey?: string; url?: string; date?: string; sourceLabel?: string; publishedAt?: string; title?: string; excerpt?: string; reason?: string; message?: string; name?: string; createdAt: string; type?: TraceType; kind?: "image" | "audio"; media?: { pathname: string; contentType: string; bytes: number; durationSeconds?: number }; caption?: string; sourceRegion?: "global" | "mainland"; schemaVersion?: number; status: "pending" | "approved" | "not-used" };
-type Feedback = { id: string; recordKind: "feedback"; rating?: number; message?: string; contact?: string; createdAt: string; status: "received" };
 
 export default async function handler(req: any, res: any) {
+  res.setHeader("cache-control", "private, no-store");
+  res.setHeader("x-robots-tag", "noindex, nofollow, noarchive");
   if (String(req.query?.contributions) === "1") return contributionReviewHandler(req, res);
   if (req.method === "OPTIONS") return sendJson(res, 204, {});
-  if (!isAdmin(req)) return sendJson(res, 401, { error: "审核钥匙不正确。" });
+  if (!isAdmin(req)) return sendJson(res, 401, { ok: false, code: "unauthorised", error: "审核钥匙不正确。" });
+  if (req.query?.feedback === "1") return feedbackInbox(req, res);
   if (req.method === "GET") return sendJson(res, 200, { submissions: (await listJson<Submission>("submissions/pending/")).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), feedback: (await listJson<Feedback>("feedback/")).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 500) });
   if (req.method !== "POST") return sendJson(res, 405, { error: "只允许审核动作。" });
   const input = bodyOf(req);

@@ -102,6 +102,8 @@ export function ReadingSummary({
         <span>
           {syncState === "synced"
             ? t.cloudSynced
+            : syncState === "empty"
+              ? locale === "zh" ? "暂无阅读足迹" : "No reading history yet"
             : syncState === "syncing"
               ? t.cloudSyncing
               : syncState === "waiting"

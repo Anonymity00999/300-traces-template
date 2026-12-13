@@ -1,3 +1,4 @@
+import { newRecordId } from "./record-id";
 export type SubmissionBody = Record<string, unknown>;
 
 export type QueuedSubmission = {
@@ -12,12 +13,6 @@ export type QueuedSubmission = {
 const DATABASE_NAME = "300-traces-archive";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "submission-queue";
-
-function newId() {
-  return typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `submission-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 function database(): Promise<IDBDatabase> {
   if (typeof window === "undefined" || !window.indexedDB) return Promise.reject(new Error("IndexedDB unavailable"));
@@ -47,7 +42,7 @@ async function queueTransaction<T>(mode: IDBTransactionMode, run: (store: IDBObj
 }
 
 export async function queueSubmission(path: string, body: SubmissionBody): Promise<QueuedSubmission> {
-  const record: QueuedSubmission = { id: newId(), path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
+  const record: QueuedSubmission = { id: newRecordId(), path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
   await updateSubmission(record);
   return record;
 }
@@ -72,7 +67,7 @@ export function withSubmissionId(id: string, init: RequestInit = {}): RequestIni
 }
 
 export function retryableResponse(response: Response) {
-  return response.status === 408 || response.status === 425 || response.status === 429 || response.status === 502 || response.status === 503 || response.status === 504;
+  return response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
 }
 
 export async function flushQueuedSubmissions(send: (record: QueuedSubmission) => Promise<Response>): Promise<{ sent: number; retrying: number; failed: number }> {
@@ -84,7 +79,7 @@ export async function flushQueuedSubmissions(send: (record: QueuedSubmission) =>
     await updateSubmission(sending);
     try {
       const response = await send(sending);
-      if (response.ok || response.status === 409) {
+      if (response.ok || (response.status === 409 && record.path !== "/api/guestbook")) {
         await removeQueuedSubmission(record.id);
         result.sent += 1;
       } else if (retryableResponse(response)) {

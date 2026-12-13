@@ -1,0 +1,198 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { serve } from "./serve-build.mjs";
+import { admin, submit, key, fakeBlob } from "./feedback-fixture.mjs";
+
+const { default: progress } = await import("../api/progress.ts");
+const { default: contributions } = await import("../api/references.ts");
+const { server, origin } = await serve(process.argv[2] || "dist");
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const errors = [];
+let interrupt = false;
+const entries = (prefix) => [...fakeBlob.data.keys()].filter((path) => path.startsWith(prefix));
+const capture = async (page, name) => {
+  if (process.env.MAILBOX_QA_DIR)
+    await page.screenshot({ path: join(process.env.MAILBOX_QA_DIR, name + ".png") });
+};
+
+// All requests, including the management UI, are confined to the local build.
+// Run the shipped HTTP handlers against the same isolated Blob fixture as the unit tests.
+async function tab(width, locale = "zh") {
+  const page = await browser.newPage({
+    viewport: { width, height: 844 },
+    hasTouch: width < 600,
+    isMobile: width < 600,
+    reducedMotion: "reduce",
+    permissions: ["clipboard-read", "clipboard-write"],
+    serviceWorkers: "block",
+  });
+  page.setDefaultTimeout(10000);
+  // Some older mobile WebViews offer getRandomValues but not randomUUID.
+  if (width === 320)
+    await page.addInitScript(() => Object.defineProperty(crypto, "randomUUID", { value: undefined }));
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript((lang) => localStorage.setItem("trace-archive-locale-v1", lang), locale);
+  await page.context().route("**/*", async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    if (u.origin !== origin) return route.abort();
+    if (!u.pathname.startsWith("/api/")) return route.continue();
+    const handler = {
+      "/api/guestbook": submit,
+      "/api/admin": admin,
+      "/api/review": admin,
+      "/api/progress": progress,
+      "/api/contributions": contributions,
+    }[u.pathname];
+    if (!handler) return route.fulfill({ json: { traces: [], events: [], items: [] } });
+    const query = Object.fromEntries(u.searchParams);
+    if (["/api/contributions", "/api/review"].includes(u.pathname)) query.contributions = "1";
+    const headers = req.headers();
+    const res = {
+      status(value) {
+        this.code = value;
+        return this;
+      },
+      setHeader(name, value) {
+        this[name] = value;
+        return this;
+      },
+      send(raw) {
+        this.data = JSON.parse(raw);
+      },
+    };
+    try {
+      const body = req.postData() ? req.postDataJSON() : {};
+      await handler({ method: req.method(), headers, query, body }, res);
+      if (handler === submit && interrupt) {
+        // Lose the confirmation after the server has committed the letter.
+        return route.abort();
+      }
+      return route.fulfill({ status: res.code, json: res.data });
+    } catch (err) {
+      errors.push(err.message);
+      return route.abort();
+    }
+  });
+  return page;
+}
+const home = async (page) => {
+  await page.goto(origin);
+  await page.locator(".archive-shell.is-ready").waitFor();
+};
+const menu = async (page, name) => {
+  if (!(await page.locator(".reader-tools-panel").isVisible()))
+    await page.locator(".reader-tools summary").click();
+  await page.locator(".reader-tools-panel").getByRole("button", { name, exact: true }).click();
+};
+const pass = ".passport-dialog:not(.contribution-dialog)";
+const passKey = "trace-archive-passport-v1";
+const restore = async (page, value) => {
+  await menu(page, "Reading pass");
+  await page.locator(pass + " input").fill(value);
+  await page.locator(pass + " input").press("Enter");
+  await page.locator(pass).waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate((k) => localStorage.getItem(k), passKey), value);
+};
+const send = async (page, message) => {
+  await page.locator('.feedback-dialog [data-star="5"]').click();
+  await page.locator(".feedback-dialog textarea").fill(message);
+  await page.locator('.feedback-dialog input[type="email"]').fill("visitor@example.invalid");
+  await page.locator('.feedback-dialog button[type="submit"]').click();
+};
+const assertFits = async (page) => {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+};
+try {
+  const [reader, other, manager] = await Promise.all([tab(390), tab(320, "en"), tab(1200)]);
+  await Promise.all([home(reader), home(other), manager.goto(origin + "/review/index.html#feedback")]);
+  await menu(reader, "反馈");
+  const msg = "海浪声让我停下来，把那周读完了。";
+  await send(reader, msg);
+  const mark = reader.locator(".feedback-received .delivery-details bdi");
+  const code = await mark.innerText();
+  assert.match(code, /^[A-Z0-9]{8}$/);
+  assert.match(await reader.locator(".feedback-received h2").innerText(), /已收到反馈/);
+  await assertFits(reader);
+  await capture(reader, "receipt");
+  await reader.keyboard.press("Escape");
+  await reader.reload();
+  await reader.locator(".archive-shell.is-ready").waitFor();
+  assert.equal(await reader.locator(".delivery-badge").textContent(), "✓");
+  await menu(reader, "反馈");
+  assert.equal(await reader.locator(".delivery-history bdi").textContent(), code);
+  assert.doesNotMatch(
+    await reader.evaluate(() => JSON.stringify(localStorage)),
+    /visitor@example|海浪声让我/,
+  );
+  await reader.keyboard.press("Escape");
+  assert.equal(entries("progress/").length, 0, "A feedback-only visit does not create a reading pass");
+
+  const unlock = async (value) => {
+    await manager.locator("#review-key").fill(value);
+    await manager.locator(".review-unlock button").click();
+  };
+  await unlock("incorrect");
+  await manager.locator('[role="alert"]').waitFor();
+  assert.equal(await manager.locator(".inbox-item").count(), 0);
+  await unlock(key);
+  const item = manager.locator(".inbox-item");
+  await item.waitFor();
+  await manager.locator(".inbox-search input").fill(code);
+  assert.equal(await item.locator("h2 bdi").textContent(), code);
+  assert.equal(await item.locator(".inbox-message").textContent(), msg);
+  await assertFits(manager);
+  await capture(manager, "inbox");
+  for (const status of ["read", "handled"]) {
+    await item.locator('button[data-status="' + status + '"]').click();
+    await manager.locator('.inbox-item[data-state="' + status + '"]').waitFor();
+  }
+  await manager.setViewportSize({ width: 320, height: 640 });
+  await assertFits(manager);
+  await manager.reload();
+  await unlock(key);
+  await manager.locator('.inbox-item[data-state="handled"]').waitFor();
+  await manager.locator(".review-lock").click();
+  assert.equal(await manager.locator("#review-key").inputValue(), "");
+  assert.ok(!(await manager.locator("body").textContent()).includes(msg));
+
+  interrupt = true;
+  await menu(other, "Feedback");
+  await send(other, "A second letter");
+  await other.getByRole("heading", { name: "Feedback pending" }).waitFor();
+  assert.equal(await other.locator(".feedback-received bdi").count(), 0);
+  assert.equal(entries("feedback/").length, 2);
+  interrupt = false;
+  await other.evaluate(() => window.dispatchEvent(new Event("online")));
+  await other.getByRole("heading", { name: "Feedback received" }).waitFor();
+  await other.locator(".feedback-received bdi").waitFor();
+  assert.equal(entries("feedback/").length, 2, "Retry must not duplicate the letter");
+  await assertFits(other);
+  await other.keyboard.press("Escape");
+
+  await menu(reader, "阅读凭证");
+  const codeA = await reader.locator(pass + " code").textContent();
+  await reader.locator(pass + " .read-button").click();
+  await reader.locator(pass + ' [role="status"]').waitFor();
+  assert.equal(await reader.evaluate(() => navigator.clipboard.readText()), codeA);
+  assert.ok(entries("progress/").includes("progress/" + codeA + ".json"));
+  await reader.keyboard.press("Escape");
+  await restore(other, codeA);
+  const before = fakeBlob.version;
+  await other.reload();
+  await other.locator(".archive-shell.is-ready").waitFor();
+  await other.waitForTimeout(1450);
+  assert.equal(fakeBlob.version, before, "Reloading unchanged progress must not write");
+  await menu(other, "Contribute");
+  await other.locator("#contribution-url").fill("https://example.org/week");
+  await other.locator(".contribution-dialog [type=submit]").click();
+  await other.locator(".contribution-receipt bdi").waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS: private receipt, replay after lost response, authenticated inbox, lock, reading pass, contribution",
+  );
+} finally {
+  await browser.close();
+  server.close();
+}

@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
-import { bodyOf, isAdmin, sendJson, submissionId } from "../api/_archive.js";
+import { bodyOf, isAdmin, sendJson, submissionId, validArchiveKey } from "../api/_archive.js";
 import { ContributionError } from "../app/contribution-logic.js";
 import { createContributionService } from "./contribution-service.js";
 import { contributionStore } from "./contribution-blob.js";
+import { createProgressService } from "./progress-service.js";
 const service = createContributionService(contributionStore);
+const progress = createProgressService(contributionStore);
 // An exhibition may share one public IP; anonymous passes get separate buckets.
 // Buckets are transient and do not persist IP addresses or participant identifiers.
 const buckets = new Map<string, { start: number; count: number }>();
@@ -39,6 +41,11 @@ export async function contributionHandler(req: any, res: any) {
     if (input.website) return sendJson(res, 400, { ok: false, code: "unavailable" });
     if (limited(req, input)) { res.setHeader("retry-after", "600"); return sendJson(res, 429, { ok: false, code: "rate_limited" }); }
     const result = await service.submit(submissionId(req, input), input);
+    // A contributor may have no opened articles yet. A retry of the same
+    // submission also repairs a pass registration interrupted after storage.
+    if (typeof input.participantKey === "string" && validArchiveKey(input.participantKey)) {
+      await progress.save(input.participantKey, { ensurePass: true });
+    }
     return sendJson(res, result.duplicate ? 200 : 201, { ok: true, ...result });
   } catch (error) { return errorResponse(res, error); }
 }

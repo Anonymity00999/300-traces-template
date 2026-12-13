@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
+import { newRecordId } from "./record-id";
+import { useEffect, useRef, useState } from "react";
 import { archiveRequest } from "./archive-service";
 import {
   CONTRIBUTION_DATES,
@@ -9,28 +10,74 @@ import {
 } from "./contribution-logic";
 import { notifyContributionsUpdated } from "./contribution-channel";
 import { AccessibilityControls } from "./accessibility";
+import { FeedbackInbox, readInbox, type InboxPage } from "./feedback-inbox";
 type ReviewItem = PublicContribution & {
   status: "pending" | "approved" | "not-used";
   confirmed: boolean;
 };
 export function ContributionReview() {
   const [locale, setLocale] = useState<"zh" | "en">("zh"),
+    [inbox, setInbox] = useState(() => typeof window !== "undefined" && window.location.hash === "#feedback"),
+    [feedback, setFeedback] = useState<InboxPage | null>(null),
     [key, setKey] = useState(""),
     [unlocked, setUnlocked] = useState(false),
-    [items, setItems] = useState<ReviewItem[]>([]),
+    [reviews, setItems] = useState<ReviewItem[] | null>(null),
     [filter, setFilter] = useState("pending"),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState<string | null>(null);
-  const inFlight = useRef(false),
+  const inFlight = useRef<AbortController | null>(null),
     retry = useRef(new Map<string, Record<string, unknown>>());
   const [links, setLinks] = useState<Record<string, string>>({});
   const zh = locale === "zh";
+  const items = reviews ?? [];
+  const title = inbox ? (zh ? "私密来信" : "Private feedback") : zh ? "投稿审核" : "Contribution review";
+  useEffect(() => {
+    document.title = title + " · 300 Traces";
+  }, [title]);
+
+  function cancel() {
+    inFlight.current?.abort();
+    inFlight.current = null;
+    setBusy(null);
+    setError("");
+    setNotice("");
+  }
+
+  function lock(expired = false) {
+    cancel();
+    setUnlocked(false);
+    setKey("");
+    setItems(null);
+    setFeedback(null);
+    setLinks({});
+    setFilter("pending");
+    retry.current.clear();
+    if (expired) setError(message("unauthorised"));
+  }
+
+  useEffect(() => {
+    function selectView() {
+      const next = window.location.hash === "#feedback";
+      if (next === inbox) return;
+      cancel();
+      setInbox(next);
+      setFeedback(null);
+      // Keep unsaved contribution edits in memory when checking the inbox.
+      if (unlocked && (next || !reviews)) void load(next);
+    }
+    const hide = () => lock();
+    window.addEventListener("hashchange", selectView);
+    window.addEventListener("pagehide", hide);
+    return () => {
+      window.removeEventListener("hashchange", selectView);
+      window.removeEventListener("pagehide", hide);
+    };
+  });
+
   const message = (code: string) =>
     ({
-      unauthorised: zh
-        ? "审核钥匙不正确，或已经失效。"
-        : "The review key is incorrect or no longer valid.",
+      unauthorised: zh ? "审核钥匙不正确，或已经失效。" : "The review key is incorrect or no longer valid.",
       review_conflict: zh
         ? "这条投稿已在另一处修改，请刷新列表。"
         : "This contribution changed elsewhere. Refresh the list.",
@@ -41,39 +88,56 @@ export function ContributionReview() {
     (zh
       ? "尚未确认发布结果。内容已保留，请刷新后重试。"
       : "Publication has not been confirmed. Your content is kept; refresh and retry.");
-  async function load(event?: FormEvent) {
-    event?.preventDefault();
+  async function load(openInbox = inbox) {
     if (inFlight.current) return;
-    inFlight.current = true;
+    const request = new AbortController();
+    inFlight.current = request;
     setBusy("load");
     setError("");
     setNotice("");
     try {
-      const r = await archiveRequest("/api/review", {
-        headers: { "x-archive-admin-key": key },
-        cache: "no-store",
-      });
-      const data = await r.json();
-      if (!r.ok || !Array.isArray(data.items)) throw Error(data.code || "unavailable");
-      setItems(data.items);
+      if (openInbox) {
+        const page = await readInbox(key, request.signal);
+        if (request.signal.aborted) return;
+        setFeedback(page);
+      } else {
+        const r = await archiveRequest("/api/review", {
+          headers: { "x-archive-admin-key": key },
+          cache: "no-store",
+          mode: "same-origin",
+          redirect: "error",
+          signal: request.signal,
+        });
+        if (r.status === 401 || r.status === 403) throw Error("unauthorised");
+        const data = await r.json();
+        if (!r.ok || !Array.isArray(data.items)) throw Error(data.code || "unavailable");
+        if (request.signal.aborted) return;
+        setItems(data.items);
+      }
       setUnlocked(true);
     } catch (reason) {
+      if (request.signal.aborted) return;
       const code = reason instanceof Error ? reason.message : "unavailable";
-      setError(message(code));
-      if (code === "unauthorised") setUnlocked(false);
+      if (code === "unauthorised") lock(true);
+      else setError(zh ? "暂时无法读取列表，请重试。" : "Couldn’t load the list. Please try again.");
     } finally {
-      inFlight.current = false;
-      setBusy(null);
+      if (inFlight.current === request) {
+        inFlight.current = null;
+        setBusy(null);
+      }
     }
   }
   function edit(id: string, field: keyof PublicContribution, value: string) {
     retry.current.delete(id);
-    setItems((previous) => previous.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
+    setItems(
+      (previous) => previous && previous.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
+    );
     setNotice("");
   }
   async function decide(item: ReviewItem, action: "approve" | "decline") {
     if (inFlight.current) return;
-    inFlight.current = true;
+    const request = new AbortController();
+    inFlight.current = request;
     setBusy(item.id);
     setError("");
     setNotice("");
@@ -82,7 +146,7 @@ export function ContributionReview() {
       payload = {
         id: item.id,
         expectedRevision: item.revision,
-        actionId: crypto.randomUUID(),
+        actionId: newRecordId(),
         action,
         date: item.date,
         url: item.url,
@@ -97,16 +161,21 @@ export function ContributionReview() {
     try {
       const r = await archiveRequest("/api/review", {
         method: "POST",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        signal: request.signal,
         headers: { "content-type": "application/json", "x-archive-admin-key": key },
         body: JSON.stringify(payload),
       });
+      if (r.status === 401 || r.status === 403) throw Error("unauthorised");
       const result = await r.json();
       if (!r.ok || !result.ok || result.confirmed !== true)
         throw Error(result.code || "publication_unconfirmed");
       // A separate public request verifies what ordinary readers actually receive.
       const publicResponse = await archiveRequest(
         `/api/contributions?revision=${item.id}-${result.item.revision}`,
-        { cache: "no-store" },
+        { cache: "no-store", signal: request.signal },
       );
       const publicData = await publicResponse.json(),
         visible = Array.isArray(publicData.items)
@@ -122,10 +191,13 @@ export function ContributionReview() {
           : visible)
       )
         throw Error("publication_unconfirmed");
-      setItems((previous) =>
-        previous.map((entry) =>
-          entry.id === item.id ? { ...result.item, status: result.status, confirmed: true } : entry,
-        ),
+      if (request.signal.aborted) return;
+      setItems(
+        (previous) =>
+          previous &&
+          previous.map((entry) =>
+            entry.id === item.id ? { ...result.item, status: result.status, confirmed: true } : entry,
+          ),
       );
       setLinks((previous) => {
         const next = { ...previous };
@@ -145,10 +217,15 @@ export function ContributionReview() {
             : "Withdrawn and verified on the public page.",
       );
     } catch (reason) {
-      setError(message(reason instanceof Error ? reason.message : "unavailable"));
+      if (request.signal.aborted) return;
+      const code = reason instanceof Error ? reason.message : "unavailable";
+      if (code === "unauthorised") lock(true);
+      else setError(message(code));
     } finally {
-      inFlight.current = false;
-      setBusy(null);
+      if (inFlight.current === request) {
+        inFlight.current = null;
+        setBusy(null);
+      }
     }
   }
   const filtered = items.filter((item) =>
@@ -173,24 +250,66 @@ export function ContributionReview() {
             {zh ? "EN" : "中文"}
           </button>
           <AccessibilityControls locale={locale} />
+          {unlocked && (
+            <button type="button" className="quiet-link review-lock" onClick={() => lock()}>
+              {zh ? "锁定" : "Lock"}
+            </button>
+          )}
         </div>
       </header>
-      <h1>{zh ? "投稿审核" : "Contribution review"}</h1>
+      <h1>{title}</h1>
+      <nav className="review-views" aria-label={zh ? "管理" : "Manage"}>
+        <a href="#contributions" aria-current={!inbox ? "page" : undefined}>
+          {zh ? "投稿审核" : "Contributions"}
+        </a>
+        <a href="#feedback" aria-current={inbox ? "page" : undefined}>
+          {zh ? "私密来信" : "Feedback inbox"}
+        </a>
+      </nav>
       {!unlocked ? (
-        <form className="review-unlock" onSubmit={load}>
+        <form
+          className="review-unlock"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void load();
+          }}
+        >
           <label htmlFor="review-key">{zh ? "审核钥匙" : "Review key"}</label>
           <input
             id="review-key"
             type="password"
             autoComplete="off"
             required
+            readOnly={Boolean(busy)}
             value={key}
             onChange={(event) => setKey(event.target.value)}
           />
           <button className="read-button" type="submit" disabled={Boolean(busy)}>
-            {busy ? (zh ? "正在打开…" : "Opening…") : zh ? "打开审核" : "Open review"}
+            {busy
+              ? zh
+                ? "正在打开…"
+                : "Opening…"
+              : inbox
+                ? zh
+                  ? "打开收件箱"
+                  : "Open inbox"
+                : zh
+                  ? "打开审核"
+                  : "Open review"}
           </button>
         </form>
+      ) : inbox && feedback ? (
+        <FeedbackInbox firstPage={feedback} reviewKey={key} zh={zh} onExpired={() => lock(true)} />
+      ) : inbox || !reviews ? (
+        <div className="review-tools">
+          {busy ? (
+            <p role="status">{zh ? "正在打开…" : "Opening…"}</p>
+          ) : (
+            <button className="quiet-link" type="button" onClick={() => void load()}>
+              {zh ? "重试" : "Try again"}
+            </button>
+          )}
+        </div>
       ) : (
         <>
           <nav className="review-filters" aria-label={zh ? "投稿状态" : "Contribution status"}>
@@ -222,27 +341,8 @@ export function ContributionReview() {
             ))}
           </nav>
           <div className="review-tools">
-            <button
-              className="quiet-link"
-              disabled={Boolean(busy)}
-              type="button"
-              onClick={() => void load()}
-            >
+            <button className="quiet-link" disabled={Boolean(busy)} type="button" onClick={() => void load()}>
               {zh ? "刷新列表" : "Refresh list"}
-            </button>
-            <button
-              className="quiet-link"
-              type="button"
-              disabled={Boolean(busy)}
-              onClick={() => {
-                setUnlocked(false);
-                setKey("");
-                setItems([]);
-                retry.current.clear();
-                setNotice("");
-              }}
-            >
-              {zh ? "锁定" : "Lock"}
             </button>
           </div>
           <p role="status" className="review-notice">
@@ -375,9 +475,7 @@ export function ContributionReview() {
                       {zh ? "查看前台" : "View public page"} ↗
                     </a>
                   )}
-                  {!item.confirmed && (
-                    <span>{zh ? "前台尚未确认" : "Public visibility unconfirmed"}</span>
-                  )}
+                  {!item.confirmed && <span>{zh ? "前台尚未确认" : "Public visibility unconfirmed"}</span>}
                 </div>
               </form>
             </article>

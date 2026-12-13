@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
-// Production imports compiled .js files. Run the same module directly from TypeScript in Node.
+// Exercise the production handlers in memory, without a network or credentials.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    return next(
-      specifier === "../app/participant-data.js" ? "../app/participant-data.ts" : specifier,
-      context,
-    );
+    if (specifier === "@vercel/blob") {
+      const source = 'export function get(){throw Error("unexpected storage call")} export { get as list, get as put }; export class BlobPreconditionFailedError extends Error {}';
+      return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(source) };
+    }
+    return next(/^\.{1,2}\/.*\.js$/.test(specifier) ? specifier.slice(0, -3) + ".ts" : specifier, context);
   },
 });
 const { createProgressService } = await import("../server/progress-service.ts");
+const { contributionHandler } = await import("../server/contribution-handlers.ts");
+const { contributionStore } = await import("../server/contribution-blob.ts");
 hooks.deregister();
 
 const key = "example-pass-for-progress";
@@ -63,8 +66,65 @@ test("an unknown pass is distinguishable from an existing blank record and readi
     readingTime: {},
   });
   assert.equal(store.records.size, 0);
-  await progress.save(key, { ids: [] });
+  assert.deepEqual(await progress.save(key, { ids: [] }), missing);
+  assert.equal(store.records.size, 0);
+  await progress.save(key, { ensurePass: true });
   assert.deepEqual(await progress.read(key), { ...missing, found: true });
+  const etag = store.records.get(path).etag;
+  await progress.save(key, { ensurePass: true });
+  assert.equal(store.records.get(path).etag, etag);
+});
+
+test("replayed and older progress do not write, but a later opening does", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  const payload = { ids: ["first", "second"], readingTime: { first: opened(first) } };
+  await progress.save(key, payload);
+  const etag = store.records.get(path).etag;
+  await progress.save(key, payload);
+  await progress.save(key, { ids: ["second"] });
+  await progress.save(key, { ensurePass: true });
+  assert.equal(store.records.get(path).etag, etag);
+  const result = await progress.save(key, { readingTime: { first: opened(last) } });
+  assert.notEqual(store.records.get(path).etag, etag);
+  assert.equal(result.readingTime.first.lastOpenedAt, last);
+});
+
+test("a contribution-only pass is restorable even after retrying a partial first write", async () => {
+  const store = memoryStore();
+  let failRegistration = true;
+  Object.assign(contributionStore, store, {
+    async create(name, value) {
+      if (name === path && failRegistration) throw Error("temporarily unavailable");
+      return store.create(name, value);
+    },
+  });
+  const submit = async () => {
+    const req = {
+      method: "POST",
+      headers: { "x-archive-submission-id": "11111111-1111-4111-8111-111111111111" },
+      body: { participantKey: key, date: "2026-03-21", url: "https://example.com/verified" },
+    };
+    const res = {
+      setHeader() { return this; },
+      status(code) { this.code = code; return this; },
+      send(body) { this.data = JSON.parse(body); },
+    };
+    await contributionHandler(req, res);
+    return res;
+  };
+  assert.equal((await submit()).code, 503);
+  assert.equal(store.records.size, 1);
+  failRegistration = false;
+  const receipt = await submit();
+  assert.equal(receipt.code, 200);
+  assert.equal(receipt.data.duplicate, true);
+  assert.equal(receipt.data.accepted, true);
+  assert.equal(JSON.stringify(receipt.data).includes(key), false);
+  const restored = await createProgressService(store).read(key);
+  assert.equal(restored.found, true);
+  assert.deepEqual(restored.ids, []);
+  assert.equal(store.records.size, 2);
 });
 
 test("two first saves racing to create the same pass preserve both devices' footprints and dates", async () => {
