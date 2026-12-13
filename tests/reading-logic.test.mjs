@@ -179,7 +179,7 @@ test("the main film follows the interface language and separates playback from t
   assert.match(entrance,/<button\s[^>]*className="film-play-poster"/);
   assert.doesNotMatch(entrance,/<a\s[^>]*className="film-play-poster"/);
   assert.match(entrance,/<a\s[^>]*className="film-source-link"[^>]*href=\{sourceUrl\}/);
-  assert.match(entrance,/filmForLocale\(locale, vimeoUrl, bilibiliVideoUrl\)/);
+  assert.match(entrance,/<button[^>]+className="film-switch"[^>]*onClick=\{switchPlatform\}/);
   assert.doesNotMatch(entrance,/film-route-options|selectRoute|setRoute/);
   assert.match(entrance,/route === "vimeo" && embed/);
   assert.match(entrance,/event.source !== iframe.current\?\.contentWindow/);

@@ -176,6 +176,8 @@ test("the film follows the interface language and never crosses over if its URL 
   const vimeo = "https://vimeo.com/1219703266", bilibili = "https://www.bilibili.com/video/BVexample";
   assert.deepEqual(filmForLocale("zh", vimeo, bilibili), { route: "bilibili", platform: "哔哩哔哩", sourceUrl: bilibili });
   assert.deepEqual(filmForLocale("en", vimeo, bilibili), { route: "vimeo", platform: "Vimeo", sourceUrl: vimeo });
+  assert.deepEqual(filmForLocale("zh", vimeo, bilibili, "vimeo"), { route: "vimeo", platform: "Vimeo", sourceUrl: vimeo });
+  assert.deepEqual(filmForLocale("en", vimeo, bilibili, "bilibili"), { route: "bilibili", platform: "Bilibili", sourceUrl: bilibili });
   assert.equal(filmForLocale("zh", vimeo, "").sourceUrl, "");
   assert.equal(filmForLocale("en", "", bilibili).sourceUrl, "");
 });

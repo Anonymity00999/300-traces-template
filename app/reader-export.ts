@@ -3,7 +3,7 @@ import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
 import type { RelatedLink } from "./data/site-settings";
 import { openedScratchFilms } from "./data/scratch-films";
-import { filmForLocale, periodAudioUrl } from "./media";
+import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
@@ -15,9 +15,7 @@ import {
 import {
   approvedAudio,
   approvedImages,
-  bilibiliVideoUrl,
   readableKey,
-  vimeoUrl,
 } from "./reader-catalog";
 import { localRead, localSubmissionHistory, PASSPORT_KEY } from "./reader-storage";
 import { traceId, traceIsRead } from "./reading-logic";
@@ -25,6 +23,7 @@ import { traceId, traceIsRead } from "./reading-logic";
 export type ReaderExportInput = {
   locale: CopyLocale;
   t: PageCopy;
+  filmUrl: string;
   passport: string;
   allTraces: readonly Trace[];
   readSet: ReadonlySet<string>;
@@ -70,7 +69,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
     input;
   const images = new Set(periodImageReadIds);
   const articles = new Set(periodArticleReadIds);
-  const { sourceUrl: film } = filmForLocale(input.locale, vimeoUrl, bilibiliVideoUrl);
+  const film = input.filmUrl;
 
   function absolute(value?: string) {
     if (!value) return "";

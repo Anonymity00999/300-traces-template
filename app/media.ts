@@ -61,11 +61,18 @@ export function vimeoEmbedUrl(value: string) {
   }
 }
 
-/** The player, external link and reading history all refer to the same cut. */
-export function filmForLocale(locale: "zh" | "en", vimeoUrl: string, bilibiliUrl: string) {
-  return locale === "zh"
-    ? { route: "bilibili" as const, platform: "哔哩哔哩", sourceUrl: bilibiliUrl }
-    : { route: "vimeo" as const, platform: "Vimeo", sourceUrl: vimeoUrl };
+export type FilmRoute = "bilibili" | "vimeo";
+
+/** Language determines the initial player, but the reader may choose the other one. */
+export function filmForLocale(
+  locale: "zh" | "en",
+  vimeoUrl: string,
+  bilibiliUrl: string,
+  route: FilmRoute = locale === "zh" ? "bilibili" : "vimeo",
+) {
+  return route === "bilibili"
+    ? { route, platform: locale === "zh" ? "哔哩哔哩" : "Bilibili", sourceUrl: bilibiliUrl }
+    : { route, platform: "Vimeo", sourceUrl: vimeoUrl };
 }
 
 /** Keep technical licence terms in the credits, not the audience source label. */

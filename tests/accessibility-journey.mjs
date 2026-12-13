@@ -67,10 +67,19 @@ try {
       assert.equal(await source.getAttribute("target"), "_blank");
       assert.match(await source.ariaSnapshot(), zh ? /穿梭至哔哩哔哩/ : /Watch on Vimeo/);
       const entrance = page.locator(".media-entrance");
-      assert.doesNotMatch(await entrance.ariaSnapshot(), zh ? /Vimeo/i : /Bilibili|哔哩哔哩/i);
+      assert.doesNotMatch(await poster.ariaSnapshot(), zh ? /Vimeo/i : /Bilibili|哔哩哔哩/i);
       assert.equal(await entrance.getByRole("button", {name: /^(Vimeo|哔哩哔哩|Bilibili)$/i}).count(), 0);
     }
     await checkCover(locale);
+    if (MAIN_BILIBILI_URL && MAIN_VIMEO_URL) {
+      const switcher = page.locator(".film-switch");
+      await switcher.press("Enter");
+      assert.equal(await source.getAttribute("href"), locale === "zh" ? MAIN_VIMEO_URL : MAIN_BILIBILI_URL);
+      assert.equal(await switcher.innerText(), locale === "zh" ? "切换至哔哩哔哩" : "Switch to Vimeo");
+      assert.equal(await player.count(), 0);
+      await switcher.press("Space");
+      await checkCover(locale);
+    }
     if (locale === "en") {
       await changeLanguage.click();
       await checkCover("zh");

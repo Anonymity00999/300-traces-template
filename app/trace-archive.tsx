@@ -12,6 +12,7 @@ import { ScratchFilmEntrance } from "./scratch-film";
 import { useAccessibility, SkipLinks } from "./accessibility";
 import { AmbientSoundButton, PeriodSoundSection } from "./period-sound";
 import { MediaEntrance } from "./film-player";
+import { filmForLocale, type FilmRoute } from "./media";
 import { MediaCredits } from "./media-credits";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
 import { formatPeriodDate } from "./reader-labels";
@@ -94,6 +95,9 @@ export function TraceArchive() {
   // A direct link can open the Chinese passage without changing the saved language.
   const [openPassage] = useState(() => typeof window !== "undefined" && window.location.hash === "#love-passage");
   const [locale, setLocale] = useState<CopyLocale>(() => (openPassage || localRead(LOCALE_KEY) === "zh" ? "zh" : "en"));
+  const [filmChoice, setFilmChoice] = useState<{ route: FilmRoute; load: boolean }>();
+  const film = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, filmChoice?.route);
+  const alternate = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl, film.route === "vimeo" ? "bilibili" : "vimeo");
   const hasTraces = allTraces.length > 0;
   useEffect(() => {
     if (!openPassage || !hasTraces || startupPhase !== "done") return;
@@ -122,6 +126,7 @@ export function TraceArchive() {
     if (next === "en" && window.location.hash === "#love-passage") {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
+    setFilmChoice(undefined);
     setLocale(next);
     localWrite(LOCALE_KEY, next);
   }
@@ -225,11 +230,13 @@ export function TraceArchive() {
         <div className="archive-content" id="top">
           <section className="intro-block">
             <MediaEntrance
-              key={locale}
+              key={`${locale}-${film.route}`}
               text={t}
               locale={locale}
-              vimeoUrl={vimeoUrl}
-              bilibiliVideoUrl={bilibiliVideoUrl}
+              film={film}
+              switchTarget={alternate.sourceUrl ? alternate.platform : undefined}
+              loadOnSwitch={filmChoice?.load}
+              onSwitch={load => setFilmChoice({ route: alternate.route, load })}
               cinemaMode={cinemaMode}
               onCinemaModeChange={setCinemaMode}
               onMarkRead={() => markContentRead("film", "main")}
@@ -287,6 +294,7 @@ export function TraceArchive() {
 
             <SecondarySection
               {...labels}
+              filmUrl={film.sourceUrl}
               {...{
                 passport,
                 allTraces,

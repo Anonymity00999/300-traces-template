@@ -80,7 +80,11 @@ async function checkFilmCover(page, zh, checkCurrent) {
     assert.equal(await source.getAttribute("href"), expected);
     assert.match(await source.innerText(), zh ? /穿梭至哔哩哔哩/ : /Vimeo/);
     assert.match(await source.ariaSnapshot(), zh ? /穿梭至哔哩哔哩/ : /Watch on Vimeo/);
-    assert.doesNotMatch(await cover.innerText(), zh ? /Vimeo/i : /Bilibili|哔哩哔哩/i);
+    const switcher = cover.locator(".film-switch");
+    if (MAIN_BILIBILI_URL && MAIN_VIMEO_URL) {
+      assert.equal(await switcher.innerText(), zh ? "切换至 Vimeo" : "Switch to Bilibili");
+      assert.ok(await switcher.isVisible());
+    } else assert.equal(await switcher.count(), 0);
     assert.equal(await cover.getByRole("button", { name: /^(Vimeo|哔哩哔哩|Bilibili)$/i }).count(), 0);
     assert.ok((await source.boundingBox()).width > 20, "Keep the platform visible on phones");
   }

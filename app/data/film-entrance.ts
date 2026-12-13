@@ -1,5 +1,5 @@
 // Set the film and part number together with scripts/videos.mjs.
-// Chinese shows only Bilibili. English shows only Vimeo.
+// Default to Bilibili in Chinese and Vimeo in English. Both can be selected in the reader.
 export const MAIN_VIMEO_URL = "https://vimeo.com/1219703266";
 export const MAIN_BILIBILI_URL = "https://www.bilibili.com/video/BV1zJCyzJErx/?p=1";
 

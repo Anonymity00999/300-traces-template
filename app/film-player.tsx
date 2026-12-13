@@ -2,27 +2,48 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccessibility, useModalDialog } from "./accessibility";
 import { FilmCaptions, MediaTextAlternative } from "./media-accessibility";
 import { captionTime } from "./caption-logic";
-import { bilibiliEmbedUrl, filmForLocale, vimeoEmbedUrl } from "./media";
+import { bilibiliEmbedUrl, type filmForLocale, vimeoEmbedUrl } from "./media";
 import { VERIFIED_BILIBILI_PART } from "./data/film-entrance";
 import { FILM_DESCRIPTION_AUDIO, MAIN_FILM_SECONDS } from "./data/film-description";
 import { descriptionSync, FILM_ORIGIN, filmTime } from "./film-logic";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
 
-type Props = { text: Record<string, string>; locale: "zh" | "en"; vimeoUrl: string; bilibiliVideoUrl: string; cinemaMode: boolean; onCinemaModeChange: (value: boolean) => void; onMarkRead: () => void };
-export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinemaMode, onCinemaModeChange, onMarkRead }: Props) {
+type Props = {
+  text: Record<string, string>;
+  locale: "zh" | "en";
+  film: ReturnType<typeof filmForLocale>;
+  switchTarget?: string;
+  loadOnSwitch?: boolean;
+  onSwitch: (load: boolean) => void;
+  cinemaMode: boolean;
+  onCinemaModeChange: (value: boolean) => void;
+  onMarkRead: () => void;
+};
+
+export function MediaEntrance({
+  text, locale, film, switchTarget, loadOnSwitch, onSwitch, cinemaMode, onCinemaModeChange, onMarkRead,
+}: Props) {
   const zh = locale === "zh";
   const { preferences, update } = useAccessibility();
   useEffect(() => () => onCinemaModeChange(false), [onCinemaModeChange]);
-  const { route, platform, sourceUrl } = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl);
-  const [frameState, setFrameState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
+  const { route, platform, sourceUrl } = film;
+  // Each switch mounts a fresh player. Selecting a platform on the cover never starts a request.
+  const switchButton = useRef<HTMLButtonElement>(null);
+  const startVimeo = route === "vimeo" && loadOnSwitch === true;
+  const [frameState, setFrameState] = useState<"idle" | "loading" | "ready" | "failed">(
+    loadOnSwitch ? "loading" : "idle",
+  );
+  useEffect(() => {
+    if (loadOnSwitch !== undefined) switchButton.current?.focus({ preventScroll: true });
+  }, [loadOnSwitch]);
   const [reloadToken, setReloadToken] = useState(0);
   const [seconds, setSeconds] = useState(0), [playing, setPlaying] = useState(false), [buffering, setBuffering] = useState(false), [rate, setRate] = useState(1);
   const [expanded, setExpanded] = useState(false), [masterMuted, setMasterMuted] = useState(false), [sourceMuted, setSourceMuted] = useState(false);
   const [described, setDescribed] = useState(false), [audioReady, setAudioReady] = useState(false), [audioFailed, setAudioFailed] = useState(false);
-  const [playPending, setPlayPending] = useState(false);
+  const [playPending, setPlayPending] = useState(startVimeo);
   const iframe = useRef<HTMLIFrameElement>(null), stage = useRef<HTMLDivElement>(null), viewport = useRef<HTMLDivElement>(null), status = useRef<HTMLDivElement>(null), audio = useRef<HTMLAudioElement>(null);
   const fullscreenTrigger = useRef<HTMLButtonElement>(null);
-  const pendingPlay = useRef(false);
+  const pendingPlay = useRef(startVimeo);
   const initializedPlayer = useRef<MessageEventSource | null>(null);
   const previousMode = useRef(preferences.enabled);
   const pendingSeek = useRef<number | null>(null), resumeDescription = useRef(false), audioPlayPending = useRef(false), nativeFullscreen = useRef(false);
@@ -223,6 +244,12 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     // Selecting a sound mode is not a request to start a film or download it.
     if (frameState === "ready") { loadDescription(); post("setMuted", true); post("getMuted"); }
   };
+  function switchPlatform() {
+    const load = frameState !== "idle";
+    if (load) claimPlayback("main-film");
+    pauseFilm();
+    onSwitch(load);
+  }
   const toggleMute = () => { const value = !masterMuted; setMasterMuted(value); if (described && audio.current) audio.current.muted = value; else post("setMuted", value); };
   const onCover = !expanded && frameState === "idle" && !!embed;
   const showPlayer = frameState === "loading" || frameState === "ready";
@@ -255,7 +282,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               ref={iframe}
               key={reloadToken}
               src={`${embed}&autoplay=0&fullscreen=0&pip=0&playsinline=1`}
-              title="Vimeo film"
+              title={zh ? "Vimeo 影像" : "Vimeo film"}
               allow="autoplay"
               tabIndex={!expanded && !described && frameState === "ready" ? 0 : -1}
               aria-hidden={expanded || described || frameState !== "ready"}
@@ -267,7 +294,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
             <iframe
               key={reloadToken}
               src={embed}
-              title="哔哩哔哩影像"
+              title={zh ? "哔哩哔哩影像" : "Bilibili film"}
               allow="autoplay; fullscreen; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
               onLoad={() => {
@@ -292,6 +319,15 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
         </div>
         {route === "vimeo" && frameState === "ready" && <FilmCaptions locale={locale} seconds={seconds} enabled={preferences.enabled && preferences.captions} described={described} />}
         <figcaption role="presentation" className="film-route-footer">
+          {sourceUrl && switchTarget && (
+            <button type="button" className="film-switch" ref={switchButton} onClick={switchPlatform}>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none"
+                stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 6h15l-3.5-3.5M18 14H3l3.5 3.5" />
+              </svg>
+              {zh ? (switchTarget === "Vimeo" ? "切换至 Vimeo" : "切换至哔哩哔哩") : `Switch to ${switchTarget}`}
+            </button>
+          )}
           {sourceUrl && <div className="cinema-actions">
             {route === "vimeo" && <>
               {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>

@@ -150,6 +150,37 @@
   padding: 0;
 }
 .film-source-link { white-space: nowrap; }
+.held-water .film-route-footer .film-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: max(14px, var(--reading-small-size, 0.875rem));
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  /* First row: play and change platform. Second row: visit or continue reading. */
+  html[data-reading-enabled="off"] .held-water .media-entrance[data-cover="true"] .vimeo-preview:has(.film-switch) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+  }
+  html[data-reading-enabled="off"] .held-water .media-entrance[data-cover="true"] .film-route-footer:has(.film-switch) {
+    display: contents;
+  }
+  .held-water .media-entrance[data-cover="true"] :is(.film-switch, .film-reading-link) {
+    justify-self: end;
+  }
+}
+@media (max-width: 360px) {
+  .held-water .media-entrance[data-cover="true"] .film-switch { gap: 4px; font-size: 13px; }
+}
 /* The embedded player can accept input before its load event arrives. */
 .film-loading {
   position: absolute;
