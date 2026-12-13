@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { coverSources } from "./reader-images";
 import { useAccessibility, useModalDialog } from "./accessibility";
 import { FilmCaptions, MediaTextAlternative } from "./media-accessibility";
 import { captionTime } from "./caption-logic";
@@ -7,6 +8,26 @@ import { VERIFIED_BILIBILI_PART } from "./data/film-entrance";
 import { FILM_DESCRIPTION_AUDIO, MAIN_FILM_SECONDS } from "./data/film-description";
 import { descriptionSync, FILM_ORIGIN, filmTime } from "./film-logic";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
+
+// The two crops share one frame. A missing rendition retries the original
+// of the same crop. A network failure must never hide the playback controls.
+function OceanCover() {
+  const [fallback, setFallback] = useState(false);
+  const [mobile, wide] = coverSources;
+  return (
+    <picture className="ocean-cover" aria-hidden="true">
+      <source media={mobile.media} sizes={mobile.sizes} srcSet={fallback ? mobile.original : mobile.srcSet} />
+      <img
+        alt=""
+        sizes={wide.sizes}
+        srcSet={fallback ? undefined : wide.srcSet}
+        src={wide.original}
+        fetchPriority="high"
+        onError={fallback ? undefined : () => setFallback(true)}
+      />
+    </picture>
+  );
+}
 
 type Props = {
   text: Record<string, string>;
@@ -278,6 +299,7 @@ export function MediaEntrance({
   );
   return <section className={`media-entrance ${cinemaMode ? "is-cinema" : ""} ${expanded ? "has-expanded-player" : ""}`}
     data-cover={onCover} data-playing={playing || playPending ? "true" : "false"} aria-labelledby="media-entrance-heading">
+    <OceanCover />
     <h1 className="sr-only" id="media-entrance-heading" tabIndex={-1}>
       {text.headingLead}{text.headingEmphasis}{text.headingTail}
     </h1>

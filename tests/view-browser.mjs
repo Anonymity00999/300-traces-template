@@ -104,18 +104,25 @@ async function checkFilmCover(page, zh, checkCurrent) {
   });
   if (checkCurrent) {
     const narrow = page.viewportSize().width <= 580;
-    const image = narrow ? "ocean-walk-mobile.webp" : "ocean-walk-4k.webp";
-    assert.ok(layout.image.includes("/media/" + image));
-    const crop = await cover.evaluate(async (el) => {
-      const css = getComputedStyle(el);
-      const frame = new Image();
-      frame.src = css.backgroundImage.slice(5, -2);
+    const crop = await cover.locator(".ocean-cover img").evaluate(async frame => {
       await frame.decode();
-      // The production CSS minifier can serialize a left-aligned 0% as 0px.
-      const x = parseFloat(css.backgroundPositionX) === 0 ? "left" : css.backgroundPositionX;
-      return [frame.naturalWidth, frame.naturalHeight, css.backgroundSize, x];
+      const css = getComputedStyle(frame);
+      const loaded = performance.getEntriesByType("resource")
+        .filter(r => r.name.includes("/media/") && r.name.includes("ocean-walk-"));
+      return {
+        url: new URL(frame.currentSrc).pathname,
+        width: frame.naturalWidth,
+        height: frame.naturalHeight,
+        fit: css.objectFit,
+        x: css.objectPosition.split(" ")[0],
+        downloads: loaded.map(r => new URL(r.name).pathname),
+      };
     });
-    assert.deepEqual(crop, [narrow ? 2080 : 3840, 2160, "cover", narrow ? "left" : "3%"]);
+    assert.ok(crop.url.includes(narrow ? "ocean-walk-mobile" : "ocean-walk-4k"));
+    assert.equal(crop.fit, "cover");
+    assert.equal(narrow ? parseFloat(crop.x) : crop.x, narrow ? 0 : "3%");
+    assert.ok(Math.abs(crop.width / crop.height - (narrow ? 26 / 27 : 16 / 9)) < .01);
+    assert.deepEqual(crop.downloads, [crop.url], "Preload must match this screen's only cover request");
   }
   assert.ok(layout.onlyPlayer, "The title must not leave an empty row on the sea");
   assert.ok(Math.abs(layout.bottomGap) <= 1, "Playback controls stay at the bottom of the cover");

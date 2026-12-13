@@ -125,6 +125,25 @@
   object-fit: contain;
   background: none;
 }
+/* A thin horizon only appears on slow requests. No looping animation. */
+.period-image-primary[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 50% 18% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #728a91 48%, #bb7048 50%, #728a91 52%, transparent);
+}
+.period-image-primary[aria-busy="true"] img {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .period-image-primary[aria-busy="true"]::before {
+    animation: photo-horizon 1.2s .16s ease-out backwards;
+  }
+  @keyframes photo-horizon {
+    from { transform: scaleX(.05); opacity: 0; }
+  }
+}
 .held-water .period-image-layer .period-image-stack > .period-image-primary.is-unavailable {
   display: grid;
   place-items: center;

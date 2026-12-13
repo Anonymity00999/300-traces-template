@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import "./period-layout.css";
+import { readerPhotos } from "./reader-images";
 import type { PublicContribution } from "./contribution-logic";
 import { ContributionLayer } from "./contributions";
 import { ARCHIVE_CONFIG } from "./data/archive-config";
@@ -53,18 +54,18 @@ function useImageDraw(date: string, props: PeriodProps) {
   const seen = useMemo(() => new Set(periodImageReadIds), [periodImageReadIds]);
   const [draw, setDraw] = useState<ImageDraw>({ currentId: null, cycleIds: [] });
   const current = pool.find((image) => image.id === draw.currentId);
-  const visibleId = current?.id;
-
-  useEffect(() => {
+  // Settle a new date before paint to avoid briefly showing the empty state.
+  useLayoutEffect(() => {
     if (localStorageHydrated) setDraw((previous) => ensurePeriodImage(pool, seen, previous));
   }, [localStorageHydrated, pool, seen]);
 
-  useEffect(() => {
-    if (visibleId) setPeriodImageReadIds((ids) => (ids.includes(visibleId) ? ids : [...ids, visibleId]));
-  }, [visibleId, setPeriodImageReadIds]);
+  const seenPhoto = useCallback((id: string) => {
+    setPeriodImageReadIds((ids) => ids.includes(id) ? ids : [...ids, id]);
+  }, [setPeriodImageReadIds]);
 
   return {
     current,
+    seenPhoto,
     available: pool.length > 0,
     seenCount: seen.size,
     refresh: () => setDraw((previous) => periodImageSelection(pool, seen, previous)),
@@ -111,10 +112,30 @@ function caption(image: PeriodImage, locale: CopyLocale) {
 
 type PhotoProps = Labels & {
   image: PeriodImage;
+  onSeen: (id: string) => void;
   onOpen: PeriodProps["onOpen"];
 };
 
-function Photograph({ image, locale, t, onOpen }: PhotoProps) {
+function Photograph({ image, locale, t, onOpen, onSeen }: PhotoProps) {
+  const preview = readerPhotos[image.imageUrl];
+  const [state, setState] = useState<"loading" | "original" | "ready" | "failed">("loading");
+  const [url, setUrl] = useState(preview?.url ?? image.imageUrl);
+  const failed = state === "failed";
+  const element = useRef<HTMLImageElement>(null);
+  // Only count a successfully loaded photograph once it reaches the viewport.
+  // Opening the source remains a separate, explicit action.
+  useEffect(() => {
+    if (state !== "ready" || !element.current) return;
+    if (typeof IntersectionObserver === "undefined") return onSeen(image.id);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && entry.target === element.current) {
+        observer.disconnect();
+        onSeen(image.id);
+      }
+    });
+    observer.observe(element.current);
+    return () => observer.disconnect();
+  }, [state, image.id, onSeen]);
   const title = caption(image, locale);
   const alt = (locale === "en" && image.altEn) || image.alt || image.caption;
   const credit = (locale === "en" && image.creditEn) || image.credit || image.sourceLabel;
@@ -129,15 +150,31 @@ function Photograph({ image, locale, t, onOpen }: PhotoProps) {
   return (
     <figure className="period-image-card">
       <div className="period-image-stack">
-        <a key={image.id} className="period-image-primary" {...source}>
+        <a
+          className={`period-image-primary${failed ? " is-unavailable" : ""}`}
+          data-state={state}
+          aria-busy={state === "loading" || state === "original"}
+          {...source}
+        >
           <img
-            src={image.imageUrl}
+            ref={element}
+            src={url}
             alt={alt}
-            loading={image.date === INITIAL_PERIOD_DATE ? "eager" : "lazy"}
+            width={preview?.width}
+            height={preview?.height}
+            hidden={failed}
+            // Prepare only this draw behind the high-priority cover. Native
+            // lazy loading starts too late when the reader scrolls past the clock.
+            loading="eager"
+            fetchPriority="low"
             decoding="async"
-            onError={(event) => {
-              event.currentTarget.hidden = true;
-              event.currentTarget.closest(".period-image-primary")?.classList.add("is-unavailable");
+            onLoad={() => setState("ready")}
+            onError={() => {
+              if (url === image.imageUrl) setState("failed");
+              else {
+                setState("original");
+                setUrl(image.imageUrl);
+              }
             }}
           />
           <span className="image-unavailable">
@@ -190,7 +227,9 @@ function Images({ date, draw, locale, t, onOpen, onSelect, onRefresh }: ImagesPr
         <span className="period-image-date">{formatPeriodDate(date, locale)}</span>
       </div>
       {draw.current ? (
-        <Photograph image={draw.current} {...{ locale, t, onOpen }} />
+        <Photograph key={draw.current.id} image={draw.current} onSeen={draw.seenPhoto} {...{ locale, t, onOpen }} />
+      ) : draw.available ? (
+        <div className="period-image-stack" aria-busy="true" />
       ) : (
         <div className="period-image-empty">
           <p>{t.periodImageEmpty}</p>

@@ -10,6 +10,36 @@ const clockRing = (radius: number) => clockSurfacePath(Array.from({ length: 97 }
 const fallbackHands = spatialClockFrame(0);
 const handPath = (angle: number, length: number) => clockSurfacePath(Array.from({ length: 20 }, (_, i) => [Math.sin(angle) * length * i / 19, Math.cos(angle) * length * i / 19]));
 
+// Start once just before the glass enters view. After that the renderer's own
+// observer pauses drawing at the viewport edge without rebuilding the shaders.
+function watchClockApproach(element: Element, start: () => void | (() => void)) {
+  if (typeof IntersectionObserver !== "function" || typeof ResizeObserver !== "function" ||
+      typeof window.matchMedia !== "function") return;
+  let waiting = true;
+  let nearby = false;
+  let dispose: void | (() => void);
+  const approach = new IntersectionObserver((entries) => {
+    nearby = entries[entries.length - 1].isIntersecting;
+    tryStart();
+  }, { rootMargin: "64px 0px" });
+  function stopWaiting() {
+    waiting = false;
+    approach.disconnect();
+    document.removeEventListener("visibilitychange", tryStart);
+  }
+  function tryStart() {
+    if (!waiting || !nearby || document.hidden) return;
+    stopWaiting();
+    dispose = start();
+  }
+  document.addEventListener("visibilitychange", tryStart);
+  approach.observe(element);
+  return () => {
+    if (waiting) stopWaiting();
+    dispose?.();
+  };
+}
+
 /** Decorative glass study. It neither loads textures nor reads the visitor's data.
  * WebGL is optional: the SVG stays visible until the first successful draw.
  * Clock drawing is capped at 30fps and stops offscreen, hidden, or when paused.
@@ -22,6 +52,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
+  const reduceMotionRef = useRef(reducedMotion);
   const refreshMotion = useRef<(() => void) | null>(null);
   const touchSurface = useRef<((x: number, y: number) => void) | null>(null);
   const echo = useRef<ReturnType<typeof createClockEcho> | null>(null);
@@ -77,10 +108,16 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
     responseTimer.current = setTimeout(() => setAnnouncement(message), programme ? 0 : 1500);
   }
   useEffect(() => {
+    reduceMotionRef.current = reducedMotion;
+    refreshMotion.current?.();
+  }, [reducedMotion]);
+  useEffect(() => {
     const element = host.current, surface = canvas.current;
     if (!element || !surface) return;
     element.dataset.renderer = "fallback";
-    if (!("IntersectionObserver" in window) || !("ResizeObserver" in window)) return;
+    return watchClockApproach(element, () => startRenderer(element, surface));
+  }, []);
+  function startRenderer(element: HTMLDivElement, surface: HTMLCanvasElement) {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!motion.addEventListener) return;
     let gl: WebGLRenderingContext | null = null;
@@ -258,7 +295,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       const clock = context.getUniformLocation(program,"u_clock");
       const pixel = context.getUniformLocation(program, "u_pixel");
       const breath = context.getUniformLocation(program,"u_breath");
-      const still = () => reducedMotion || motion.matches || pausedRef.current;
+      const still = () => reduceMotionRef.current || motion.matches || pausedRef.current;
       const draw = (timestamp: number) => {
         frame = 0;
         if (lost || !visible || document.hidden) return;
@@ -296,11 +333,13 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       };
       const request = () => { if (!frame && !lost && visible && !document.hidden) frame=requestAnimationFrame(draw); };
       const resize = () => {
+        if (lost || !visible || document.hidden) return;
         const rect=element.getBoundingClientRect();
         const ratio=Math.min(window.devicePixelRatio||1,1.5);
         width=Math.max(1,Math.round(rect.width*ratio));
         height=Math.max(1,Math.round(rect.height*ratio));
-        surface.width=width; surface.height=height;
+        if (surface.width !== width) surface.width = width;
+        if (surface.height !== height) surface.height = height;
         context.uniform1f(pixel, Math.min(.013, 3.7 / (height * clockViewportFit(width, height))));
         request();
       };
@@ -350,7 +389,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       const visibility = () => {
         lastTime=0;
         if (document.hidden) { cancelAnimationFrame(frame);frame=0;element.dataset.motion="offscreen"; }
-        else request();
+        else resize();
       };
       const onLost = () => {
         lost=true;cancelAnimationFrame(frame);frame=0;lastTime=0;
@@ -373,6 +412,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       motion.addEventListener("change",preference);
       surface.addEventListener("webglcontextlost",onLost);
       return () => {
+        lost=true;
         touchSurface.current=null;
         refreshMotion.current=null;
         cancelAnimationFrame(frame);observer.disconnect();sizeObserver.disconnect();
@@ -387,7 +427,7 @@ export function SpatialGlass({ locale }: { locale: "zh" | "en" }) {
       element.dataset.renderer="fallback";
       context.deleteBuffer(buffer);context.deleteProgram(program);shaders.forEach(shader=>context.deleteShader(shader));
     }
-  }, [reducedMotion]);
+  }
   return <div className="spatial-clock-stage has-visual-scent" data-contact={responding ? "active" : "idle"} data-clock-paused={paused ? "true" : "false"}>
     <div className="spatial-glass" ref={host} aria-hidden="true" data-renderer="fallback" data-motion="static" data-scent="on">
     <ScentField />

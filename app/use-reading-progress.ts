@@ -28,6 +28,7 @@ import type { TimeGesture } from "./reader-clock";
 export type SyncState = "local" | "empty" | "syncing" | "synced" | "waiting";
 const validPass = /^[A-Za-z0-9_-]{16,80}$/;
 const LEGACY_OWNER = "trace-archive-legacy-owner-v1";
+const progressKey = (pass: string) => "trace-archive-personal-v3:" + pass;
 interface Progress {
   ids: string[];
   scratchResetAt?: string;
@@ -46,17 +47,17 @@ function decode(input: { ids?: unknown; browsingData?: Partial<Progress>; readin
     readingTime: cleanOpeningTimes(input.readingTime),
   };
 }
-function loadLocal(key: string, allowLegacy = false): Progress {
-  const value = localRead("trace-archive-personal-v3:" + key);
-  if (value) {
-    try {
-      const data = JSON.parse(value);
-      if (data?.browsingData && (data.userCode === undefined || data.userCode === key)) return decode(data);
-    } catch {
-      /* Never import unscoped data over a different or unreadable pass. */
-    }
-    return decode({});
+function scopedProgress(key: string, value: string): Progress | undefined {
+  try {
+    const data = JSON.parse(value);
+    if (data?.browsingData && (data.userCode === undefined || data.userCode === key)) return decode(data);
+  } catch {
+    /* Never import unscoped data over a different or unreadable pass. */
   }
+}
+function loadLocal(key: string, allowLegacy = false): Progress {
+  const value = localRead(progressKey(key));
+  if (value) return scopedProgress(key, value) ?? decode({});
   const owner = localRead(LEGACY_OWNER);
   if (!allowLegacy || (owner && owner !== key)) return decode({});
   return {
@@ -88,6 +89,19 @@ function combine(local: string[], remote: string[]) {
   return merged.length === local.length ? local : merged;
 }
 
+// Keep the persisted ordering when both tabs hold the same set in different
+// orders. Only actual additions should trigger another cross-tab write.
+function mergeLocal(stored: Progress, current: Progress): Progress {
+  return {
+    ids: combine(stored.ids, current.ids),
+    periodImageIds: combine(stored.periodImageIds, current.periodImageIds),
+    periodArticleIds: combine(stored.periodArticleIds, current.periodArticleIds),
+    scratchResetAt: (stored.scratchResetAt ?? "") > (current.scratchResetAt ?? "")
+      ? stored.scratchResetAt : current.scratchResetAt,
+    readingTime: mergeOpeningTimes(stored.readingTime, current.readingTime),
+  };
+}
+
 export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const [passport, setPassport] = useState("");
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -101,10 +115,12 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const syncReady = baseline?.key === passport;
   const [retry, setRetry] = useState(0);
   const session = useRef(0);
+  const activePass = useRef("");
   const restoreAttempt = useRef(0);
   const readSet = useMemo(() => new Set(readIds), [readIds]);
   const load = useCallback((key: string, data: Progress) => {
     session.current++;
+    activePass.current = key;
     localWrite(PASSPORT_KEY, key);
     setPassport(key);
     setReadIds(data.ids);
@@ -175,17 +191,34 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   );
   useEffect(() => {
     if (!passport) return;
-    localWrite(
-      "trace-archive-personal-v3:" + passport,
-      JSON.stringify({ userCode: passport, browsingData, readingTime }),
-    );
-    // A second tab may already have switched the active pass.
-    if (localRead(PASSPORT_KEY) !== passport) return;
-    localWrite(LEGACY_OWNER, passport);
-    localWrite(READ_KEY, JSON.stringify(browsingData.ids));
-    localWrite(PERIOD_IMAGE_READ_KEY, JSON.stringify(browsingData.periodImageIds));
-    localWrite(PERIOD_ARTICLE_READ_KEY, JSON.stringify(browsingData.periodArticleIds));
-  }, [passport, browsingData, readingTime]);
+    const key = progressKey(passport);
+    const current = { ...browsingData, readingTime };
+    const reconcile = (event?: StorageEvent) => {
+      if (activePass.current !== passport) return;
+      if (event && (event.key !== key || !event.newValue || event.storageArea !== window.localStorage)) return;
+      const raw = localRead(key);
+      // The event can be queued behind a newer write or a pass switch.
+      if (event && raw !== event.newValue) return;
+      const stored = raw ? scopedProgress(passport, raw) : undefined;
+      if (event && !stored) return;
+      const next = stored ? mergeLocal(stored, current) : current;
+      const { readingTime: times, ...data } = next;
+      const value = JSON.stringify({ userCode: passport, browsingData: data, readingTime: times });
+      if (value !== raw) localWrite(key, value);
+      if (stored && (needsProgressSave(stored, current) ||
+          next.periodImageIds.length > current.periodImageIds.length ||
+          next.periodArticleIds.length > current.periodArticleIds.length)) merge(stored);
+      // Another tab can switch the default pass without changing this tab.
+      if (localRead(PASSPORT_KEY) !== passport) return;
+      localWrite(LEGACY_OWNER, passport);
+      localWrite(READ_KEY, JSON.stringify(data.ids));
+      localWrite(PERIOD_IMAGE_READ_KEY, JSON.stringify(data.periodImageIds));
+      localWrite(PERIOD_ARTICLE_READ_KEY, JSON.stringify(data.periodArticleIds));
+    };
+    window.addEventListener("storage", reconcile);
+    reconcile();
+    return () => window.removeEventListener("storage", reconcile);
+  }, [passport, browsingData, readingTime, merge]);
 
   const confirmContributionPass = useCallback(
     (key: string) => {

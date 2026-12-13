@@ -213,7 +213,7 @@ export function TraceArchive() {
         <StartupClock phase={startupPhase} caption={startupCaption} />
       )}
       <main
-        className={`archive-shell held-water ${startupPhase === "done" ? "is-ready" : "is-loading"} ${atmosphere.image ? "has-image" : ""} ${cinemaMode ? "is-cinema-shell" : ""}`}
+        className={`archive-shell held-water ${startupPhase === "show" ? "is-loading" : "is-ready"} ${atmosphere.image ? "has-image" : ""} ${cinemaMode ? "is-cinema-shell" : ""}`}
         lang={locale === "zh" ? "zh-CN" : "en"}
         style={
           {

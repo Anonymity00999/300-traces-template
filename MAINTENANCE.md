@@ -1,5 +1,7 @@
 # 300 条痕迹 · 维护指南
 
+[日常维护与故障处理](docs/operations.md) · [图片预处理](scripts/prepare-images.mjs) · [本地冷启动测速](scripts/measure-reader.mjs)
+
 ## 日常入口
 
 在含有 `package.json` 的目录中操作。使用 Node.js 24.x。前两个命令可直接运行，默认只读，不访问远端。

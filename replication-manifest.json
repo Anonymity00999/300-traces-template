@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T17:47:14.428996+00:00",
+  "preparedAt": "2026-12-13T18:15:36.752930+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T17:47:14.428996+00:00",
+    "checkedAt": "2026-12-13T18:15:36.752930+00:00",
     "tests": 124,
     "browserWidths": [
       320,
@@ -63,7 +63,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-09f2f16c1957",
+    "releaseId": "global-3531cf82402e",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -90,7 +90,9 @@
     "weekNews": "22 dated events from 16 to 22 March. Superseded entries remain available to their readers on export.",
     "passAndInvitation": "Reading pass reminder opens the five-format selector. The bilingual menu invitation and pinned library entry share the same copy. The reading data and user-created instructions are unchanged.",
     "readerEnglish": "85 reviewed English excerpts, 2 Chinese originals and 207 entries without an excerpt. Both readers use the same stable source IDs.",
-    "bonusFilm": "Blue Hour, Uninterrupted on Vimeo and Bilibili. Verified public title and duration. Existing reading IDs are unchanged."
+    "bonusFilm": "Blue Hour, Uninterrupted on Vimeo and Bilibili. Verified public title and duration. Existing reading IDs are unchanged.",
+    "imageDelivery": "Keep the original crops and archive links. The browser preloads one matching cover and prepares one approved photograph. Missing derivatives retry the source image.",
+    "readerRecovery": "Test API body timeouts, two offline tabs on the same pass, distinct passes, broken images and source fallback without sending any viewer records."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

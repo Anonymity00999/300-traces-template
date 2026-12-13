@@ -68,22 +68,55 @@ export const IS_MAINLAND_BUILD = Boolean(import.meta.env.VITE_MAINLAND_ONLY);
 const configuredApiBase = (import.meta.env.VITE_ARCHIVE_API_BASE || "").replace(/\/+$/, "");
 const REQUEST_TIMEOUT_MS = 15_000;
 
-/**
- * A network request should be allowed to fail into the reader's local fallback.
- * In particular, a captive portal or a stalled regional route must not leave a
- * submission or progress sync pending forever.
- */
-async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}) {
-  const controller = new AbortController();
-  const abortFromCaller = () => controller.abort();
-  if (init.signal?.aborted) controller.abort();
-  else init.signal?.addEventListener("abort", abortFromCaller, { once: true });
-  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+// Fetch resolves at the headers. Wait for EOF on a copy so the caller still
+// receives the original Response, including its URL, headers and unread body.
+// A partial 2xx acknowledgement must never remove a queued submission.
+async function completeApiResponse(input: RequestInfo | URL, init: RequestInit, signal: AbortSignal) {
+  const response = await fetch(input, { ...init, signal });
+  if (!response.body || /^(audio|video|image)\//i.test(response.headers.get("content-type") ?? "")) return response;
+
+  const reader = response.clone().body!.getReader();
+  const cancelBody = () => {
+    // Cancel both branches, including streams supplied by a fetch adapter.
+    void reader.cancel(signal.reason).catch(() => undefined);
+    void response.body?.cancel(signal.reason).catch(() => undefined);
+  };
+  if (signal.aborted) cancelBody();
+  else signal.addEventListener("abort", cancelBody, { once: true });
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    while (!(await reader.read()).done) {
+      // Drain incrementally without building a second contiguous buffer.
+    }
+    return response;
+  } finally {
+    signal.removeEventListener("abort", cancelBody);
+    reader.releaseLock();
+  }
+}
+
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}) {
+  const caller = init.signal;
+  if (caller?.aborted) throw caller.reason ?? new DOMException("Request cancelled", "AbortError");
+  const controller = new AbortController();
+  // Reject even if an adapter takes extra time to propagate cancellation.
+  let cancel!: (reason: unknown) => void;
+  const cancelled = new Promise<never>((_, reject) => {
+    cancel = (reason) => {
+      reject(reason);
+      controller.abort(reason);
+    };
+  });
+  const abortFromCaller = () => cancel(caller?.reason ?? new DOMException("Request cancelled", "AbortError"));
+  caller?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeout = window.setTimeout(
+    () => cancel(new DOMException("Archive request timed out", "TimeoutError")),
+    REQUEST_TIMEOUT_MS,
+  );
+  try {
+    return await Promise.race([completeApiResponse(input, init, controller.signal), cancelled]);
   } finally {
     window.clearTimeout(timeout);
-    init.signal?.removeEventListener("abort", abortFromCaller);
+    caller?.removeEventListener("abort", abortFromCaller);
   }
 }
 

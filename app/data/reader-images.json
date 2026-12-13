@@ -1,0 +1,442 @@
+{
+  "covers": {
+    "mobile": [
+      {
+        "url": "/media/reader/ocean-walk-mobile-1040-afbdf1ed0e9a963a.webp",
+        "width": 1040,
+        "height": 1080,
+        "bytes": 161280
+      },
+      {
+        "url": "/media/reader/ocean-walk-mobile-1456-6491c70cce58d682.webp",
+        "width": 1456,
+        "height": 1512,
+        "bytes": 244758
+      },
+      {
+        "url": "/media/ocean-walk-mobile.webp",
+        "width": 2080,
+        "height": 2160,
+        "bytes": 528078
+      }
+    ],
+    "4k": [
+      {
+        "url": "/media/reader/ocean-walk-4k-1600-9b778b4d8e28dfbb.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 172290
+      },
+      {
+        "url": "/media/reader/ocean-walk-4k-2560-c4ce07f9199e9008.webp",
+        "width": 2560,
+        "height": 1440,
+        "bytes": 358872
+      },
+      {
+        "url": "/media/ocean-walk-4k.webp",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 813114
+      }
+    ]
+  },
+  "photos": {
+    "/period-images/kuwait-market-2026-03-16.jpg": {
+      "url": "/period-images/reader/kuwait-market-2026-03-16-990-40347d54df58bc73.webp",
+      "width": 990,
+      "height": 660,
+      "bytes": 102454
+    },
+    "/period-images/global-fraud-summit-opening-2026-03-16.jpg": {
+      "url": "/period-images/reader/global-fraud-summit-opening-2026-03-16-1024-3bf07d664e541293.webp",
+      "width": 1024,
+      "height": 676,
+      "bytes": 139854
+    },
+    "/period-images/global-fraud-summit-banner-2026-03-16.png": {
+      "url": "/period-images/reader/global-fraud-summit-banner-2026-03-16-1200-e886a09551304768.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 43128
+    },
+    "/period-images/global-fraud-summit-panel-2026-03-17.jpg": {
+      "url": "/period-images/reader/global-fraud-summit-panel-2026-03-17-1024-6b794fac3ad6fc77.webp",
+      "width": 1024,
+      "height": 676,
+      "bytes": 102916
+    },
+    "/period-images/global-fraud-summit-closing-2026-03-17.jpg": {
+      "url": "/period-images/reader/global-fraud-summit-closing-2026-03-17-1024-3fc321bf655ac688.webp",
+      "width": 1024,
+      "height": 676,
+      "bytes": 124198
+    },
+    "/period-images/public-transport-guide-2026-03-18.webp": {
+      "url": "/period-images/public-transport-guide-2026-03-18.webp",
+      "width": 477,
+      "height": 602,
+      "bytes": 35074
+    },
+    "/period-images/public-transport-guide-launch-2026-03-18.webp": {
+      "url": "/period-images/public-transport-guide-launch-2026-03-18.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 74122
+    },
+    "/period-images/world-water-day-campaign-2026-03-19.png": {
+      "url": "/period-images/reader/world-water-day-campaign-2026-03-19-500-f22ba6e620489314.webp",
+      "width": 500,
+      "height": 375,
+      "bytes": 46406
+    },
+    "/period-images/world-water-development-report-2026-03-19.jpg": {
+      "url": "/period-images/reader/world-water-development-report-2026-03-19-1240-12a340fe38951237.webp",
+      "width": 1240,
+      "height": 1754,
+      "bytes": 205280
+    },
+    "/period-images/world-indoor-athletics-2026-03-20.jpeg": {
+      "url": "/period-images/reader/world-indoor-athletics-2026-03-20-1023-b2f46f414f7b5701.webp",
+      "width": 1023,
+      "height": 768,
+      "bytes": 110602
+    },
+    "/period-images/francophonie-flags-2026-03-20.jpg": {
+      "url": "/period-images/reader/francophonie-flags-2026-03-20-1280-3d88bdb2e3b7257f.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 29378
+    },
+    "/period-images/dragon-dance-2026-03-20.png": {
+      "url": "/period-images/reader/dragon-dance-2026-03-20-1019-567d32a3f7a7c2f5.webp",
+      "width": 1019,
+      "height": 684,
+      "bytes": 122024
+    },
+    "/period-images/shanghai-disney-fireworks-2026-03-20.jpg": {
+      "url": "/period-images/reader/shanghai-disney-fireworks-2026-03-20-900-75b9a1cc1e3bcba0.webp",
+      "width": 900,
+      "height": 629,
+      "bytes": 89688
+    },
+    "/period-images/taicang-port-export-2026-03-20.jpg": {
+      "url": "/period-images/reader/taicang-port-export-2026-03-20-765-f5551a8629c0c0b6.webp",
+      "width": 765,
+      "height": 1020,
+      "bytes": 195194
+    },
+    "/period-images/lake-ladoga-aurora-2026-03-20.jpg": {
+      "url": "/period-images/reader/lake-ladoga-aurora-2026-03-20-900-8ca5f4d909869d26.webp",
+      "width": 900,
+      "height": 600,
+      "bytes": 65798
+    },
+    "/period-images/world-indoor-athletics-2026-03-21.jpg": {
+      "url": "/period-images/reader/world-indoor-athletics-2026-03-21-1280-e0d4e2ba604a7658.webp",
+      "width": 1280,
+      "height": 854,
+      "bytes": 92578
+    },
+    "/period-images/world-poetry-day-2026-03-21.jpg": {
+      "url": "/period-images/reader/world-poetry-day-2026-03-21-1080-54291320cb8fddc1.webp",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 63088
+    },
+    "/period-images/nowruz-flowers-2026-03-19.jpg": {
+      "url": "/period-images/reader/nowruz-flowers-2026-03-19-1024-06030651099601d4.webp",
+      "width": 1024,
+      "height": 683,
+      "bytes": 112744
+    },
+    "/period-images/world-water-day-2026-03-22.png": {
+      "url": "/period-images/reader/world-water-day-2026-03-22-1280-0585de6cf416beb3.webp",
+      "width": 1280,
+      "height": 809,
+      "bytes": 39004
+    },
+    "/period-images/world-indoor-athletics-relay-2026-03-22.jpg": {
+      "url": "/period-images/reader/world-indoor-athletics-relay-2026-03-22-1280-a9f2cb25547c812d.webp",
+      "width": 1280,
+      "height": 851,
+      "bytes": 134306
+    },
+    "/period-images/havana-blackout-2026-03-16.png": {
+      "url": "/period-images/reader/havana-blackout-2026-03-16-1002-a8b2e4366ff27e5e.webp",
+      "width": 1002,
+      "height": 668,
+      "bytes": 22226
+    },
+    "/period-images/havana-market-blackout-2026-03-16.png": {
+      "url": "/period-images/reader/havana-market-blackout-2026-03-16-1002-54ec884993018753.webp",
+      "width": 1002,
+      "height": 668,
+      "bytes": 25430
+    },
+    "/period-images/beijing-fashion-week-2026-03-17.jpg": {
+      "url": "/period-images/beijing-fashion-week-2026-03-17.jpg",
+      "width": 900,
+      "height": 594,
+      "bytes": 89396
+    },
+    "/period-images/shanghai-museum-preview-2026-03-17.jpg": {
+      "url": "/period-images/reader/shanghai-museum-preview-2026-03-17-900-d05ab51d4d5c6446.webp",
+      "width": 900,
+      "height": 647,
+      "bytes": 47288
+    },
+    "/period-images/elder-robot-2026-03-18.jpg": {
+      "url": "/period-images/reader/elder-robot-2026-03-18-900-bb71c689cf324c3a.webp",
+      "width": 900,
+      "height": 600,
+      "bytes": 45436
+    },
+    "/period-images/benin-pineapples-2026-03-18.jpg": {
+      "url": "/period-images/reader/benin-pineapples-2026-03-18-1005-92c443d685157126.webp",
+      "width": 1005,
+      "height": 680,
+      "bytes": 95160
+    },
+    "/period-images/bayern-atalanta-2026-03-18.jpg": {
+      "url": "/period-images/reader/bayern-atalanta-2026-03-18-1024-8643342c2bf9939b.webp",
+      "width": 1024,
+      "height": 736,
+      "bytes": 86650
+    },
+    "/period-images/seoul-gwanghwamun-prep-2026-03-19.jpg": {
+      "url": "/period-images/reader/seoul-gwanghwamun-prep-2026-03-19-1200-85069148115cc2fb.webp",
+      "width": 1200,
+      "height": 704,
+      "bytes": 272532
+    },
+    "/period-images/bts-gwanghwamun-2026-03-21.jpg": {
+      "url": "/period-images/reader/bts-gwanghwamun-2026-03-21-710-ff302419362a9440.webp",
+      "width": 710,
+      "height": 473,
+      "bytes": 98368
+    },
+    "/period-images/china-development-forum-2026-03-22.jpg": {
+      "url": "/period-images/china-development-forum-2026-03-22.jpg",
+      "width": 900,
+      "height": 600,
+      "bytes": 113176
+    },
+    "/period-images/yangshuo-folk-show-2026-03-22.jpg": {
+      "url": "/period-images/yangshuo-folk-show-2026-03-22.jpg",
+      "width": 899,
+      "height": 506,
+      "bytes": 72207
+    },
+    "/period-images/lebanon-sidon-2026-03-17.jpg": {
+      "url": "/period-images/reader/lebanon-sidon-2026-03-17-1024-f0ef9cf03c287ffc.webp",
+      "width": 1024,
+      "height": 683,
+      "bytes": 137686
+    },
+    "/period-images/womens-asian-cup-2026-03-17.jpg": {
+      "url": "/period-images/reader/womens-asian-cup-2026-03-17-899-a3137652f7f5b062.webp",
+      "width": 899,
+      "height": 758,
+      "bytes": 77012
+    },
+    "/period-images/darvaza-crater-2026-03-19.jpg": {
+      "url": "/period-images/reader/darvaza-crater-2026-03-19-990-b9ff732b8b787eaa.webp",
+      "width": 990,
+      "height": 660,
+      "bytes": 7446
+    },
+    "/period-images/shanghai-cruise-2026-03-20.jpg": {
+      "url": "/period-images/reader/shanghai-cruise-2026-03-20-1000-23d9af6b9a6f7941.webp",
+      "width": 1000,
+      "height": 762,
+      "bytes": 89546
+    },
+    "/period-images/venus-moon-2026-03-20.jpg": {
+      "url": "/period-images/reader/venus-moon-2026-03-20-1011-1bd4d14e09186779.webp",
+      "width": 1011,
+      "height": 679,
+      "bytes": 21162
+    },
+    "/period-images/shannan-spring-farming-2026-03-16.jpg": {
+      "url": "/period-images/reader/shannan-spring-farming-2026-03-16-1200-7c04224c3e6ecaa6.webp",
+      "width": 1200,
+      "height": 840,
+      "bytes": 57462
+    },
+    "/period-images/ningbo-cherry-visitors-2026-03-16.jpg": {
+      "url": "/period-images/reader/ningbo-cherry-visitors-2026-03-16-1200-1fe2d9b2d33e9240.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 186564
+    },
+    "/period-images/colombo-fuel-queue-2026-03-17.jpg": {
+      "url": "/period-images/reader/colombo-fuel-queue-2026-03-17-1200-b0d139968cc017be.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 108524
+    },
+    "/period-images/sanxingdui-spain-2026-03-17.jpg": {
+      "url": "/period-images/reader/sanxingdui-spain-2026-03-17-1200-6f9ee79b1804c776.webp",
+      "width": 1200,
+      "height": 858,
+      "bytes": 85904
+    },
+    "/period-images/tongi-homebound-train-2026-03-18.jpg": {
+      "url": "/period-images/reader/tongi-homebound-train-2026-03-18-1200-2fd2c0805e50c27b.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 189954
+    },
+    "/period-images/nairobi-taijiquan-2026-03-18.jpg": {
+      "url": "/period-images/reader/nairobi-taijiquan-2026-03-18-1200-f9c3032cdbe8cbbe.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 53868
+    },
+    "/period-images/kunming-track-workers-2026-03-18.jpg": {
+      "url": "/period-images/reader/kunming-track-workers-2026-03-18-1200-6614b4c120700ffa.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 88138
+    },
+    "/period-images/beijing-city-wall-dusk-2026-03-19.jpg": {
+      "url": "/period-images/reader/beijing-city-wall-dusk-2026-03-19-1200-e95ddd9aaa3926b8.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 33824
+    },
+    "/period-images/bangkok-parliament-2026-03-19.jpg": {
+      "url": "/period-images/reader/bangkok-parliament-2026-03-19-1200-09d7cd38359aa260.webp",
+      "width": 1200,
+      "height": 798,
+      "bytes": 78242
+    },
+    "/period-images/wenxian-taijiquan-day-2026-03-21.jpg": {
+      "url": "/period-images/reader/wenxian-taijiquan-day-2026-03-21-1200-0b52f80d8c449f1f.webp",
+      "width": 1200,
+      "height": 835,
+      "bytes": 110956
+    },
+    "/period-images/guizhou-child-swing-2026-03-21.jpg": {
+      "url": "/period-images/reader/guizhou-child-swing-2026-03-21-1200-2cac376b1d5a04fb.webp",
+      "width": 1200,
+      "height": 799,
+      "bytes": 101634
+    },
+    "/period-images/colombo-eid-prayers-2026-03-21.jpg": {
+      "url": "/period-images/reader/colombo-eid-prayers-2026-03-21-1200-63d05c334858a26f.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 71114
+    },
+    "/period-images/shamakhi-nowruz-bonfire-2026-03-21.jpg": {
+      "url": "/period-images/reader/shamakhi-nowruz-bonfire-2026-03-21-1200-e2dcb7efb0f99bdf.webp",
+      "width": 1200,
+      "height": 798,
+      "bytes": 238362
+    },
+    "/period-images/bogota-celac-summit-2026-03-21.jpg": {
+      "url": "/period-images/reader/bogota-celac-summit-2026-03-21-1200-3be32a7284818ea4.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 80536
+    },
+    "/period-images/johannesburg-human-rights-2026-03-21.jpg": {
+      "url": "/period-images/reader/johannesburg-human-rights-2026-03-21-1200-7590310dab388f73.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 93478
+    },
+    "/period-images/london-antiwar-protest-2026-03-21.jpg": {
+      "url": "/period-images/reader/london-antiwar-protest-2026-03-21-1200-3c17ce61b50fe213.webp",
+      "width": 1200,
+      "height": 757,
+      "bytes": 61142
+    },
+    "/period-images/canberra-balloon-festival-2026-03-22.jpg": {
+      "url": "/period-images/reader/canberra-balloon-festival-2026-03-22-1200-87d96b8b0a1a4e02.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 53228
+    },
+    "/period-images/rome-marathon-start-2026-03-22.jpg": {
+      "url": "/period-images/reader/rome-marathon-start-2026-03-22-1200-a61647fdf9443a93.webp",
+      "width": 1200,
+      "height": 740,
+      "bytes": 163654
+    },
+    "/period-images/harbin-songhua-ducks-2026-03-22.jpg": {
+      "url": "/period-images/reader/harbin-songhua-ducks-2026-03-22-1200-db3b6a834ee49b44.webp",
+      "width": 1200,
+      "height": 803,
+      "bytes": 70976
+    },
+    "/period-images/arad-emergency-response-2026-03-22.jpg": {
+      "url": "/period-images/reader/arad-emergency-response-2026-03-22-1200-aa1650b89a81800e.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 91742
+    }
+  },
+  "sourceDigests": {
+    "/period-images/kuwait-market-2026-03-16.jpg": "56166ce47464ae083691e9372881709e042293bff937562241c9b47ea77f135c",
+    "/period-images/global-fraud-summit-opening-2026-03-16.jpg": "f477204c80ff9c11a0bac0de2a1d1be8f35bac1c27228e6a5c487bd354c52200",
+    "/period-images/global-fraud-summit-banner-2026-03-16.png": "b1fc3a0986cfdb4cb6d7414e4e66c95c6c21aae4f1945b2ed57d8dabc2d1079f",
+    "/period-images/global-fraud-summit-panel-2026-03-17.jpg": "b6d6460c228601515a2ade624309563cfa659dd9ac57dd3d5b87a597f6135e16",
+    "/period-images/global-fraud-summit-closing-2026-03-17.jpg": "d926abb75320ce4b01f75ec9571c4125f4eada75c4cf8b9d621690a156133c7a",
+    "/period-images/public-transport-guide-2026-03-18.webp": "3c403e71631dfcf9f7b70997ac4e89ca4ab3fb26466d78fb186cb33bd5386502",
+    "/period-images/public-transport-guide-launch-2026-03-18.webp": "12165bfc2690d34281b629ee57630de20439073bc98e22aea4b08286d21b1d6b",
+    "/period-images/world-water-day-campaign-2026-03-19.png": "1c58512cea1c6f32b1fabc6cc03458a7f244fb86b4745ce755d07f996febc22c",
+    "/period-images/world-water-development-report-2026-03-19.jpg": "9a4f449d0fb0a6f569d588deeab5180a0e9c1ffa7faac751c580eb86d8db95e6",
+    "/period-images/world-indoor-athletics-2026-03-20.jpeg": "aa0b909713c7c980acc87189563a87ecfff42b5f6fdb473f8661a5ff399c877d",
+    "/period-images/francophonie-flags-2026-03-20.jpg": "2d97b0e7dadd91298d4710d8fcf6e0ac2403cbb266f1664c42bc2f73c6273016",
+    "/period-images/dragon-dance-2026-03-20.png": "5024d28b74e0a3818e5f72deedbaf6bf5025defa4a754fab14623de3fbb5d51e",
+    "/period-images/shanghai-disney-fireworks-2026-03-20.jpg": "43f538b22a4875cf459e4c9804dc4b751a5e9bc609452d667a3c2e7e610b128e",
+    "/period-images/taicang-port-export-2026-03-20.jpg": "486afb3cee185481250086e354e16603f16fbabe9b84060a92fd1933e2ddb171",
+    "/period-images/lake-ladoga-aurora-2026-03-20.jpg": "fb065dd2ea5e46d28c896b7febe7df864ddae03c60bbdc1527bfe868ab9cd8c3",
+    "/period-images/world-indoor-athletics-2026-03-21.jpg": "bad827ab83eecb153214835fc8811a96b4d353606f7830f6a634144722cd71c8",
+    "/period-images/world-poetry-day-2026-03-21.jpg": "89f783b7739c47b286d2e4553f23d143f12b903e20d7dafc65c8c1fab73410a1",
+    "/period-images/nowruz-flowers-2026-03-19.jpg": "b69ca04836938dd405432371a8aafc6ac726156c5b654882fd9e13f84d00cc4b",
+    "/period-images/world-water-day-2026-03-22.png": "da221861453baf435c946b5b456161329030148ee435536728c1b50f3752bbaf",
+    "/period-images/world-indoor-athletics-relay-2026-03-22.jpg": "924391cac9e5888af120ad2215cc3110696d26a7e5eb8ac8920aa59220fdf34d",
+    "/period-images/havana-blackout-2026-03-16.png": "45a32c51f58d77d66b8f96a4855ec9e49bda19e724a2fbbf017c104783a2d148",
+    "/period-images/havana-market-blackout-2026-03-16.png": "814cb73c83566187d5b01ff4bfbf5c5c027cdd1d4ddd9970303a0142045d9454",
+    "/period-images/beijing-fashion-week-2026-03-17.jpg": "d7287ad0010c4573fb8c338c3ec9744a516bc1208f06b6266cd010d9af84c56c",
+    "/period-images/shanghai-museum-preview-2026-03-17.jpg": "e6f2ba0d167959f7bd3fd7f9c1990a6cd3138217126f47f8116ef7b5e5510941",
+    "/period-images/elder-robot-2026-03-18.jpg": "491c4fe1ce71d5d9a283a08b535d77650e1a31a6acc69b7f72aa306548530869",
+    "/period-images/benin-pineapples-2026-03-18.jpg": "77235c87e1de7f084324f5f9def6dd1284fb14131c0904d08ce1f736fd2ca4ab",
+    "/period-images/bayern-atalanta-2026-03-18.jpg": "58685d76437635b88d5e349bbec874e460ea4a1cd02b0232efcc7544bc071260",
+    "/period-images/seoul-gwanghwamun-prep-2026-03-19.jpg": "8c36ae5f9fda1dabff5f1dd984f687f28b6d7a5c63ba1ebdd9f0cbfe34296085",
+    "/period-images/bts-gwanghwamun-2026-03-21.jpg": "17911834011aa37e48b56d5cb464664edb47da1afaea5a751a6dac1458e87ba5",
+    "/period-images/china-development-forum-2026-03-22.jpg": "8f10ccb5ee790ede95e0c4c7b3e477a6db1b753ff31173cb7bfefda3e612b372",
+    "/period-images/yangshuo-folk-show-2026-03-22.jpg": "c301f2011a01d3c117c6f66dd929a548b8b14722bbdffc46b48cc926a7b2936f",
+    "/period-images/lebanon-sidon-2026-03-17.jpg": "bd12e77f3f12950f80f4f3a4576f1b4933853cd2bf3b3988ec98502706048103",
+    "/period-images/womens-asian-cup-2026-03-17.jpg": "291b002c683c345152fc62c0987aa0463708a3e659d2bf33e0524b9bc4fbfbde",
+    "/period-images/darvaza-crater-2026-03-19.jpg": "20002e167ffefe95c602e4cc196c25d5c898f2f6388820c3390682d3e77729f7",
+    "/period-images/shanghai-cruise-2026-03-20.jpg": "44bb0ec5e4bb540b05b7fbf7779cf287c6c11edd2f4186e0325ddb23b2cdb050",
+    "/period-images/venus-moon-2026-03-20.jpg": "95714ed356542335551a2cc703f3625844b8bf571ddb2ab17f11e042618a01bc",
+    "/period-images/shannan-spring-farming-2026-03-16.jpg": "ae4f0adb1c1f53dba543f34830d730a015800cfbac55d62a13caaed67179bbac",
+    "/period-images/ningbo-cherry-visitors-2026-03-16.jpg": "4ff656c1fbf2b9999bdb0416d2d6bc931df8c2f9cf4819a39379446a360cd5bb",
+    "/period-images/colombo-fuel-queue-2026-03-17.jpg": "95b4a7848087b250fded4bd2cf66825bf27f73e57d7ce61334a049bb55dfe8c7",
+    "/period-images/sanxingdui-spain-2026-03-17.jpg": "a4fa62f40d3c5bc885baa4a966a6242b90105536175b9031945b3dd558cc8bc1",
+    "/period-images/tongi-homebound-train-2026-03-18.jpg": "25f281de49890e02352c8949b9413bf5475bb877bf8afdb02353c4ee39eb6946",
+    "/period-images/nairobi-taijiquan-2026-03-18.jpg": "c93606413ac70af81e7cfcd5764263eef98ca139d088323636eb93522278604d",
+    "/period-images/kunming-track-workers-2026-03-18.jpg": "c775d0382db0419623857ad86d81a8afdc43afeac28c5e6c2b7f846877ae26e2",
+    "/period-images/beijing-city-wall-dusk-2026-03-19.jpg": "3344ea1ba7d5064c1b15f35f6e05a71c7c4bf0c7820a3dfff4999a66d9754a7a",
+    "/period-images/bangkok-parliament-2026-03-19.jpg": "1c287e9381db968e83face75782c5fbfe90e7eabe5c8584fbe7502ba9423f0db",
+    "/period-images/wenxian-taijiquan-day-2026-03-21.jpg": "3cabad34c9ed2e3ab4c466f0e92f5fae5c0950402345f128a1c31cca9e02bd9e",
+    "/period-images/guizhou-child-swing-2026-03-21.jpg": "3b15dcb5720d6c9b8b5d813b69e6075574d7802643ed5f98e15fa8b0ec742e48",
+    "/period-images/colombo-eid-prayers-2026-03-21.jpg": "04799b86ad7ff209ec50e94bbd62aef5beacf226072539619b197d3212938ea0",
+    "/period-images/shamakhi-nowruz-bonfire-2026-03-21.jpg": "d453e52eda14332143b197e63dec7b09bc91885dfa6e886fa1b830bb07c78cb2",
+    "/period-images/bogota-celac-summit-2026-03-21.jpg": "42411cd95887c6ae7c56f39d73369623e37cc9452cfd88df02ad3f63bf8967c2",
+    "/period-images/johannesburg-human-rights-2026-03-21.jpg": "95dd55ee10a43135ca1b8ca6dd934a47a463dda396a3bc80b08992beeb3ea5b1",
+    "/period-images/london-antiwar-protest-2026-03-21.jpg": "5ee214fb791ca990315c854667d7253db3a9affab05f06409d185a0b639f374a",
+    "/period-images/canberra-balloon-festival-2026-03-22.jpg": "5c8fac8b343a1d857e28a8bc0f047c7181b73ed4f0ad8015fee41e1fa33857b3",
+    "/period-images/rome-marathon-start-2026-03-22.jpg": "03b04607c727922b17c016ac5d15cd6c17623a35218a335402b3fadd0ae99814",
+    "/period-images/harbin-songhua-ducks-2026-03-22.jpg": "8601dac5887484e2f70e161f06dd77505606df37b980c8da6b7657b811b38085",
+    "/period-images/arad-emergency-response-2026-03-22.jpg": "fe212b47540b03557851a0fa32f3a52561cd694314ca1c667b067c635dd7cddd",
+    "/media/ocean-walk-mobile.webp": "9db77432dea4b6db745104d4d2fcab8f345c967e55d01356c727cb1550e4a373",
+    "/media/ocean-walk-4k.webp": "9500837904208d4e20dac39d0ea6d5912b1e09fc9ab30417aac2c7efab0ae99d"
+  }
+}

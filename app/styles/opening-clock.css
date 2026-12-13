@@ -9,7 +9,7 @@
   background: #080c18;
   color: var(--archive-color-paper-light);
   opacity: 1;
-  transition: opacity 1s cubic-bezier(0.22, 0.8, 0.26, 1);
+  transition: opacity .42s cubic-bezier(0.22, 0.8, 0.26, 1);
 }
 .startup-screen.is-leaving {
   opacity: 0;
@@ -77,7 +77,7 @@
   opacity: 0.92;
   transform: rotate(-4deg) scale(1);
   will-change: transform, opacity;
-  animation: startup-clock-open 3.2s cubic-bezier(0.18, 0.8, 0.2, 1) both;
+  animation: startup-clock-open .74s cubic-bezier(0.18, 0.8, 0.2, 1) both;
 }
 .startup-clock-ring {
   position: absolute;

@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
+import { coverSources } from "./app/reader-images";
 import { TITLE_TRANSLATIONS } from "./app/data/title-translations";
 import { releaseManifestPlugin } from "./build/release-manifest";
 
@@ -35,7 +36,21 @@ import { releaseIdentity } from "./build/release-files";
 const assetRelease = releaseIdentity(import.meta.dirname).sourceHash.slice(0, 10);
 
 export default defineConfig({
-  plugins: [react(), archiveData(), releaseManifestPlugin("global")],
+  plugins: [
+    react(), archiveData(), releaseManifestPlugin("global"),
+    {
+      name: "preload-reader-cover",
+      transformIndexHtml(_html, { filename }) {
+        if (filename !== resolve(import.meta.dirname, "index.html")) return;
+        return coverSources.map(({ media, srcSet, sizes }) => ({
+          tag: "link",
+          attrs: { rel: "preload", as: "image", media, imagesrcset: srcSet, imagesizes: sizes, fetchpriority: "high" },
+          // Evaluate the media queries only after the viewport meta tag.
+          injectTo: "head" as const,
+        }));
+      },
+    },
+  ],
   build: {
     outDir: "dist",
     emptyOutDir: true,

@@ -33,22 +33,32 @@ function timeGestureLabel(gesture: TimeGesture, text: Record<string, string>) {
   return text[TIME_GESTURE_COPY[gesture]] || text.timeGestureEncounter;
 }
 export function useReaderClock(reducedMotion: boolean) {
-  const [startupPhase, setStartupPhase] = useState<StartupPhase>("show");
+  const [startupPhase, setStartupPhase] = useState<StartupPhase>(() =>
+    reducedMotion || typeof window === "undefined" || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "done" : "show",
+  );
   const [timeGesture, setTimeGesture] = useState<TimeEcho | null>(null);
   const timeGestureTimer = useRef<number | null>(null);
   useEffect(() => {
+    // One-way transitions. A preference change cannot restart the introduction.
+    if (startupPhase === "done") return;
     if (reducedMotion) {
       setStartupPhase("done");
       return;
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const leaveTimer = window.setTimeout(() => setStartupPhase("leaving"), reduced ? 420 : 1600);
-    const finishTimer = window.setTimeout(() => setStartupPhase("done"), reduced ? 720 : 2600);
+    const finish = () => setStartupPhase("done");
+    const events = new AbortController();
+    for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+      window.addEventListener(type, finish, { passive: true, signal: events.signal });
+    }
+    const timer = startupPhase === "show"
+      ? window.setTimeout(() => setStartupPhase("leaving"), 360)
+      : window.setTimeout(finish, 420);
     return () => {
-      window.clearTimeout(leaveTimer);
-      window.clearTimeout(finishTimer);
+      events.abort();
+      window.clearTimeout(timer);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, startupPhase]);
   const triggerTimeGesture = useCallback(
     (gesture: TimeGesture) => {
       if (reducedMotion) return;

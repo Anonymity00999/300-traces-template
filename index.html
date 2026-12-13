@@ -20,7 +20,15 @@
     <meta name="twitter:image" content="/media/300-traces-share.jpg" />
     <style>
       html, body { margin: 0; background: #080c18; }
-      .boot-fallback { min-height: 100svh; background: #080c18; }
+      .boot-fallback { min-height: 100svh; background: #080c18; display: grid; place-items: center; }
+      .boot-fallback::before {
+        content: ""; width: 46px; aspect-ratio: 1; border: 1px solid #bac7cb65; border-radius: 50%;
+        background: linear-gradient(#c9d4d5, #c9d4d5) center 26% / 1px 32% no-repeat;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .boot-fallback::before { animation: arrive 4s linear infinite; }
+        @keyframes arrive { to { transform: rotate(360deg); } }
+      }
     </style>
   </head>
   <body>
