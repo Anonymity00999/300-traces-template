@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { defaultPageCopy } from "./page-copy";
 import { AccessibilityControls } from "./accessibility";
 import { initialReaderLocale } from "./reader-labels";
 import { LOCALE_KEY, localRead, localWrite } from "./reader-storage";
@@ -9,7 +10,13 @@ type InstructionEntry = { id: string; instruction: string; instructionEn?: strin
 
 const STORAGE_KEY = "300-traces-instruction-library-v1";
 const SEED_ENTRIES: InstructionEntry[] = [
-  { id: "zhihu-march-week-mention", instruction: "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。", instructionEn: "On Zhihu, tag someone you associate with the week of 16–22 March.", createdAt: "2026-03-16T00:00:00.000Z", fixed: true },
+  {
+    id: "zhihu-march-week-mention",
+    instruction: defaultPageCopy("zh").filmInvitation,
+    instructionEn: defaultPageCopy("en").filmInvitation,
+    createdAt: "2026-03-16T00:00:00.000Z",
+    fixed: true,
+  },
 ];
 const copy = {
   zh: {
@@ -46,7 +53,11 @@ function newId() {
 }
 
 function saveEntries(entries: InstructionEntry[]) {
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); return true; } catch { return false; }
+  try {
+    // The current invitation comes from the site, not the reader’s saved notes.
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter(entry => !entry.fixed)));
+    return true;
+  } catch { return false; }
 }
 
 export function InstructionLibrary() {

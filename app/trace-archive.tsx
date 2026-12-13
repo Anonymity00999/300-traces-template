@@ -177,6 +177,7 @@ export function TraceArchive() {
   });
   const openedScratchFilm = revealedScratchFilm(readSet, readingTime, scratchResetAt);
   const [showContribution, setShowContribution] = useState(false);
+  const [downloadRequest, setDownloadRequest] = useState(0);
   const labels = { locale, t };
 
   if (!allTraces.length)
@@ -222,6 +223,7 @@ export function TraceArchive() {
         }
       >
         <ReaderHeader
+          openDownloads={() => setDownloadRequest(n => n + 1)}
           {...labels}
           {...feedback}
           {...{
@@ -302,6 +304,7 @@ export function TraceArchive() {
             />
 
             <SecondarySection
+              downloadRequest={downloadRequest}
               {...labels}
               filmUrl={film.sourceUrl}
               {...{

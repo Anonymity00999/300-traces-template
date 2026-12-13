@@ -16,6 +16,7 @@ type HeaderProps = {
   restorePass: (key: string) => Promise<boolean>;
   cancelRestore: () => void;
   ensurePass: () => Promise<boolean>;
+  openDownloads: () => void;
   deliveryStatus?: "queued" | "sent" | "failed";
   showContribution: boolean;
   setShowContribution: (open: boolean) => void;
@@ -33,6 +34,7 @@ export function ReaderHeader({
   restorePass,
   cancelRestore,
   ensurePass,
+  openDownloads,
   deliveryStatus,
   feedbackTriggerRef,
   openFeedback,
@@ -272,12 +274,27 @@ export function ReaderHeader({
             role="dialog"
             aria-modal="true"
             aria-labelledby="passport-title"
+            aria-describedby="passport-retention"
           >
             <button className="dialog-close" onClick={closePassport} type="button" aria-label={t.dialogClose}>
               ×
             </button>
             <h2 id="passport-title">{t.passportTitle}</h2>
             <p>{t.passportIntro}</p>
+            <small className="passport-retention" id="passport-retention">
+              {t.passportRetention}
+              <button
+                type="button"
+                className="passport-backup"
+                onClick={() => {
+                  closePassport();
+                  openDownloads();
+                }}
+              >
+                {t.passportBackup}
+              </button>
+              {zh ? "。" : "."}
+            </small>
             <code>{passport}</code>
             <button
               className="read-button"
@@ -379,12 +396,8 @@ export function ReaderHeader({
             >
               ×
             </button>
-            <p className="eyebrow">{locale === "zh" ? "指令" : "INSTRUCTION"}</p>
-            <h2 id="instruction-title">
-              {locale === "zh"
-                ? "在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人。"
-                : "On Zhihu, tag someone you associate with the week of 16–22 March."}
-            </h2>
+            <h2 id="instruction-title">{zh ? "指令" : "Instruction"}</h2>
+            <p className="film-invitation">{t.filmInvitation}</p>
             <a className="quiet-dialog-button" href="/instruction-library">
               {locale === "zh" ? "前往指令库" : "Open the instruction library"}
             </a>

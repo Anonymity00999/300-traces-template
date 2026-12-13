@@ -337,6 +337,16 @@ try {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await page.evaluate(() => scrollY), 0, "Manual scrolling must take priority over the news link");
     console.log("PASS direct link to daily news");
+    for (let i = 0; i < 2; i++) {
+      await page.locator(".reader-tools > summary").click();
+      await page.getByRole("button", { name: "阅读凭证", exact: true }).click();
+      await page.locator(".passport-backup").press("Enter");
+      await page.waitForFunction(() => document.activeElement?.id === "participant-export-format");
+      assert.equal(await page.locator("#participant-export-format option:enabled").count(), 5);
+      assert.equal(await page.locator(".reader-tools-panel").isVisible(), false);
+      assert.equal(await page.locator(".passport-dialog").count(), 0);
+    }
+    console.log("PASS reading pass to five download formats");
   } finally {
     await context.unrouteAll({ behavior: "wait" });
     await context.close();

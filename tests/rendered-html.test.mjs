@@ -71,6 +71,8 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起保存一年/ : /in the cloud for one year after your last sync/);
     assert.match(t.progressScope, zh ? /尽早下载备份/ : /downloading a copy as soon as you can/);
     assert.doesNotMatch(t.progressScope, /计划|尚未生效|plan to|in effect yet/i);
+    assert.match(t.passportRetention, zh ? /最后一次同步.*约一年.*超过一年.*无法保证.*意外丢失/ : /about a year after your last sync.*can’t guarantee.*unexpected loss/);
+    assert.match(t.passportBackup, zh ? /尽早下载备份/ : /download a copy as soon as you can/);
     assert.match(t.passportIntro, zh ? /清除浏览器数据.*未同步/ : /clear your browser data.*hasn’t synced/);
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
     if (zh) {
@@ -86,7 +88,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
 test("old settings cannot reintroduce editorial notes or replace delivery and sync states", async () => {
   const { settings } = JSON.parse(await source("app/data/public-snapshot.json"));
   const removed = ["status", "note", "periodImageNote", "periodEventsNote", "qrIntro", "translationNote", "mediaFallback", "receivedTitle", "linksIntro"];
-  const protectedKeys = ["device", "passportIntro", "queued", "queuedTitle", "sent", "cloudWaiting", "cloudSynced", "periodImageTitle", "personalExported", "mediaUnavailable", "secondaryIntro", "participationIntro"];
+  const protectedKeys = ["device", "passportIntro", "passportRetention", "passportBackup", "filmInvitation", "queued", "queuedTitle", "sent", "cloudWaiting", "cloudSynced", "periodImageTitle", "personalExported", "mediaUnavailable", "secondaryIntro", "participationIntro"];
   const stale = Object.fromEntries([...removed, ...protectedKeys].map(k => [k, "old workflow"]));
   for (const locale of ["zh", "en"]) {
     const t = resolvePageCopy(locale, { ...settings[locale], ...stale });
@@ -259,7 +261,7 @@ test("the runtime has one provider-neutral API boundary and non-blocking media s
   assert.match(mainlandEntry, /wechat-first|media-v1/);
 });
 
-test("the instruction library is local-only and reachable beside the language switch", async () => {
+test("the local instruction library and the menu share the same invitation", async () => {
   const page = await source("app/reader-header.tsx");
   const library = await source("app/instruction-library.tsx");
   const route = await source("app/instruction-library/page.tsx");
@@ -267,8 +269,11 @@ test("the instruction library is local-only and reachable beside the language sw
 
   assert.match(page, /href=\"\/instruction-library\"/);
   assert.match(library, /300-traces-instruction-library-v1/);
-  assert.match(library, /在知乎 @ 一位和你的 3 月 16 日—3 月 22 日有关的人/);
-  assert.match(library, /On Zhihu, tag someone you associate with the week of 16–22 March/);
+  assert.match(page, /t\.filmInvitation/);
+  assert.match(library, /defaultPageCopy\("zh"\)\.filmInvitation/);
+  assert.match(library, /defaultPageCopy\("en"\)\.filmInvitation/);
+  assert.match(resolvePageCopy("zh").filmInvitation, /本文评论区 @ 一位与三月份有关的村友.*异地.同城.*共同观影.*同意邀请.*两位村友都将获得电影票一张/);
+  assert.match(resolvePageCopy("en").filmInvitation, /comments on this post.*sooon village.*March.*same city or far apart.*say yes.*each get a cinema ticket/);
   assert.doesNotMatch(library, /项目工作台|Project workspace|score/);
   assert.match(library, /localStorage/);
   assert.match(library, /添加指令/);

@@ -360,6 +360,44 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water :is(.passport-dialog,.qr-dialog),.held-water-dialog .feedback-dialog { border:1px solid #b2b3b0; border-radius:10px; padding:40px; background:linear-gradient(120deg,#efefed,#f6f6f4 65%,#e4e4e2); box-shadow:inset 0 2px #ffffffa6,inset 0 -4px #afb1ad59,0 28px 100px #282a2a40; }
 .held-water :is(.passport-dialog,.qr-dialog) h2,.held-water-dialog .feedback-dialog h2 { font-family:var(--held-sans); font-size:32px; line-height:1.5; letter-spacing:0; }
 .held-water-dialog :is(input,textarea),.held-water :is(.passport-dialog,.qr-dialog) input { min-height:44px; padding:12px; border:1px solid #b6b7b4; border-radius:2px; background:#fbfaf9bf; color:var(--ink); font:16px/1.7 var(--held-sans); }
+/* Keep menu focus available on return without showing it behind a modal. */
+.held-water .site-header[inert] .reader-tools-panel { visibility: hidden; }
+.held-water .passport-retention {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font: 400 max(14px, var(--reading-small-size, 0.875rem))/1.7 var(--held-sans);
+  text-wrap: pretty;
+}
+@media (max-width: 480px) {
+  .held-water:lang(zh) .passport-retention { max-width: 18em; }
+}
+.held-water .passport-backup {
+  padding: 0;
+  border: 0;
+  color: #285552;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.held-water .instruction-dialog .quiet-dialog-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 8px 0 0;
+  font-size: max(14px, var(--reading-small-size, 0.875rem));
+  color: #285552;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.held-water .instruction-dialog .film-invitation {
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
 .held-water-dialog .reference-form { gap:24px; }
 .held-water-dialog .reference-form label { font:12px/1.5 var(--held-sans); color:var(--muted); gap:10px; }
 .held-water-dialog .feedback-rating { gap:14px; }

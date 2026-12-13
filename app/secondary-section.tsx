@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RelatedLink } from "./data/site-settings";
 import type { CopyLocale } from "./page-copy";
 import { exportFormats, type ExportFormat } from "./participant-data";
@@ -8,6 +8,7 @@ import { traceSourceLabel } from "./reader-labels";
 
 type SecondaryProps = ReaderExportInput & {
   order: number;
+  downloadRequest?: number;
   triggerTimeGesture: (gesture: TimeGesture) => void;
   markContentRead: (kind: "link", id: string) => void;
 };
@@ -181,7 +182,20 @@ const formatLabels: Record<ExportFormat, Record<CopyLocale, string>> = {
 
 export function SecondarySection(props: SecondaryProps) {
   const { t, order, triggerTimeGesture, locale } = props;
-  const [open, setOpen] = useState(false);
+  const { downloadRequest = 0 } = props;
+  const [panel, setPanel] = useState({ open: false, request: 0 });
+  // A new request opens the panel even when the last manual action closed it.
+  const open = panel.open || panel.request !== downloadRequest;
+  const picker = useRef<HTMLSelectElement>(null);
+  // Wait for the pass dialog to release focus before showing the format picker.
+  useEffect(() => {
+    if (!downloadRequest) return;
+    const frame = requestAnimationFrame(() => {
+      picker.current?.focus({ preventScroll: true });
+      picker.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [downloadRequest]);
   const [format, setFormat] = useState<ExportFormat | "">("");
   const [exportStatus, setExportStatus] = useState<"idle" | "pending" | "started" | "partial" | "failed">(
     "idle",
@@ -216,7 +230,7 @@ export function SecondarySection(props: SecondaryProps) {
           aria-controls="secondary-panel"
           onClick={() => {
             if (!pending) setExportStatus("idle");
-            setOpen((value) => !value);
+            setPanel({ open: !open, request: downloadRequest });
             triggerTimeGesture("encounter");
           }}
         >
@@ -238,6 +252,7 @@ export function SecondarySection(props: SecondaryProps) {
               <div className="participant-export-actions">
                 <select
                   id="participant-export-format"
+                  ref={picker}
                   aria-label={prompt}
                   value={format}
                   required

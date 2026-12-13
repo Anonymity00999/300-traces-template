@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T14:42:40.859320+00:00",
+  "preparedAt": "2026-12-13T17:02:31.297238+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T14:42:40.859320+00:00",
+    "checkedAt": "2026-12-13T17:02:31.297238+00:00",
     "tests": 124,
     "browserWidths": [
       320,
@@ -63,7 +63,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-ab0480121b73",
+    "releaseId": "global-0040f1ff729a",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -87,7 +87,8 @@
     "filmLoading": "Both film players show the loading message in the frame. Preserve custom settings and remove the status on ready, close or failure.",
     "entryAndScrolling": "Default to Chinese on a first visit, retain explicitly selected English, and keep the whole header visible on return from reading. Ended Vimeo playback releases the full-screen dialog. Pause keeps it open.",
     "readingHistoryRetention": "Cloud history is kept for one year from the last sync. Recommend an early download. No automatic deletion or changes to existing records.",
-    "weekNews": "22 dated events from 16 to 22 March. Superseded entries remain available to their readers on export."
+    "weekNews": "22 dated events from 16 to 22 March. Superseded entries remain available to their readers on export.",
+    "passAndInvitation": "Reading pass reminder opens the five-format selector. The bilingual menu invitation and pinned library entry share the same copy. The reading data and user-created instructions are unchanged."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

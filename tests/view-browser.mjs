@@ -377,6 +377,14 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       if (i === 4) await dialog.locator("img").evaluate((img) => img.decode());
       await capture("dialog" + i, '[role="dialog"]');
       snapshots["dialogNames" + i] = await dialog.ariaSnapshot();
+      if (checkCurrent && i === 1) {
+        const copy = defaultPageCopy(locale);
+        const reminder = dialog.locator("#passport-retention");
+        assert.equal(await reminder.textContent(), copy.passportRetention + copy.passportBackup + (zh ? "。" : "."));
+        assert.ok(await reminder.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
+      if (checkCurrent && i === 2)
+        assert.equal(await dialog.locator(".film-invitation").innerText(), defaultPageCopy(locale).filmInvitation);
       if (i === 2) assert.equal(await dialog.getByRole("link").getAttribute("href"), "/instruction-library");
       if (i === 3) {
         assert.equal(await dialog.getByRole("combobox").inputValue(), "2026-03-22");
