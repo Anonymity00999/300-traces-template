@@ -1,4 +1,4 @@
-/* Original beach still. Preserve the horizon across screen sizes. */
+/* The figure enters from the left. Both crops come from the same film frame. */
 .media-entrance {
   position: relative;
   isolation: isolate;
@@ -6,14 +6,14 @@
   width: 100vw;
   transform: translateX(-50%);
   overflow: hidden;
-  background-image: url("/media/ocean-video-still-background.jpg");
+  background-image: url("/media/ocean-walk-4k.webp");
   background-size: cover;
-  background-position: center 68%;
+  background-position: 3% 59%;
 }
 @media (max-width: 580px) {
-  .media-entrance[data-cover="true"] {
-    background-size: auto 185%;
-    background-position: center 70%;
+  .media-entrance {
+    background-image: url("/media/ocean-walk-mobile.webp");
+    background-position: left 58%;
   }
 }
 .intro-block { max-width: none; }

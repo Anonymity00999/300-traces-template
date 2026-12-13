@@ -160,7 +160,7 @@
   gap: 36px;
   min-height: clamp(490px, min(78svh, 58vw), 920px);
   padding: clamp(48px, 9svh, 100px) var(--film-edge) 40px;
-  background-color: #6b6d6c44;
+  background-color: #6b6d6c22;
   background-blend-mode: multiply;
 }
 .held-water .media-entrance[data-cover="true"]::before {
@@ -171,8 +171,8 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    #e3e8e744,
-    #2325251a 45%,
+    #e3e8e721,
+    #23252506 49%,
     #19262b9e 87%,
     #19262bbf
   );

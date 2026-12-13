@@ -39,7 +39,7 @@ async function isolate(context, origin, locale) {
   });
 }
 
-async function checkFilmCover(page, zh) {
+async function checkFilmCover(page, zh, checkCurrent) {
   const name = zh ? "为三月的第三个星期作见证" : "Bearing witness to the third week of March";
   const cover = page.getByRole("region", { name, exact: true });
   const title = cover.getByRole("heading", { level: 1, name, exact: true });
@@ -75,7 +75,21 @@ async function checkFilmCover(page, zh) {
       bottomGap: bounds.bottom - frame.getBoundingClientRect().bottom - parseFloat(css.paddingBottom),
     };
   });
-  assert.match(layout.image, /\/media\/ocean-video-still-background\.jpg/);
+  if (checkCurrent) {
+    const narrow = page.viewportSize().width <= 580;
+    const image = narrow ? "ocean-walk-mobile.webp" : "ocean-walk-4k.webp";
+    assert.ok(layout.image.includes("/media/" + image));
+    const crop = await cover.evaluate(async (el) => {
+      const css = getComputedStyle(el);
+      const frame = new Image();
+      frame.src = css.backgroundImage.slice(5, -2);
+      await frame.decode();
+      // The production CSS minifier can serialize a left-aligned 0% as 0px.
+      const x = parseFloat(css.backgroundPositionX) === 0 ? "left" : css.backgroundPositionX;
+      return [frame.naturalWidth, frame.naturalHeight, css.backgroundSize, x];
+    });
+    assert.deepEqual(crop, [narrow ? 2080 : 3840, 2160, "cover", narrow ? "left" : "3%"]);
+  }
   assert.ok(layout.onlyPlayer, "The title must not leave an empty row on the sea");
   assert.ok(Math.abs(layout.bottomGap) <= 1, "Playback controls stay at the bottom of the cover");
   const skip = page.getByRole("link", { name: zh ? "跳至主片" : "Skip to film", exact: true });
@@ -191,7 +205,7 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     await capture("tools", ".reader-tools-panel");
     await panel.locator("button").first().press("Escape");
     assert.ok(await toggle.evaluate((e) => e === document.activeElement && !e.parentElement.open));
-    await checkFilmCover(page, zh);
+    await checkFilmCover(page, zh, checkCurrent);
     const jump = page.locator(".film-reading-link");
     assert.ok(await jump.isVisible());
     await jump.press("Enter");

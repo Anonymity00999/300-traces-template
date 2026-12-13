@@ -50,9 +50,12 @@ test("CSS entry includes each module once and resolves all archive design tokens
 });
 
 test("the full-width film has a local background and one uncropped photograph is shown at a time", () => {
-  const image = "/media/ocean-video-still-background.jpg";
-  assert.ok(value(".media-entrance", "background-image").includes(image));
-  assert.ok(statSync(new URL("../public" + image, import.meta.url)).size > 0);
+  for (const [query, file] of [["", "4k"], ["(max-width:580px)", "mobile"]]) {
+    const image = "/media/ocean-walk-" + file + ".webp";
+    assert.ok(value(".media-entrance", "background-image", query).includes(image));
+    assert.ok(statSync(new URL("../public" + image, import.meta.url)).size > 0);
+  }
+  assert.equal(value(".media-entrance", "background-size"), "cover");
   assert.equal(value(".media-entrance", "width"), "100vw");
   assert.equal(value(".period-image-stack > img", "display"), "none");
   assert.equal(value(".period-image-stack > .period-image-primary", "display"), "block");

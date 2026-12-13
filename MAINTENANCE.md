@@ -44,6 +44,12 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 
 两条主片线路齐备时，中文默认打开哔哩哔哩，英文默认使用 Vimeo。分别测试切换、哔哩哔哩外链和 Vimeo 嵌入播放。若剪辑或时长变化，连同 [播放器](app/film-player.tsx)、[同步逻辑](app/film-logic.ts)、[描述时间轴](app/data/film-description.ts)、[字幕与文字稿](public/accessibility/transcripts/) 和 [双语描述音轨](public/accessibility/film-description/) 一起更新，核对片头、拖动后和片尾是否同步。
 
+## 首页海面封面
+
+两种尺寸取自主片同一帧，时间码为 `00:01:19:20`（30 帧/秒，从第 0 帧计）。[桌面图](public/media/ocean-walk-4k.webp) 使用完整 3840 × 2160 帧。[手机图](public/media/ocean-walk-mobile.webp) 自横坐标 50 起保留 2080 × 2160 像素。两者都用 WebP 编码。旧版空海面和分享封面另行保留。
+
+在 [封面样式](app/styles/film-and-photographs.css) 调整取景。580 像素及以下使用手机图，左侧对齐。换图后核对窄屏、宽屏和横屏，保留最左侧刚入画的身影与下沿控件。文件名变化时同步更新素材清单与封面测试。
+
 ## 修改中英文文字
 
 - 常用界面文字在 [page-copy.ts](app/page-copy.ts)。找不到时按原句搜索 `app/`。若刷新后又出现旧文案，查 `editableKeys`、[公开快照](app/data/public-snapshot.json) 的 `settings` 和 [设置加载逻辑](app/use-archive-data.ts) 中的 `/api/site-settings`。
