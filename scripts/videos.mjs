@@ -5,19 +5,27 @@ const data = join(import.meta.dirname, "..", "app", "data");
 const main = "film-entrance.ts";
 const extras = "scratch-films.ts";
 
+function scratchSlot(id, field) {
+  return new RegExp(String.raw`^\s*\{\s*id:\s*"film-${id}",[^{}]*?\b${field}:\s*"([^"\r\n]*)"(?=\s*[,}])`, "dgm");
+}
+
 // Only edit the URL literal, and stop if an expected slot is missing or ambiguous.
 const slots = [
   ["--vimeo", "主片 Vimeo", main, /^\s*export const MAIN_VIMEO_URL\s*=\s*"([^"\r\n]*)"\s*;/dgm],
   ["--main", "主片 B站", main, /^\s*export const MAIN_BILIBILI_URL\s*=\s*"([^"\r\n]*)"\s*;/dgm],
-  ["--one", "彩蛋一", extras, /^\s*\{\s*id:\s*"film-one",[^{}]*?\burl:\s*"([^"\r\n]*)"\s*,?\s*\}/dgm],
-  ["--two", "彩蛋二", extras, /^\s*\{\s*id:\s*"film-two",[^{}]*?\burl:\s*"([^"\r\n]*)"\s*,?\s*\}/dgm],
+  ["--one", "彩蛋一 B站", extras, scratchSlot("one", "url")],
+  ["--one-vimeo", "彩蛋一 Vimeo", extras, scratchSlot("one", "vimeoUrl")],
+  ["--two", "彩蛋二 B站", extras, scratchSlot("two", "url")],
+  ["--two-vimeo", "彩蛋二 Vimeo", extras, scratchSlot("two", "vimeoUrl")],
 ];
 
 function videoUrl(flag, value) {
-  if (flag === "--vimeo") {
+  if (flag.endsWith("-vimeo")) {
+    // Only the optional Vimeo sources can be cleared with an explicit empty argument.
+    if (flag !== "--vimeo" && value === "") return "";
     const id = /^https:\/\/vimeo\.com\/([1-9]\d*)\/?$/.exec(value)?.[1];
     if (id) return `https://vimeo.com/${id}`;
-    throw new Error("--vimeo 只接受 https://vimeo.com/数字，不含其他参数。");
+    throw new Error(flag + " 只接受 https://vimeo.com/数字，不含其他参数。");
   }
   // Multiple parts can share one BV number. Only the public part selector is kept.
   const match = /^(?:(?:https:\/\/(?:www\.)?|www\.)bilibili\.com\/video\/)?(BV[A-Za-z0-9]{10})\/?(?:\?p=([1-9]\d{0,4}))?$/.exec(value);
@@ -36,7 +44,7 @@ function parse(args) {
     } else if (slots.some(([key]) => key === flag) && !changes.has(flag)) {
       changes.set(flag, videoUrl(flag, args[++i]));
     } else {
-      throw new Error("仅支持 --vimeo、--main、--one、--two 和 --dry-run，每项最多一次。");
+      throw new Error("仅支持 " + [...slots.map(([key]) => key), "--dry-run"].join("、") + "，每项最多一次。");
     }
   }
   return { changes, preview };

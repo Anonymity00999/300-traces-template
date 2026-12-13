@@ -31,6 +31,12 @@
 | `--vimeo` | 同一主片的 Vimeo 视频页 | 同文件的 `MAIN_VIMEO_URL` |
 | `--one` | 彩蛋一《蓝调时刻纯享》 | [scratch-films.ts](app/data/scratch-films.ts) 的 `film-one` |
 | `--two` | 彩蛋二《在海边哼歌》 | 同文件的 `film-two` |
+| `--one-vimeo` | 彩蛋一的 Vimeo 视频页 | `film-one.vimeoUrl` |
+| `--two-vimeo` | 彩蛋二的 Vimeo 视频页 | `film-two.vimeoUrl` |
+
+彩蛋揭晓后，中文优先使用哔哩哔哩，英文优先使用 Vimeo。两边都配置后可切换平台，足迹导出按界面语言选取首选链接。Vimeo 地址留空时继续使用原分集。仅接受数字编号的公开地址，先核对时长和实际播放，再更新链接。
+
+摘录英译保存在 [excerpt-translations.ts](app/data/excerpt-translations.ts)，用原帖的 `sourceId` 对应中文。若换了摘录正文，也要复核译文。没有正文的「想法」不补译。保留中文原文时显式填 `null`，避免浏览器覆盖。
 
 只传需要改的选项。把下例引号中的文字换成实际地址，先预览。核对无误后去掉 `--dry-run` 再运行一次，随后重新列出入口并核对文件差异。没有正式链接的入口保持空白。彩蛋 ID 关联已有阅读记录，避免互换或改名。
 

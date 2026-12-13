@@ -3,7 +3,7 @@ import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
 import { RETIRED_EVENTS } from "./data/retired-events";
 import type { RelatedLink } from "./data/site-settings";
-import { openedScratchFilms } from "./data/scratch-films";
+import { openedScratchFilms, scratchFilmSources } from "./data/scratch-films";
 import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
@@ -150,7 +150,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
       id: scratch.id,
       titleZh: scratch.titleZh,
       titleEn: scratch.titleEn,
-      sourceUrl: absolute(scratch.url),
+      sourceUrl: absolute(scratchFilmSources(scratch, input.locale)[0]?.sourceUrl),
     })),
   ];
 }

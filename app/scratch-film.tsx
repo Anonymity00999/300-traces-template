@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { SCRATCH_FILMS, SCRATCH_FILMS_ENABLED, type ScratchFilm } from "./data/scratch-films";
+import { SCRATCH_FILMS, SCRATCH_FILMS_ENABLED, scratchFilmSources, type ScratchFilm } from "./data/scratch-films";
 import "./scratch-film.css";
-import { safeBilibiliVideoUrl } from "./media";
 import { MediaTextAlternative } from "./media-accessibility";
 import { createScratchSurface, position, type Point } from "./scratch-surface";
 
@@ -66,7 +65,7 @@ export function ScratchFilmEntrance({
       {revealedFilm ? (
         <>
           <div className="scratch-film-stage is-revealed">
-            <RevealedFilm key={revealedFilm.id} film={revealedFilm} zh={zh} />
+            <RevealedFilm key={`${revealedFilm.id}-${locale}`} film={revealedFilm} locale={locale} />
           </div>
           <div className="scratch-film-actions">{resetButton}</div>
         </>
@@ -299,8 +298,11 @@ function ScratchSurface({
   );
 }
 
-function RevealedFilm({ film, zh }: { film: ScratchFilm; zh: boolean }) {
-  const url = safeBilibiliVideoUrl(film.url);
+function RevealedFilm({ film, locale }: { film: ScratchFilm; locale: "zh" | "en" }) {
+  const zh = locale === "zh";
+  const [preferred, fallback] = scratchFilmSources(film, locale);
+  const [switched, setSwitched] = useState(false);
+  const [current, alternate] = switched && fallback ? [fallback, preferred] : [preferred, fallback];
   const buttonRef = useRef<HTMLButtonElement>(null);
   const region = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -315,18 +317,30 @@ function RevealedFilm({ film, zh }: { film: ScratchFilm; zh: boolean }) {
       aria-label={zh ? film.titleZh : film.titleEn}
     >
       <p>{zh ? film.titleZh : film.titleEn}</p>
-      {url ? (
+      {current ? (
         <button
           type="button"
+          className="scratch-film-watch"
           ref={buttonRef}
-          onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
+          aria-live="polite"
+          onClick={() => window.open(current.sourceUrl, "_blank", "noopener,noreferrer")}
         >
-          {zh ? "穿梭 ↗" : "Watch film ↗"}
+          {zh ? "穿梭" : "Watch film"}
+          {alternate && (zh ? `至${current.platform}` : ` on ${current.platform}`)} ↗
         </button>
       ) : (
         <p role="status">{zh ? "影像暂不可播放。" : "This film is currently unavailable."}</p>
       )}
-      <MediaTextAlternative id={film.id} locale={zh ? "zh" : "en"} />
+      {alternate && (
+        <button
+          type="button"
+          className="scratch-film-switch"
+          onClick={() => setSwitched((value) => !value)}
+        >
+          {zh ? `切换至${alternate.platform}` : `Switch to ${alternate.platform}`}
+        </button>
+      )}
+      <MediaTextAlternative id={film.id} locale={locale} />
     </div>
   );
 }

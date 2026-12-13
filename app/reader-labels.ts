@@ -44,7 +44,7 @@ export function traceDisplayTitle(trace: Trace, locale: Locale, title?: string) 
   const value = (title ?? (locale === "en" ? trace.titleEn || trace.title : trace.title)).trim();
   const placeholder = value === "想法" || value.toLowerCase() === "idea" || !value;
   if (trace.type === "idea" && placeholder && trace.author)
-    return locale === "en" ? `Idea · ${trace.author}` : `想法 · ${trace.author}`;
+    return locale === "en" ? `A thought from ${trace.author}` : `想法 · ${trace.author}`;
   return value;
 }
 

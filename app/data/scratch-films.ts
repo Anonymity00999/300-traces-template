@@ -1,20 +1,46 @@
 import type { OpeningTimes } from "../participant-data";
+import { bilibiliEmbedUrl, filmForLocale } from "../media.ts";
 
 export type ScratchFilm = {
   id: string;
   titleZh: string;
   titleEn: string;
-  // Bilibili pages open only after the surface is revealed.
   kind: "external";
+  // Keep the original Bilibili part URL for existing passes and the maintenance catalogue.
   url: string;
+  vimeoUrl?: string;
 };
 
 // Keep these IDs stable when changing sources so earlier reveals still open the same films.
 export const SCRATCH_FILMS_ENABLED = true;
 export const SCRATCH_FILMS: readonly ScratchFilm[] = [
-  { id: "film-one", titleZh: "蓝调时刻纯享", titleEn: "Blue hour, uninterrupted", kind: "external", url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=2" },
-  { id: "film-two", titleZh: "在海边哼歌 (⁄ ⁄•⁄ω⁄•⁄ ⁄)", titleEn: "Humming by the sea (⁄ ⁄•⁄ω⁄•⁄ ⁄)", kind: "external", url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3" },
+  {
+    id: "film-one",
+    titleZh: "蓝调时刻纯享",
+    titleEn: "Blue hour, uninterrupted",
+    kind: "external",
+    url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=2",
+    vimeoUrl: "",
+  },
+  {
+    id: "film-two",
+    titleZh: "在海边哼歌 (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+    titleEn: "Humming by the sea (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+    kind: "external",
+    url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3",
+    vimeoUrl: "",
+  },
 ];
+
+// The first usable source is also the link saved in the reader’s export.
+export function scratchFilmSources(film: Pick<ScratchFilm, "url" | "vimeoUrl">, locale: "zh" | "en") {
+  const id = /^https:\/\/vimeo\.com\/([1-9]\d*)\/?$/.exec(film.vimeoUrl ?? "")?.[1];
+  const vimeo = id ? `https://vimeo.com/${id}` : "";
+  const bilibili = bilibiliEmbedUrl(film.url) ? film.url : "";
+  const preferred = filmForLocale(locale, vimeo, bilibili);
+  const other = filmForLocale(locale, vimeo, bilibili, preferred.route === "vimeo" ? "bilibili" : "vimeo");
+  return [preferred, other].filter((source) => source.sourceUrl);
+}
 
 export function openedScratchFilms(readIds: ReadonlySet<string>): ScratchFilm[] {
   const opened: ScratchFilm[] = [];

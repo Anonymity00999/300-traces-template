@@ -10,6 +10,7 @@ import {
   type TraceTranslation,
 } from "./reading-logic";
 import { typeLabel, traceDisplayTitle, traceSourceLabel } from "./reader-labels";
+import { EXCERPT_TRANSLATIONS } from "./data/excerpt-translations";
 import { openingLink } from "./opening-link";
 type Filter = "all" | TraceType;
 function formatId(id: number) {
@@ -62,6 +63,7 @@ export function EncounterSection({
       !currentTrace ||
       !hasTraceExcerpt(currentTrace.excerpt) ||
       (currentTrace.titleEn && currentTrace.excerptEn) ||
+      EXCERPT_TRANSLATIONS[currentTrace.sourceId] === null ||
       !window.Translator
     )
       return;

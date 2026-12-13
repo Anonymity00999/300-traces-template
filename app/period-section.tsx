@@ -237,7 +237,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
     <>
       <div className="period-article-heading">
         <div>
-          <h3 className="eyebrow">{zh ? "日期文章" : "Articles by date"}</h3>
+          <h3 className="eyebrow">{zh ? "日期文章" : "Posts by date"}</h3>
         </div>
         <button
           className="draw-button period-article-refresh"
@@ -245,7 +245,7 @@ function Articles({ day, draw, locale, t, onTrace, onRefresh }: ArticlesProps) {
           disabled={!day.traces.length}
           onClick={onRefresh}
         >
-          <span aria-hidden="true">↻</span> {zh ? "遇见另一组文章" : "Shuffle articles"}
+          <span aria-hidden="true">↻</span> {zh ? "遇见另一组文章" : "Show other posts"}
         </button>
       </div>
       {day.traces.length ? (
@@ -372,7 +372,7 @@ export function PeriodSection(props: PeriodProps) {
   if (announcement === "image" && images.current) {
     update = `${zh ? "图片" : "Image"}: ${caption(images.current, locale)}`;
   } else if (announcement === "articles") {
-    update = `${zh ? "文章" : "Articles"}: ${articles.current.map((trace) => traceDisplayTitle(trace, locale)).join("; ")}`;
+    update = `${zh ? "文章" : "Posts"}: ${articles.current.map((trace) => traceDisplayTitle(trace, locale)).join("; ")}`;
   }
 
   return (

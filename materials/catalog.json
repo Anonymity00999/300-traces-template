@@ -176,6 +176,10 @@
     "urls": {
       "film-one": "https://www.bilibili.com/video/BV1zJCyzJErx/?p=2",
       "film-two": "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3"
+    },
+    "vimeoUrls": {
+      "film-one": null,
+      "film-two": null
     }
   },
   "originalDocuments": "Separate local source-materials ZIP; not part of public deployment.",

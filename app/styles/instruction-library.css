@@ -1,70 +1,99 @@
 .instruction-library-shell {
+  --instruction-label: max(14px, var(--reading-small-size, 0.875rem));
+  --instruction-secondary: #59544e;
   max-width: 760px;
   min-height: 100vh;
   margin: 0 auto;
   padding: 28px 22px 80px;
   color: var(--ink);
 }
-.instruction-library-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 90px;
+.instruction-library-shell :is(a, button, summary, textarea):focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
 }
+.instruction-library-header,
 .instruction-library-header nav {
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 }
-.instruction-library-back {
-  color: var(--faint);
-  font-family: var(--archive-font-system);
-  font-size: 11px;
+.instruction-library-header {
+  margin-bottom: clamp(44px, 8vw, 90px);
+}
+.instruction-library-header nav {
+  margin-inline-start: auto;
+}
+.instruction-library-header :is(.wordmark, a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.instruction-library-header :is(.instruction-library-back, button) {
+  color: var(--instruction-secondary);
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
+  letter-spacing: normal;
   text-decoration: none;
 }
-.instruction-library-back:hover,
-.instruction-library-back:focus-visible {
+.instruction-library-header .language-switch {
+  min-width: 44px;
+  justify-content: center;
+}
+.instruction-library-back {
+  gap: 8px;
+}
+.instruction-library-back::before {
+  content: "";
+  width: 0.47em;
+  height: 0.47em;
+  margin-inline-start: 2px;
+  border: solid currentColor;
+  border-width: 0 0 1px 1px;
+  transform: rotate(45deg);
+}
+.instruction-library-header :is(a, button):hover,
+.instruction-card-actions button:hover {
   color: var(--accent-dark);
-  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
 }
 .instruction-library-intro {
   max-width: 620px;
-  margin-bottom: 40px;
+  margin-bottom: clamp(26px, 6vw, 40px);
 }
 .instruction-library-intro h1 {
-  margin: 10px 0 16px;
-  font-size: clamp(42px, 8vw, 76px);
-  line-height: 0.95;
+  margin: 10px 0 0;
+  font-size: clamp(36px, 11vw, 76px);
+  line-height: 1.08;
+  text-wrap: balance;
 }
-.instruction-library-intro > p:last-child {
-  max-width: 520px;
-  color: var(--muted);
-  line-height: 1.6;
+.instruction-library-intro .eyebrow {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: max(12px, var(--reading-small-size, 0.75rem));
+  line-height: 1.5;
 }
 .instruction-library-contribute {
-  margin-bottom: 36px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
 }
 .instruction-library-contribute summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 0;
-  color: var(--muted);
+  padding: 14px 6px 14px 0;
+  color: var(--instruction-secondary);
   cursor: pointer;
-  font-family: var(--archive-font-system);
-  font-size: 11px;
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
   list-style: none;
 }
 .instruction-library-contribute summary::-webkit-details-marker {
   display: none;
 }
 .instruction-library-contribute summary span {
-  color: var(--faint);
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 300;
   line-height: 1;
   transition: transform 0.2s ease;
@@ -75,42 +104,35 @@
 .instruction-library-contribute[open] summary span {
   transform: rotate(45deg);
 }
-.instruction-library-contribute .instruction-library-form {
-  border-top: 0;
-  padding-top: 8px;
+.instruction-library-form,
+.instruction-library-form label,
+.instruction-library-list,
+.instruction-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .instruction-library-form {
-  display: grid;
   gap: 18px;
-  padding: 24px 0 28px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0 24px;
 }
 .instruction-library-form label {
-  display: grid;
   gap: 8px;
-  color: var(--muted);
-  font-family: var(--archive-font-system);
-  font-size: 11px;
+  color: var(--instruction-secondary);
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
 }
-.instruction-library-form textarea,
-.instruction-library-form input {
+.instruction-library-form textarea {
   width: 100%;
-  border: 1px solid var(--line);
+  min-height: 140px;
+  resize: vertical;
+  border: 1px solid #877e72;
   background: rgba(248, 245, 239, 0.72);
   color: var(--ink);
   padding: 12px 14px;
-  font: inherit;
-  line-height: 1.5;
+  font: 400 1rem/1.6 var(--archive-font-system);
 }
-.instruction-library-form textarea {
-  min-height: 140px;
-  resize: vertical;
-}
-.instruction-library-form textarea:focus,
-.instruction-library-form input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.instruction-library-form textarea::placeholder {
+  color: #6b645c;
+  opacity: 1;
 }
 .instruction-library-form-actions {
   display: flex;
@@ -119,91 +141,80 @@
   gap: 14px;
 }
 .instruction-library-form-actions .open-button {
+  min-height: 44px;
   margin-top: 0;
+  font-size: var(--instruction-label);
 }
-.instruction-library-feedback,
-.instruction-library-local {
+.instruction-library-feedback {
   color: var(--accent-dark);
-  font-family: var(--archive-font-system);
-  font-size: 11px;
-}
-.instruction-library-local {
-  margin: 18px 0 0;
-  color: var(--faint);
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
 }
 .instruction-library-list {
-  display: grid;
-  gap: 14px;
-  margin-top: 36px;
+  gap: 16px;
+  margin-top: clamp(24px, 5vw, 36px);
 }
 .instruction-library-empty {
-  color: var(--faint);
+  color: var(--instruction-secondary);
   line-height: 1.6;
 }
 .instruction-card {
-  display: grid;
-  gap: 14px;
-  padding: 20px;
+  gap: 12px;
+  padding: clamp(16px, 4vw, 24px);
   border: 1px solid var(--line);
   background: rgba(248, 245, 239, 0.6);
 }
 .instruction-card-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  color: var(--faint);
-  font-family: var(--archive-font-system);
-  font-size: 10px;
-  letter-spacing: 0.05em;
+  color: var(--instruction-secondary);
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
+  letter-spacing: 0.025em;
 }
 .instruction-card p {
   margin: 0;
   white-space: pre-wrap;
-  line-height: 1.6;
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
-.instruction-card-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  min-height: 20px;
-}
-.instruction-card-actions span {
-  color: var(--faint);
-  font-family: var(--archive-font-system);
-  font-size: 10px;
+.instruction-card:lang(zh) p {
+  line-height: 1.8;
 }
 .instruction-card-actions button {
+  min-height: 44px;
+  min-width: 44px;
   border: 0;
   padding: 0;
   background: transparent;
-  color: var(--faint);
-  font: inherit;
+  color: var(--accent-dark);
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
+  text-align: start;
   cursor: pointer;
 }
-.instruction-card-actions button:hover,
-.instruction-card-actions button:focus-visible {
-  color: var(--accent-dark);
-  outline: none;
-}
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .instruction-library-shell {
-    padding: 22px 18px 64px;
+    padding: 14px 18px 64px;
   }
-  .instruction-library-header {
-    margin-bottom: 60px;
+  .instruction-library-header .wordmark {
+    display: none;
   }
   .instruction-library-header nav {
-    gap: 9px;
+    width: 100%;
+    gap: 4px 9px;
   }
-  .instruction-library-back {
-    font-size: 10px;
-  }
-  .instruction-library-form-actions {
-    align-items: flex-start;
-    flex-direction: column;
+  .instruction-library-header .instruction-library-back {
+    margin-inline-end: auto;
   }
   .instruction-library-form-actions .open-button {
     width: 100%;
+  }
+}
+@media (max-width: 400px) {
+  html:is([data-reading-size="large"], [data-reading-size="larger"]) .instruction-library-header:lang(en) .instruction-library-back {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .instruction-library-contribute summary span {
+    transition: none;
   }
 }

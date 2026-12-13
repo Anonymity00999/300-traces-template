@@ -320,7 +320,7 @@ function FeedbackDialog({
               <div className="delivery-history" role="status">
                 {latest.state === "sent" && latest.receivedAt ? (
                   <>
-                    <span>{zh ? "✓ 本机上次反馈已收到" : "✓ Last feedback received on this device"}</span>
+                    <span>{zh ? "✓ 本机上次反馈已收到" : "✓ We received the last message you sent from this device."}</span>
                     <ReceiptDetails code={latest.code} receivedAt={latest.receivedAt} locale={locale} />
                   </>
                 ) : latest.state === "queued" ? (

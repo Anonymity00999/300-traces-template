@@ -4,17 +4,19 @@ import fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { scratchFilmSources } from "../app/data/scratch-films.ts";
 
 const main = '// keep metadata\r\nexport const MAIN_VIMEO_URL = "https://vimeo.com/123";\r\nexport const MAIN_BILIBILI_URL = "";\r\n';
 const extras = `export const SCRATCH_FILMS_ENABLED = true;
 export const SCRATCH_FILMS: readonly ScratchFilm[] = [
-  { id: "film-two", titleZh: "二", titleEn: "Two", kind: "external", url: "" },
+  { id: "film-two", titleZh: "二", titleEn: "Two", kind: "external", vimeoUrl: "", url: "" },
   {
     id: "film-one",
     titleZh: "一",
     titleEn: "One",
     kind: "external",
     url: "",
+    vimeoUrl: "",
   },
 ];
 // Preserve this other URL: https://example.org/
@@ -39,19 +41,59 @@ function fixture(t) {
   return { data, files, read, run };
 }
 
-test("lists the four slots from any directory and previews without writing", t => {
+test("lists all six slots from any directory and previews without writing", t => {
   const { run, read, data } = fixture(t);
   const status = run();
   assert.equal(status.status, 0, status.stderr);
   assert.match(status.stdout, /https:\/\/vimeo\.com\/123/);
-  assert.equal(status.stdout.match(/未设置/g)?.length, 3);
-  for (const flag of ["--main", "--vimeo", "--one", "--two"]) assert.ok(status.stdout.includes(flag));
-  const preview = run("--main", video, "--dry-run", "--two", id);
+  assert.equal(status.stdout.match(/未设置/g)?.length, 5);
+  for (const flag of ["--main", "--vimeo", "--one", "--two", "--one-vimeo", "--two-vimeo"])
+    assert.ok(status.stdout.includes(`(${flag})`));
+  const preview = run("--main", video, "--dry-run", "--two", id, "--one-vimeo", "https://vimeo.com/789/");
   assert.equal(preview.status, 0, preview.stderr);
   assert.match(preview.stdout, /仅预览/);
   assert.equal(preview.stdout.split(video).length, 3);
+  assert.match(preview.stdout, /→ https:\/\/vimeo\.com\/789\n/);
   assert.deepEqual(read(), [main, extras]);
   assert.equal(fs.readdirSync(data).length, 2);
+});
+
+test("changing or clearing a Vimeo source preserves the other film and both Bilibili parts", t => {
+  const { run, read } = fixture(t);
+  const one = "https://vimeo.com/777";
+  const two = "https://vimeo.com/888";
+  const result = run("--two-vimeo", two + "/", "--one", id + "?p=2", "--two", id + "?p=3");
+  assert.equal(result.status, 0, result.stderr);
+  const parts = extras.replace('url: ""', `url: "${video}/?p=3"`).replace('url: ""', `url: "${video}/?p=2"`);
+  const onlyTwo = parts.replace('vimeoUrl: ""', `vimeoUrl: "${two}"`);
+  assert.deepEqual(read(), [main, onlyTwo]);
+  assert.equal(run("--one-vimeo", one).status, 0);
+  const both = onlyTwo.replace('vimeoUrl: ""', `vimeoUrl: "${one}"`);
+  assert.deepEqual(read(), [main, both]);
+  assert.equal(run("--one-vimeo", "").status, 0);
+  assert.deepEqual(read(), [main, onlyTwo]);
+});
+
+test("scratch viewing and export share the locale default and a validated fallback", () => {
+  const url = video + "/?p=3";
+  const vimeoUrl = "https://vimeo.com/777";
+  const both = { url, vimeoUrl };
+  assert.deepEqual(scratchFilmSources(both, "en"), [
+    { route: "vimeo", platform: "Vimeo", sourceUrl: vimeoUrl },
+    { route: "bilibili", platform: "Bilibili", sourceUrl: url },
+  ]);
+  assert.deepEqual(scratchFilmSources(both, "zh"), [
+    { route: "bilibili", platform: "哔哩哔哩", sourceUrl: url },
+    { route: "vimeo", platform: "Vimeo", sourceUrl: vimeoUrl },
+  ]);
+  for (const locale of ["en", "zh"]) {
+    const links = (film) => scratchFilmSources(film, locale).map((source) => source.sourceUrl);
+    assert.deepEqual(links({ url }), [url]);
+    assert.deepEqual(links({ url: "", vimeoUrl: vimeoUrl + "/" }), [vimeoUrl]);
+    assert.deepEqual(links({ url: "", vimeoUrl: "" }), []);
+    assert.deepEqual(links({ url: url + "&share=1", vimeoUrl: vimeoUrl + "/PRIVATE" }), []);
+    assert.deepEqual(links({ url, vimeoUrl: vimeoUrl + "?key=PRIVATE" }), [url]);
+  }
 });
 
 test("updates by ID, normalizes HTTPS addresses, and preserves unrelated bytes", t => {
@@ -93,6 +135,9 @@ test("rejects malformed, private and tracking URLs before changing any slot", t 
     ["--two", video + "/extra"], ["--two", "BVshort"], ["--two", "https://b23.tv/PRIVATE"],
     ["--vimeo", "https://vimeo.com/123/PRIVATE"], ["--vimeo", "https://vimeo.com/123?key=PRIVATE"],
     ["--vimeo", "https://vimeo.com.evil.test/123"], ["--vimeo", video],
+    ["--one-vimeo", "https://vimeo.com/0"], ["--one-vimeo", "https://vimeo.com/123/PRIVATE"],
+    ["--two-vimeo", "https://vimeo.com/123?token=PRIVATE"], ["--two-vimeo", "http://vimeo.com/123"],
+    ["--one-vimeo", video], ["--two-vimeo"], ["--one-vimeo", "" , "--one-vimeo", ""],
     ["--main", id], ["--other", "PRIVATE"], ["--one"], ["--dry-run", "--dry-run"],
   ]) {
     const result = run("--main", id, ...args);
@@ -105,7 +150,12 @@ test("rejects malformed, private and tracking URLs before changing any slot", t 
 test("refuses ambiguous source, unsafe stored URLs, and concurrent writers", t => {
   const { run, read, files, data } = fixture(t);
   const attempt = () => run("--main", id, "--one", id);
-  for (const value of [extras.replace("film-one", "film-two"), extras + extras, extras.replace('url: ""', 'url: "https://PRIVATE@example.org/"')]) {
+  for (const value of [
+    extras.replace("film-one", "film-two"), extras + extras,
+    extras.replace('url: ""', 'url: "https://PRIVATE@example.org/"'),
+    extras.replace('vimeoUrl: ""', 'vimeoUrl: "https://vimeo.com/123/PRIVATE"'),
+    extras.replace('vimeoUrl: "",', ""),
+  ]) {
     fs.writeFileSync(files[1], value);
     const result = attempt();
     assert.equal(result.status, 1);

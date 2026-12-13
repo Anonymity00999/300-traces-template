@@ -71,6 +71,9 @@ async function mockNetwork(context) {
       records.set(input.key, saved);
       return route.fulfill({ json: saved });
     }
+    if (pathname === "/api/participant-export" && request.method() === "POST") {
+      return route.fulfill({ json: { records: [] } });
+    }
     if (request.method() !== "GET" && request.method() !== "HEAD") {
       network.unexpectedWrites.push(pathname);
       return route.abort();
@@ -93,32 +96,63 @@ async function localProgress(page) {
   });
 }
 
+function expectedSources(film, locale) {
+  const vimeo = { url: film.vimeoUrl, platform: "Vimeo" };
+  const bilibili = { url: film.url, platform: locale === "zh" ? "哔哩哔哩" : "Bilibili" };
+  return (locale === "zh" ? [bilibili, vimeo] : [vimeo, bilibili]).filter((source) => source.url);
+}
+
+async function checkFilmButtons(page, film, locale, activate) {
+  const [preferred, other] = expectedSources(film, locale);
+  const revealed = page.locator(".scratch-film-reveal");
+  const watch = revealed.locator(".scratch-film-watch");
+  const change = revealed.locator(".scratch-film-switch");
+  assert.equal(await watch.count(), preferred ? 1 : 0);
+  assert.equal(await change.count(), other ? 1 : 0);
+  if (!preferred) {
+    assert.ok(await revealed.locator(":scope > [role=status]").isVisible());
+    return;
+  }
+  await page.evaluate(() => {
+    window.openedFilms = [];
+    window.open = (...args) => { window.openedFilms.push(args); return null; };
+  });
+  const checkTarget = async (source, alternative) => {
+    if (alternative) {
+      assert.ok((await watch.innerText()).includes(source.platform));
+      assert.ok((await change.innerText()).includes(alternative.platform));
+      assert.ok((await change.boundingBox()).height >= 44);
+    }
+    assert.ok(await revealed.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+    await activate(watch);
+    assert.deepEqual(await page.evaluate(() => window.openedFilms.splice(0)),
+      [[source.url, "_blank", "noopener,noreferrer"]]);
+  };
+  await checkTarget(preferred, other);
+  if (other) {
+    await activate(change);
+    await checkTarget(other, preferred);
+    await activate(change);
+    await checkTarget(preferred, other);
+  }
+}
+
 async function checkSurprise(page, locale, touch, network) {
   if (!SCRATCH_FILMS_ENABLED) return;
   // Each browser context represents a different reader. Never open the external video.
   const index = touch ? 1 : 0;
   const film = SCRATCH_FILMS[index];
+  const activate = (locator) => (touch ? locator.tap() : locator.press("Enter"));
   const choice = page.locator(".scratch-film-choice").nth(index);
-  if (touch) await choice.tap();
-  else await choice.press("Enter");
+  await activate(choice);
   const direct = page.locator(".scratch-film-access button");
-  if (touch) await direct.tap();
-  else await direct.press("Enter");
+  await activate(direct);
   const revealed = page.locator(".scratch-film-reveal");
   const title = locale === "zh" ? film.titleZh : film.titleEn;
   await revealed.waitFor();
   assert.equal(await revealed.getAttribute("aria-label"), title);
   assert.equal(await page.locator(".scratch-film-choice").count(), 0);
-  if (film.url) {
-    await page.evaluate(() => {
-      window.open = (...args) => { window.openedFilm = args; return null; };
-    });
-    await revealed.locator(":scope > button").click();
-    assert.deepEqual(await page.evaluate(() => window.openedFilm), [film.url, "_blank", "noopener,noreferrer"]);
-  } else {
-    assert.equal(await revealed.locator(":scope > button").count(), 0);
-    assert.ok(await revealed.locator(":scope > [role=status]").isVisible());
-  }
+  await checkFilmButtons(page, film, locale, activate);
   await page.reload();
   await revealed.waitFor();
   assert.equal(await revealed.getAttribute("aria-label"), title);
@@ -128,7 +162,6 @@ async function checkSurprise(page, locale, touch, network) {
   assert.ok(before.ids.includes("film-" + film.id));
   const reset = page.locator("#scratch-films .scratch-film-reset");
   const choices = page.locator(".scratch-film-choice");
-  const activate = (locator) => (touch ? locator.tap() : locator.press("Enter"));
   await page.locator("#scratch-films .scratch-film-reset:enabled").waitFor();
   assert.equal((await reset.innerText()).trim(), locale === "zh" ? "还原" : "Reset");
   await activate(reset);
@@ -149,6 +182,7 @@ async function checkSurprise(page, locale, touch, network) {
   await activate(direct);
   await revealed.waitFor();
   assert.equal(await revealed.getAttribute("aria-label"), otherTitle);
+  await checkFilmButtons(page, other, locale, activate);
   await page.reload();
   await revealed.waitFor();
   assert.equal(await revealed.getAttribute("aria-label"), otherTitle);
@@ -156,6 +190,18 @@ async function checkSurprise(page, locale, touch, network) {
   assert.equal(after.key, before.key);
   assert.ok(after.ids.includes("film-" + other.id));
   assert.ok(before.ids.every((id) => after.ids.includes(id)));
+  await activate(page.locator(".secondary-toggle"));
+  await page.locator("#participant-export-format").selectOption("json");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    activate(page.locator(".participant-export-option .read-button")),
+  ]);
+  const { browsingData } = JSON.parse(await readFile(await download.path(), "utf8"));
+  for (const item of SCRATCH_FILMS) {
+    const entries = browsingData.filter((entry) => entry.kind === "film" && entry.id === item.id);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].sourceUrl, expectedSources(item, locale)[0]?.url);
+  }
 }
 
 async function checkReader(browser, locale, touch) {

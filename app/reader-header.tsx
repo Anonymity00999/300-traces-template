@@ -302,7 +302,7 @@ export function ReaderHeader({
               onClick={copyPassport}
               disabled={!!passBusy || !passport}
             >
-              {passBusy === "copy" ? (zh ? "正在保存…" : "Saving…") : t.copy}
+              {passBusy === "copy" ? (zh ? "正在复制…" : "Copying…") : t.copy}
             </button>
             <hr />
             <label>

@@ -6,7 +6,13 @@ import { AccessibilityControls } from "./accessibility";
 import { initialReaderLocale } from "./reader-labels";
 import { LOCALE_KEY, localRead, localWrite } from "./reader-storage";
 
-type InstructionEntry = { id: string; instruction: string; instructionEn?: string; createdAt: string; fixed?: boolean };
+type InstructionEntry = {
+  id: string;
+  instruction: string;
+  instructionEn?: string;
+  createdAt: string;
+  fixed?: boolean;
+};
 
 const STORAGE_KEY = "300-traces-instruction-library-v1";
 const SEED_ENTRIES: InstructionEntry[] = [
@@ -20,7 +26,19 @@ const SEED_ENTRIES: InstructionEntry[] = [
 ];
 const copy = {
   zh: {
-    title: "指令库", eyebrow: "留存的指令", contribute: "添加指令", instruction: "指令", instructionPlaceholder: "写下要保留的指令…", add: "加入指令库", remove: "移除", empty: "这里还没有指令。", saved: "已经保存到这台设备。", session: "已保留在本次页面。", back: "回到阅读档案", toggle: "EN", fixed: "固定指令"
+    title: "指令库",
+    eyebrow: "留存的指令",
+    contribute: "添加指令",
+    instruction: "指令",
+    instructionPlaceholder: "写下要保留的指令…",
+    add: "加入指令库",
+    remove: "移除",
+    empty: "这里还没有指令。",
+    saved: "已经保存到这台设备。",
+    session: "已保留在本次页面。",
+    back: "回到阅读档案",
+    toggle: "EN",
+    fixed: "固定指令",
   },
   en: {
     title: "Instruction library",
@@ -35,14 +53,24 @@ const copy = {
     session: "Changes will be lost if you leave or reload this page.",
     back: "Back to the archive",
     toggle: "中文",
-    fixed: "Pinned instruction"
-  }
+    fixed: "Pinned instruction",
+  },
 } as const;
 
 function validEntries(): InstructionEntry[] {
   try {
     const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value.filter((item): item is InstructionEntry => Boolean(item && typeof item.id === "string" && typeof item.instruction === "string" && typeof item.createdAt === "string" && !item.fixed)) : [];
+    return Array.isArray(value)
+      ? value.filter((item): item is InstructionEntry =>
+          Boolean(
+            item &&
+              typeof item.id === "string" &&
+              typeof item.instruction === "string" &&
+              typeof item.createdAt === "string" &&
+              !item.fixed,
+          ),
+        )
+      : [];
   } catch {
     return [];
   }
@@ -55,9 +83,11 @@ function newId() {
 function saveEntries(entries: InstructionEntry[]) {
   try {
     // The current invitation comes from the site, not the reader’s saved notes.
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter(entry => !entry.fixed)));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter((entry) => !entry.fixed)));
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 export function InstructionLibrary() {
@@ -95,7 +125,9 @@ export function InstructionLibrary() {
     setEntries(next);
     setSaveStatus(saveEntries(next) ? "saved" : "session");
     requestAnimationFrame(() => {
-      const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(".instruction-card-actions button");
+      const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
+        ".instruction-card-actions button",
+      );
       (buttons?.[index] || buttons?.[index - 1] || contributeRef.current)?.focus({ preventScroll: true });
     });
   }
@@ -106,10 +138,91 @@ export function InstructionLibrary() {
     localWrite(LOCALE_KEY, next);
   }
 
-  return <main className="instruction-library-shell" lang={locale === "zh" ? "zh-CN" : "en"}>
-    <header className="instruction-library-header"><a className="wordmark" href="/" aria-label={text.back}><span className="wordmark-mark" aria-hidden="true">◌</span><span>300 traces</span></a><nav aria-label={locale === "zh" ? "页面工具" : "Page tools"}><a className="instruction-library-back" href="/">{text.back}</a><button className="language-switch" type="button" onClick={toggleLocale}>{text.toggle}</button><AccessibilityControls locale={locale} /></nav></header>
-    <section className="instruction-library-intro"><p className="eyebrow">{text.eyebrow}</p><h1>{text.title}</h1></section>
-    <details className="instruction-library-contribute"><summary ref={contributeRef}>{text.contribute}<span aria-hidden="true">＋</span></summary><form className="instruction-library-form" onSubmit={add}><label>{text.instruction}<textarea required value={instruction} onChange={(event) => { setInstruction(event.target.value); setSaveStatus(null); }} placeholder={text.instructionPlaceholder} /></label><div className="instruction-library-form-actions"><button className="open-button" type="submit">{text.add}</button>{saveStatus && <span className="instruction-library-feedback" role="status" aria-live="polite">{saveStatus === "saved" ? text.saved : text.session}</span>}</div></form></details>
-    <section ref={listRef} className="instruction-library-list" aria-live="polite">{entries.length ? entries.map((entry) => <article className={entry.fixed ? "instruction-card is-fixed" : "instruction-card"} key={entry.id}><div className="instruction-card-meta"><span>{entry.fixed ? text.fixed : new Date(entry.createdAt).toLocaleString(locale === "zh" ? "zh-CN" : "en-AU")}</span></div><p>{locale === "en" ? entry.instructionEn || entry.instruction : entry.instruction}</p><div className="instruction-card-actions">{!entry.fixed && <button type="button" aria-label={`${text.remove}: ${entry.instruction.slice(0, 160)}`} onClick={() => remove(entry.id)}>{text.remove}</button>}</div></article>) : <p className="instruction-library-empty">{text.empty}</p>}</section>
-  </main>;
+  return (
+    <main className="instruction-library-shell" lang={locale === "zh" ? "zh-CN" : "en"}>
+      <header className="instruction-library-header">
+        <a className="wordmark" href="/" aria-label={text.back}>
+          <span className="wordmark-mark" aria-hidden="true">
+            ◌
+          </span>
+          <span>300 traces</span>
+        </a>
+        <nav aria-label={locale === "zh" ? "页面工具" : "Page tools"}>
+          <a className="instruction-library-back" href="/">
+            {text.back}
+          </a>
+          <button className="language-switch" type="button" onClick={toggleLocale}>
+            {text.toggle}
+          </button>
+          <AccessibilityControls locale={locale} />
+        </nav>
+      </header>
+      <section className="instruction-library-intro">
+        <span className="eyebrow">{text.eyebrow}</span>
+        <h1>{text.title}</h1>
+      </section>
+      <details className="instruction-library-contribute">
+        <summary ref={contributeRef}>
+          {text.contribute}
+          <span aria-hidden="true">＋</span>
+        </summary>
+        <form className="instruction-library-form" onSubmit={add}>
+          <label>
+            {text.instruction}
+            <textarea
+              required
+              value={instruction}
+              onChange={(event) => {
+                setInstruction(event.target.value);
+                setSaveStatus(null);
+              }}
+              placeholder={text.instructionPlaceholder}
+            />
+          </label>
+          <div className="instruction-library-form-actions">
+            <button className="open-button" type="submit">
+              {text.add}
+            </button>
+            {saveStatus && (
+              <span className="instruction-library-feedback" role="status" aria-live="polite">
+                {saveStatus === "saved" ? text.saved : text.session}
+              </span>
+            )}
+          </div>
+        </form>
+      </details>
+      <section ref={listRef} className="instruction-library-list" aria-live="polite">
+        {entries.length ? (
+          entries.map((entry) => (
+            <article
+              className={entry.fixed ? "instruction-card is-fixed" : "instruction-card"}
+              key={entry.id}
+            >
+              <div className="instruction-card-meta">
+                <span>
+                  {entry.fixed
+                    ? text.fixed
+                    : new Date(entry.createdAt).toLocaleString(locale === "zh" ? "zh-CN" : "en-AU")}
+                </span>
+              </div>
+              <p>{locale === "en" ? entry.instructionEn || entry.instruction : entry.instruction}</p>
+              {!entry.fixed && (
+                <div className="instruction-card-actions">
+                  <button
+                    type="button"
+                    aria-label={`${text.remove}: ${entry.instruction.slice(0, 160)}`}
+                    onClick={() => remove(entry.id)}
+                  >
+                    {text.remove}
+                  </button>
+                </div>
+              )}
+            </article>
+          ))
+        ) : (
+          <p className="instruction-library-empty">{text.empty}</p>
+        )}
+      </section>
+    </main>
+  );
 }

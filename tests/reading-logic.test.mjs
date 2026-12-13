@@ -207,3 +207,25 @@ test("dated images keep their ratio while articles can grow without clipping tit
   assert.match(css,/period-timeline-date \{[^}]*white-space:nowrap;[^}]*word-break:keep-all/);
   assert.match(css,/@media \(max-width:760px\)[\s\S]*period-fragments \{[^}]*grid-auto-rows:minmax\(180px,auto\)[^}]*min-height:540px/);
 });
+
+test("reviewed excerpts follow their original source even when the archive is reordered", async () => {
+  const { prepareTraceData } = await import("../app/data/trace-types.ts");
+  const { EXCERPT_TRANSLATIONS } = await import("../app/data/excerpt-translations.ts");
+  const sources = (await Promise.all([0, 1, 2].map(async i =>
+    JSON.parse(await readFile(new URL(`../app/data/trace-data-${i}.json`, import.meta.url), "utf8"))
+  ))).flat().reverse();
+  const records = prepareTraceData(sources);
+  const excerpts = records.filter(t => hasTraceExcerpt(t.excerpt));
+  assert.deepEqual(new Set(Object.keys(EXCERPT_TRANSLATIONS)), new Set(excerpts.map(t => t.sourceId)));
+  for (const trace of records) {
+    assert.ok(trace.titleEn?.trim(), trace.id);
+    if (!hasTraceExcerpt(trace.excerpt) || EXCERPT_TRANSLATIONS[trace.sourceId] === null) {
+      assert.equal(trace.excerptEn, undefined);
+      continue;
+    }
+    assert.ok(trace.excerptEn?.trim(), trace.id);
+    assert.equal(trace.excerptEn, EXCERPT_TRANSLATIONS[trace.sourceId]);
+    assert.equal(trace.excerptEn.endsWith("…"), trace.excerpt.endsWith("…"));
+  }
+  assert.equal(prepareTraceData([{ ...excerpts[0], excerptEn: " Editor’s copy " }])[0].excerptEn, "Editor’s copy");
+});

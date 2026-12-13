@@ -9,7 +9,7 @@ import { PERIOD_EVENTS } from "./data/period-events";
 import data0 from "./data/trace-data-0.json";
 import data1 from "./data/trace-data-1.json";
 import data2 from "./data/trace-data-2.json";
-import { TITLE_TRANSLATIONS } from "./data/title-translations";
+import { prepareTraceData } from "./data/trace-types";
 import { safeVimeoUrl, safeZhihuVideoUrl, visibleSourceLabel } from "./media";
 import { initialReaderLocale } from "./reader-labels";
 
@@ -38,11 +38,7 @@ let locale = initialReaderLocale(readStored("trace-archive-locale-v1"));
 let filter: Kind | "all" = "all";
 let periodDate: string = PERIOD_DATES[0];
 let traces: Trace[] = [];
-const BUNDLED_ARCHIVE_TRACES: Trace[] = [...data0, ...data1, ...data2].map((trace) => ({
-  ...trace,
-  type: trace.type === "idea" || trace.type === "answer" ? trace.type : "article",
-  titleEn: TITLE_TRANSLATIONS[trace.title],
-})) as Trace[];
+const BUNDLED_ARCHIVE_TRACES: Trace[] = prepareTraceData([...data0, ...data1, ...data2]);
 let archiveTraces: Trace[] = BUNDLED_ARCHIVE_TRACES;
 let publicTraces: PublicReference[] = Array.isArray(snapshot.traces) ? snapshot.traces as PublicReference[] : [];
 let publicGuestbook: PublicGuestbook[] = [];

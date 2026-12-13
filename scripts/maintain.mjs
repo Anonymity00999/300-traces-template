@@ -67,6 +67,10 @@ function report() {
   const urls = Object.fromEntries(SCRATCH_FILMS.map(film => [film.id, videoLink(film.url, film.id)]));
   if (SCRATCH_FILMS.length !== 2 || !Object.hasOwn(urls, "film-one") || !Object.hasOwn(urls, "film-two"))
     throw new Error("彩蛋编号不完整或重复。");
+  const vimeoUrls = Object.fromEntries(SCRATCH_FILMS.map(film => [
+    film.id, film.vimeoUrl ? videoLink(film.vimeoUrl, film.id + " Vimeo", true) : null,
+  ]));
+  for (const [id, url] of Object.entries(vimeoUrls)) console.log(id, "Vimeo", url || "使用哔哩哔哩");
   const missing = Object.values(urls).filter(url => !url).length;
   const slots = {
     "主片 Vimeo (--vimeo)": vimeo, "主片 B站 (--main)": bilibili,
@@ -92,7 +96,7 @@ function report() {
     placeholderExcerpts: placeholders.length,
     mainVideo: { vimeo, bilibili, status: bilibili ? "configured" : "awaiting-user-bilibili-url" },
     scratchVideos: {
-      enabled: SCRATCH_FILMS_ENABLED, urls,
+      enabled: SCRATCH_FILMS_ENABLED, urls, vimeoUrls,
       status: ["configured", "awaiting-one-user-bilibili-url", "awaiting-two-user-bilibili-urls"][missing],
     },
     events: { published: events.length },

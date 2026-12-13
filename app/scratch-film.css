@@ -251,3 +251,16 @@
     padding: 16px;
   }
 }
+
+.held-water .scratch-film-reveal .scratch-film-switch {
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  min-height: 44px;
+  font-size: 14px;
+}
+.held-water .scratch-film-switch:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
