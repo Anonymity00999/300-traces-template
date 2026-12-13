@@ -149,7 +149,7 @@ function linkGroupsFrom(links: RelatedLink[]): LinkGroup[] {
 }
 
 function currentEditableCopy(locale: "zh" | "en", overrides: TextBlock | undefined) {
-  const defaults = defaultPageCopy(locale, TRACE_DATA.length) as Record<string, string>;
+  const defaults = defaultPageCopy(locale) as Record<string, string>;
   return Object.fromEntries(
     Object.keys(defaults).map((name) => [name, overrides?.[name] ?? defaults[name]]),
   );
@@ -280,7 +280,7 @@ export function ArchiveWorkspace() {
     const form = new FormData(event.currentTarget);
     const block = (locale: "zh" | "en") =>
       Object.fromEntries(
-        Object.keys(defaultPageCopy(locale, TRACE_DATA.length)).map((name) => [
+        Object.keys(defaultPageCopy(locale)).map((name) => [
           name,
           String(form.get(`${locale}.${name}`) || ""),
         ]),

@@ -43,7 +43,7 @@ function Entry() {
           setPeriodDate,
           locale,
         }}
-        t={defaultPageCopy(locale, 294)}
+        t={defaultPageCopy(locale)}
         allTraces={empty ? [] : initialTraceData}
         publicEventEntries={[...PERIOD_EVENTS, { ...PERIOD_EVENTS[0], ...extra }]}
         contributionIds={new Set([extra.id])}

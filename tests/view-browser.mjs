@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { serve } from "./serve-build.mjs";
+import { defaultPageCopy } from "../app/page-copy.ts";
 const [target = "dist", reference] = process.argv.slice(2);
 const widths = (process.env.VIEW_WIDTHS || "320,390,768,1440").split(",").map(Number);
 async function isolate(context, origin, locale) {
@@ -32,6 +33,7 @@ async function isolate(context, origin, locale) {
       "/api/progress": { found: true, ids: [], readingTime: {} },
       "/api/contributions": { items: [] },
       "/api/community": { traces: [], guestbook: [], events: [], media: [] },
+      "/api/site-settings": { zh: { intro: "过期简介" }, en: { intro: "Stale intro" } },
     };
     return route.fulfill({ json: mocks[url.pathname] || {} });
   });
@@ -192,6 +194,12 @@ async function inspect(browser, origin, width, locale) {
       assert.equal(await section.getByRole("img").count(), 2);
       assert.ok(await reference.isVisible());
     }
+    async function checkIntro(language) {
+      const intro = page.locator(".archive-title-field .intro-copy");
+      assert.equal(await intro.innerText(), defaultPageCopy(language).intro);
+      assert.ok(await intro.evaluate(p => p.scrollWidth <= p.clientWidth + 1 && p.scrollHeight <= p.clientHeight + 1));
+    }
+    await checkIntro(locale);
     await checkFooter(locale);
     if (!zh) await capture(".country-acknowledgement", ".country-acknowledgement");
     const first = await page.locator(".trace-card .open-button").getAttribute("href");
@@ -279,6 +287,7 @@ async function inspect(browser, origin, width, locale) {
     await toggle.press("Enter");
     await panel.getByRole("button", { name: zh ? "Contribute" : "投稿", exact: true }).waitFor();
     await toggle.press("Escape");
+    await checkIntro(zh ? "en" : "zh");
     await checkFooter(zh ? "en" : "zh");
     assert.equal(await page.locator("#date-tab-2026-03-22").getAttribute("aria-selected"), "true");
     assert.equal(await article.getAttribute("href"), snapshots.currentUrl);

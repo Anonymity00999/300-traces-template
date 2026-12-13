@@ -60,8 +60,8 @@ export function TraceArchive() {
     localWrite(LOCALE_KEY, locale);
   }, [locale]);
   const t = useMemo(
-    () => resolvePageCopy(locale, allTraces.length, siteSettings[locale]),
-    [locale, allTraces.length, siteSettings],
+    () => resolvePageCopy(locale, siteSettings[locale]),
+    [locale, siteSettings],
   );
   const relatedLinks = useMemo(() => publicLinks(siteSettings.relatedLinks), [siteSettings.relatedLinks]);
 

@@ -29,7 +29,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
   const { settings } = JSON.parse(await source("app/data/public-snapshot.json"));
   for (const locale of ["zh", "en"]) {
     const zh = locale === "zh";
-    const t = resolvePageCopy(locale, 294, {
+    const t = resolvePageCopy(locale, {
       ...settings[locale],
       open: "old",
       periodIntro: "retired",
@@ -55,9 +55,11 @@ test("both languages keep authored titles while old settings cannot reintroduce 
       "mediaIntro",
     ])
       assert.equal(t[k], "");
-    assert.match(t.intro, /294/);
+    assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
+    assert.match(t.intro, zh ? /早安帖.*晚间对战.*Ta 们在知乎/ : /Zhihu.*Good Morning.*evening challenges/);
+    assert.match(t.intro, zh ? /大部分发言写于那一周/ : /Most of the posts .* written that week/);
+    assert.doesNotMatch(t.intro, /所有|全部|每一位|\beveryone\b|\ball (?:the )?(?:posts|participants)\b/i);
     assert.equal(t.randomField, undefined);
-    assert.match(resolvePageCopy(locale, 295).intro, /295/);
   }
 });
 
@@ -67,9 +69,9 @@ test("old settings cannot reintroduce editorial notes or replace delivery and sy
   const protectedKeys = ["device", "passportIntro", "queued", "queuedTitle", "sent", "cloudWaiting", "cloudSynced", "periodImageTitle", "personalExported", "mediaUnavailable", "secondaryIntro", "participationIntro"];
   const stale = Object.fromEntries([...removed, ...protectedKeys].map(k => [k, "old workflow"]));
   for (const locale of ["zh", "en"]) {
-    const t = resolvePageCopy(locale, 294, { ...settings[locale], ...stale });
+    const t = resolvePageCopy(locale, { ...settings[locale], ...stale });
     for (const key of removed) assert.equal(t[key], undefined, key);
-    for (const key of protectedKeys) assert.equal(t[key], resolvePageCopy(locale, 294)[key], key);
+    for (const key of protectedKeys) assert.equal(t[key], resolvePageCopy(locale)[key], key);
     assert.equal(t.device, locale === "zh" ? "阅读凭证" : "Reading pass");
     assert.notEqual(t.sent, t.queuedTitle);
     assert.equal(t.headingEmphasis, settings[locale].headingEmphasis);
@@ -78,12 +80,12 @@ test("old settings cannot reintroduce editorial notes or replace delivery and sy
 
 test("archived settings cannot bring the English-only acknowledgement back in Chinese", async () => {
   const { settings } = JSON.parse(await source("app/data/public-snapshot.json"));
-  const en = resolvePageCopy("en", 294, settings.en);
+  const en = resolvePageCopy("en", settings.en);
   assert.equal(en.countryTitle, "Acknowledgement of Country");
   assert.equal(en.countryText, settings.en.countryText);
   assert.equal(en.countryLinkText, "Official reference");
   const archived = Object.fromEntries(Object.entries(en).filter(([key]) => key.startsWith("country")));
-  const zh = resolvePageCopy("zh", 294, { ...settings.zh, ...archived });
+  const zh = resolvePageCopy("zh", { ...settings.zh, ...archived });
   for (const key of Object.keys(archived)) {
     assert.equal(key in settings.zh, false);
     assert.equal(key in zh, false);
@@ -306,7 +308,7 @@ test("participant media upload is retired while legacy storage remains compatibl
     /media-choice-grid|media-file-preview|mediaPreviewUrl|onSubmit=\{submitMedia\}/,
   );
   assert.doesNotMatch(page, /data-content-section="recent-media"/);
-  assert.equal(resolvePageCopy("zh", 294).secondaryOpen, "打开友情链接");
+  assert.equal(resolvePageCopy("zh").secondaryOpen, "打开友情链接");
   assert.match(archive, /media: Array/);
   assert.match(archive, /media-submission\?id=/);
   assert.match(submit, /status: "pending"/);

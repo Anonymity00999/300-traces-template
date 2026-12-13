@@ -3,6 +3,7 @@ export type PageCopy = Record<string, string>;
 export type EditableCopy = Record<string, string | undefined>;
 const strings: Record<CopyLocale, PageCopy> = {
   zh: {
+    intro: "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的人，汇总了 Ta 们在知乎上的发言。大部分发言写于那一周。",
     archive: "300条痕迹",
     startup: "档案正在靠近…",
     device: "阅读凭证",
@@ -183,6 +184,7 @@ const strings: Record<CopyLocale, PageCopy> = {
     mediaPublic: "",
   },
   en: {
+    intro: "We traced the Zhihu posts of people who checked in on the “Good Morning” threads or took part in the evening challenges during the third week of March 2026. Most of the posts we collected were written that week.",
     archive: "300 traces",
     startup: "The archive is approaching…",
     device: "Reading pass",
@@ -497,15 +499,11 @@ const editableKeys = new Set([
   "vimeoOpen",
   "zhihuLabel",
 ]);
-export function defaultPageCopy(locale: CopyLocale, total: number): PageCopy {
-  const intro =
-    locale === "zh"
-      ? `这里保存了 ${total} 条从 2026 年三月第三周出发的阅读痕迹。随机遇见，或沿着某一种形式靠近它们。`
-      : `This archive holds ${total} reading traces gathered around the third week of March 2026. Meet one at random, or move closer through a chosen form.`;
-  return { ...strings[locale], intro };
+export function defaultPageCopy(locale: CopyLocale): PageCopy {
+  return { ...strings[locale] };
 }
-export function resolvePageCopy(locale: CopyLocale, total: number, overrides?: EditableCopy): PageCopy {
-  const text = defaultPageCopy(locale, total);
+export function resolvePageCopy(locale: CopyLocale, overrides?: EditableCopy): PageCopy {
+  const text = defaultPageCopy(locale);
   for (const [key, value] of Object.entries(overrides ?? {})) {
     // A setting can only override a field that exists in this language.
     if (editableKeys.has(key) && key in text && typeof value === "string") text[key] = value;

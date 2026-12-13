@@ -6,7 +6,7 @@ import { resolvePageCopy } from "../../app/page-copy";
 function App() {
   const [notice, setNotice] = useState("");
   const locale = "zh",
-    t = resolvePageCopy(locale, 1);
+    t = resolvePageCopy(locale);
   const common = { locale, t, setNotice, triggerTimeGesture: () => {} };
   const { feedbackTriggerRef, openFeedback, feedbackDialog, showWitnessForm } = useFeedback(common);
   const allTraces = [
