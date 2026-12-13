@@ -51,12 +51,13 @@ try {
   const p = await b.newPage();
   p.setDefaultTimeout(5500);
   let mediaCalls = 0,
-    broken = false;
+    broken = false,
+    heldResponse;
   const errors = [], requests = [];
   const en = "/accessibility/transcripts/hpr4596.srt";
   const zh = "/accessibility/transcripts/hpr4596.zh.srt";
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.route("**/*", (r) => {
+  await p.route("**/*", async (r) => {
     const u = new URL(r.request().url());
     if (u.origin === "https://offline.test" && u.pathname === "/")
       return r.fulfill({
@@ -74,6 +75,7 @@ try {
     }
     if (r.request().resourceType() === "media") {
       mediaCalls++;
+      if (heldResponse) await heldResponse;
       if (broken) return r.abort();
       // Publisher and ambient requests use a local stand-in. Never contact the publisher.
       return audioResponse(r, episodes.get(u.pathname) ?? episodes.get("/period-audio/hpr4599-2026-03-19.mp3"));
@@ -88,6 +90,32 @@ try {
   const cc = p.locator("button.audio-caption-toggle");
   const retry = p.locator(".audio-caption-retry");
   const captions = p.locator(".audio-captions");
+  const bar = p.locator(".period-sound-continuity");
+  const ambient = p.locator(".sound-button");
+  // Keep the network response pending until the visible state and any further
+  // user action have been checked. No dependency on the speed of the decoder.
+  async function whileLoading(button, label, action) {
+    const gate = Promise.withResolvers();
+    heldResponse = gate.promise;
+    try {
+      await Promise.all([
+        p.waitForRequest(request => request.resourceType() === "media"),
+        button.click(),
+      ]);
+      await button.filter({ hasText: label }).waitFor();
+      if (button !== ambient) await bar.filter({ hasText: label }).waitFor();
+      await action?.();
+    } finally {
+      heldResponse = undefined;
+      gate.resolve();
+    }
+  }
+  async function checkPlaying(button) {
+    await button.and(p.locator('[aria-pressed="true"]')).waitFor();
+    for (const control of button === ambient ? [button] : [button, bar]) {
+      await control.filter({ hasText: /Loading|Buffering|加载中|缓冲中/i }).waitFor({ state: "hidden" });
+    }
+  }
   async function checkPair(number, index = 0) {
     for (const lang of ["zh", "en"])
       await captions.locator("[lang=" + lang + "]").filter({ hasText: cue(number, lang, index) }).waitFor();
@@ -100,8 +128,15 @@ try {
       const a = document.querySelector(".period-sound-continuity-player");
       return !a.paused && a.currentTime > 0.25;
     });
-  await p.locator('[data-audio-id="hpr4596-2026-03-16"] .period-sound-play').click();
+  const firstEpisode = p.locator('[data-audio-id="hpr4596-2026-03-16"] .period-sound-play');
+  await whileLoading(firstEpisode, "Loading");
   await ready();
+  await checkPlaying(firstEpisode);
+  // Exercise the mid-playback event handlers without relying on a genuine network stall.
+  await player.dispatchEvent("waiting");
+  await firstEpisode.filter({ hasText: "Buffering" }).waitFor();
+  await player.dispatchEvent("playing");
+  await checkPlaying(firstEpisode);
   assert.equal(await p.locator(".media-text-alternative").count(), 0, "Ordinary mode");
   assert.equal(await cc.getAttribute("aria-pressed"), "false");
   assert.deepEqual(requests, [], "Playback alone must not download text or captions");
@@ -146,19 +181,21 @@ try {
   await p.click(".period-sound-stop");
   await p.locator("#period-sound-heading:focus").waitFor();
   broken = true;
-  await play.click();
+  await whileLoading(play, "加载中");
   await p.locator(".period-sound-error").waitFor();
   assert(await p.locator(".sound-error-link").getAttribute("href"));
   broken = false;
-  await play.click();
+  await whileLoading(play, "加载中");
   await ready();
+  await checkPlaying(play);
   assert.equal(await p.locator(".period-sound-error").count(), 0);
-  await p.click(".sound-button");
+  await whileLoading(ambient, "加载中");
   await p.waitForFunction(
     () =>
       document.querySelector(".period-sound-continuity-player").paused &&
       document.querySelector(".sound-button").getAttribute("aria-pressed") === "true",
   );
+  await checkPlaying(ambient);
   await play.click();
   await ready();
   await p.waitForFunction(
@@ -168,8 +205,31 @@ try {
   );
   assert.equal(await p.locator("#count").textContent(), "4");
   assert.equal(await cc.count(), 0, "Untimed programmes do not offer a caption switch");
-  for (const day of [17, 18, 19, 20]) {
-    if (day !== 17) await p.click("#day-" + day);
+  const cancel = p.locator(".period-sound-play").first();
+  await whileLoading(cancel, "加载中", async () => {
+    await cancel.click();
+    await p.waitForFunction(() => document.querySelector(".period-sound-continuity-player").paused);
+    await cancel.filter({ hasText: "加载中" }).waitFor({ state: "hidden" });
+    assert.equal(await cancel.getAttribute("aria-pressed"), "false");
+  });
+  const previous = p.locator(".period-sound-play").nth(2);
+  const next = p.locator('[data-audio-id="hpr4597-2026-03-17"]');
+  const nextPlay = next.locator(".period-sound-play");
+  await whileLoading(previous, "加载中", async () => {
+    await Promise.all([
+      p.waitForRequest(request => request.url().endsWith("/hpr4597-2026-03-17.mp3")),
+      next.locator(".audio-caption-start").click(),
+    ]);
+    await nextPlay.filter({ hasText: "加载中" }).waitFor();
+    assert.doesNotMatch(await previous.innerText(), /加载中/);
+    assert.match(await bar.innerText(), /加载中/);
+  });
+  await ready();
+  await checkPlaying(nextPlay);
+  assert.match(await player.evaluate(a => a.currentSrc), /hpr4597-2026-03-17\.mp3$/);
+  await checkPair(4597);
+  for (const day of [18, 19, 20]) {
+    await p.click("#day-" + day);
     const number = 4596 + day - 16;
     await p.locator('[data-audio-id="hpr' + number + '-2026-03-' + day + '"] .period-sound-play').click();
     await ready();
@@ -185,7 +245,7 @@ try {
   for (const lang of ["zh", "en"]) assert.ok(await summary.locator("p[lang=" + lang + "]").isVisible());
   assert.deepEqual(errors, []);
   console.log(
-    "PASS offline audio: no preload, real MP3 and bilingual SRT for HPR 4596–4600, caption toggle, seek, retry and cleanup, language and date continuity, film claim, stop focus, network failure source fallback + retry, ambient mutual exclusion, exactly one read per action",
+    "PASS offline audio: loading, buffering, cancellation, switching, no preload, real MP3 and bilingual SRT for HPR 4596–4600, caption toggle, seek, retry and cleanup, language and date continuity, film claim, stop focus, network failure source fallback + retry, ambient mutual exclusion, exactly one read per action",
   );
 } finally {
   await b.close();

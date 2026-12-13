@@ -4,7 +4,7 @@ import { periodAudioUrl } from "./media";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
 
 const LOAD_TIMEOUT_MS = 30_000;
-const OWNER = "period-sound";
+type AudioStatus = "paused" | "loading" | "playing" | "buffering" | "failed";
 
 function seekAfterMetadata(player: HTMLAudioElement, seconds: number, signal: AbortSignal) {
   const seek = () => {
@@ -15,25 +15,29 @@ function seekAfterMetadata(player: HTMLAudioElement, seconds: number, signal: Ab
   else player.addEventListener("loadedmetadata", seek, { once: true, signal });
 }
 
-/** A single player survives date and language changes. Each play attempt owns its
- * timeout and any deferred transcript seek, including during rapid track changes. */
-export function usePeriodPlayback() {
+/** Both the archive and ambient tracks wait for "playing" before showing playback.
+ * One wait owns its timeout and any deferred seek, even on rapid track changes. */
+export function useAudioPlayback(owner: string) {
   const playerRef = useRef<HTMLAudioElement>(null);
   const pending = useRef<AbortController | null>(null);
-  const [entry, setEntry] = useState<PeriodAudio | null>(null);
-  const [status, setStatus] = useState<"paused" | "playing" | "failed">("paused");
+  const [status, setStatus] = useState<AudioStatus>("paused");
 
   function cancelPending() {
     pending.current?.abort();
     pending.current = null;
   }
 
-  function pause() {
+  function paused() {
     cancelPending();
-    playerRef.current?.pause();
+    setStatus(previous => previous === "failed" ? previous : "paused");
   }
 
-  useExclusivePlayback(OWNER, pause);
+  function pause() {
+    playerRef.current?.pause();
+    paused();
+  }
+
+  useExclusivePlayback(owner, pause);
   useEffect(() => {
     const player = playerRef.current;
     return () => {
@@ -47,44 +51,97 @@ export function usePeriodPlayback() {
     setStatus("failed");
   }
 
+  function beginWait() {
+    if (pending.current) return pending.current;
+    const attempt = new AbortController();
+    pending.current = attempt;
+    // Some publisher streams stall without an error. Repeated waiting events
+    // must not keep pushing the deadline forward.
+    const timeout = window.setTimeout(fail, LOAD_TIMEOUT_MS);
+    attempt.signal.addEventListener("abort", () => window.clearTimeout(timeout), { once: true });
+    return attempt;
+  }
+
+  function start(seconds?: number) {
+    const player = playerRef.current;
+    if (!player) return;
+    cancelPending();
+    claimPlayback(owner);
+    const attempt = beginWait();
+    setStatus(player.paused ? "loading" : "buffering");
+    if (seconds !== undefined) seekAfterMetadata(player, seconds, attempt.signal);
+    void player.play().then(() => {
+      // A seek during playback may resolve without another playing event.
+      if (!attempt.signal.aborted && !player.seeking && player.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA)
+        playing();
+    }).catch((error: unknown) => {
+      if (attempt.signal.aborted) return;
+      if (error instanceof DOMException && error.name === "AbortError") pause();
+      else fail();
+    });
+  }
+
+  function playing() {
+    const player = playerRef.current;
+    if (!player || player.paused || player.error || player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    cancelPending();
+    setStatus("playing");
+  }
+
+  function waiting() {
+    const player = playerRef.current;
+    if (!player || player.paused || player.ended || player.error) return;
+    beginWait();
+    setStatus(previous => previous === "playing" || previous === "buffering" ? "buffering" : "loading");
+  }
+
+  // Listen to the native controls too. Ignore queued events from a previous source.
+  const events = {
+    onPlay() {
+      if (playerRef.current?.paused || pending.current) return;
+      claimPlayback(owner);
+      waiting();
+    },
+    onPlaying: playing,
+    onWaiting: waiting,
+    onSeeking: waiting,
+    onSeeked() {
+      if (playerRef.current && playerRef.current.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) playing();
+    },
+    onPause() {
+      if (playerRef.current?.paused) paused();
+    },
+    onEnded() {
+      if (playerRef.current?.ended) paused();
+    },
+    onError() {
+      const player = playerRef.current;
+      if (player?.error && player.hasAttribute("src") && (pending.current || status === "playing")) fail();
+    },
+  };
+
+  return { playerRef, status, events, start, pause };
+}
+
+/** The archive uses one player across date and language changes. */
+export function usePeriodPlayback() {
+  const { playerRef, status, events, start, pause } = useAudioPlayback("period-sound");
+  const [entry, setEntry] = useState<PeriodAudio | null>(null);
+
   function toggle(next: PeriodAudio, seconds?: number) {
     const player = playerRef.current;
     const url = periodAudioUrl(next);
     if (!player || !url) return;
-
-    cancelPending();
     const src = new URL(url, window.location.href).href;
     const seek = seconds !== undefined && Number.isFinite(seconds) && seconds >= 0;
-    const changed = entry?.id !== next.id || player.src !== src || player.error || status === "failed";
-    if (changed) {
+    if (entry?.id !== next.id || player.src !== src || player.error || status === "failed") {
       player.src = src;
       player.load();
       setEntry(next);
-      setStatus("paused");
     } else if (!seek && !player.paused) {
-      player.pause();
-      return;
+      return pause();
     }
-
-    // Pause the other track synchronously. The browser queues the native play
-    // event, so waiting for it can briefly overlap the film's described audio.
-    claimPlayback(OWNER);
-    const attempt = new AbortController();
-    pending.current = attempt;
-    if (seek) seekAfterMetadata(player, seconds, attempt.signal);
-    // Some publisher streams stall without an error event.
-    const timeout = window.setTimeout(fail, LOAD_TIMEOUT_MS);
-    attempt.signal.addEventListener("abort", () => window.clearTimeout(timeout), { once: true });
-    void player
-      .play()
-      .then(() => {
-        if (!attempt.signal.aborted) cancelPending();
-      })
-      .catch((error: unknown) => {
-        if (attempt.signal.aborted) return;
-        if (error instanceof DOMException && error.name === "AbortError") cancelPending();
-        else fail();
-      });
+    start(seek ? seconds : undefined);
   }
 
   function stop() {
@@ -93,28 +150,8 @@ export function usePeriodPlayback() {
     player?.removeAttribute("src");
     player?.load();
     setEntry(null);
-    setStatus("paused");
   }
 
-  // Listen to the native controls too. Ignore queued events from a previous source.
-  const events = {
-    onPlay() {
-      if (playerRef.current?.paused) return;
-      if (!pending.current) claimPlayback(OWNER);
-      setStatus("playing");
-    },
-    onPause() {
-      if (!playerRef.current?.paused) return;
-      cancelPending();
-      setStatus((previous) => (previous === "failed" ? previous : "paused"));
-    },
-    onEnded() {
-      if (playerRef.current?.ended) setStatus("paused");
-    },
-    onError() {
-      if (playerRef.current?.error && playerRef.current.hasAttribute("src")) fail();
-    },
-  };
-
-  return { playerRef, entry, status, events, toggle, stop };
+  const activeStatus: AudioStatus = entry ? status : "paused";
+  return { playerRef, entry, status: activeStatus, events, toggle, stop };
 }

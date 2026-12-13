@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PERIOD_AUDIO, type PeriodAudio } from "./data/period-audio";
 import { audioDuration, periodAudioUrl, visibleSourceLabel } from "./media";
 import { AudioCaptions, AudioSummary, MediaTextAlternative, type CaptionMode } from "./media-accessibility";
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
-import { claimPlayback, useExclusivePlayback } from "./media-coordination";
 import { MediaCredits } from "./media-credits";
-import { usePeriodPlayback } from "./use-period-playback";
+import { useAudioPlayback, usePeriodPlayback } from "./use-period-playback";
 
 type Labels = {
   text: Record<string, string>;
@@ -97,6 +96,44 @@ function SoundText({ entry, locale, playerRef, settings }: {
   );
 }
 
+function waitLabel(status: Playback["status"], locale: Labels["locale"]) {
+  const zh = locale === "zh";
+  if (status === "loading") return zh ? "加载中…" : "Loading…";
+  if (status === "buffering") return zh ? "缓冲中…" : "Buffering…";
+  return "";
+}
+
+function PlaybackButton({ status, locale, text, title, onClick }: Labels & {
+  status: Playback["status"];
+  title?: string;
+  onClick: () => void;
+}) {
+  const zh = locale === "zh";
+  const waiting = waitLabel(status, locale);
+  const playing = status === "playing";
+  const action = {
+    loading: zh ? "取消" : "Cancel",
+    buffering: zh ? "暂停" : "Pause",
+    failed: zh ? "重试播放" : "Retry playback",
+    playing: text.silence,
+    paused: title ? text.periodSoundPlay : text.audio,
+  }[status];
+  const name = [waiting, action].filter(Boolean).join(" ");
+  return (
+    <button
+      type="button"
+      className={title ? `period-sound-play${playing ? " is-playing" : ""}` : "sound-button"}
+      aria-pressed={playing}
+      aria-label={title ? `${name}: ${title}` : name}
+      onClick={onClick}
+    >
+      {waiting && <span className="sound-wait">{waiting}</span>}
+      {action}
+      {!waiting && <span aria-hidden="true">◌</span>}
+    </button>
+  );
+}
+
 function SoundCard({
   entry,
   locale,
@@ -114,8 +151,6 @@ function SoundCard({
 }) {
   const playable = Boolean(periodAudioUrl(entry));
   const active = playback.entry?.id === entry.id;
-  const playing = active && playback.status === "playing";
-  const action = playing ? text.silence : text.periodSoundPlay;
   const title = locale === "en" ? entry.titleEn : entry.titleZh;
   const note = locale === "en" ? entry.noteEn : entry.noteZh;
   const source = locale === "en" ? entry.sourceLabelEn || entry.sourceLabel : entry.sourceLabel;
@@ -137,15 +172,13 @@ function SoundCard({
         <h3 id={titleId}>{title}</h3>
         {note && <p>{note}</p>}
         {playable && (
-          <button
-            type="button"
-            className={`period-sound-play ${playing ? "is-playing" : ""}`}
-            aria-pressed={playing}
-            aria-label={`${action}: ${title}`}
+          <PlaybackButton
+            status={active ? playback.status : "paused"}
+            title={title}
+            locale={locale}
+            text={text}
             onClick={() => onPlay()}
-          >
-            {action} <span aria-hidden="true">◌</span>
-          </button>
+          />
         )}
         {playable && (
           <CaptionButton
@@ -210,9 +243,14 @@ export function PeriodSoundSection({
   const entries = useMemo(() => entriesForDate(date), [date]);
   const zh = locale === "zh";
   const title = entry && (zh ? entry.titleZh : entry.titleEn);
+  const waiting = waitLabel(status, locale);
   const error = status === "failed" ? (zh ? "声音暂时无法播放。" : "Audio is unavailable right now.") : "";
 
   function play(item: PeriodAudio, seconds?: number) {
+    if (seconds === undefined && item.id === entry?.id && status === "loading") {
+      playback.toggle(item);
+      return;
+    }
     onRead(item.id);
     onGesture();
     playback.toggle(item, seconds);
@@ -260,12 +298,14 @@ export function PeriodSoundSection({
       ) : (
         <p className="period-empty">{text.periodSoundEmpty}</p>
       )}
+      <span className="sr-only" role="status">{waiting && `${waiting} ${title}`}</span>
       <div className={`period-sound-continuity ${entry ? "is-active" : ""}`} hidden={!entry && !error}>
         <div>
           {text.periodSoundContinue && (
             <span className="period-fragment-meta">{text.periodSoundContinue}</span>
           )}
           {entry && <strong>{title}</strong>}
+          {waiting && <span className="sound-wait" aria-hidden="true">{waiting}</span>}
           {error && (
             <span className="period-sound-error" role="status">
               {error}
@@ -316,46 +356,29 @@ export function AmbientSoundButton({
   onGesture,
   onNotice,
 }: SoundProps & { src: string; onNotice: (message: string) => void }) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  useExclusivePlayback("ambient", () => audio.current?.pause());
-  const fail = () =>
-    onNotice(
-      locale === "zh"
-        ? "环境声音暂时无法加载，请稍后再试。"
-        : "The ambient sound could not load. Please try again later.",
-    );
+  const { playerRef, status, events, start, pause } = useAudioPlayback("ambient");
+  const waiting = waitLabel(status, locale);
+  useEffect(() => {
+    if (status === "failed") onNotice(locale === "zh"
+      ? "环境声音暂时无法加载，请稍后再试。"
+      : "The ambient sound could not load. Please try again later.");
+  }, [status, locale, onNotice]);
 
   function toggle() {
-    const player = audio.current;
+    const player = playerRef.current;
     if (!player) return;
     onGesture();
     onNotice("");
-    if (!player.paused) return player.pause();
-    claimPlayback("ambient");
-    if (player.error) player.load();
-    void player.play().catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) fail();
-    });
+    if (!player.paused) return pause();
+    if (player.error || status === "failed") player.load();
+    start();
   }
 
   return (
     <>
-      <audio
-        hidden
-        loop
-        src={src}
-        preload="none"
-        ref={audio}
-        onError={fail}
-        onPause={() => setPlaying(false)}
-        onPlay={() => {
-          if (!audio.current?.paused) setPlaying(true);
-        }}
-      />
-      <button className="sound-button" type="button" onClick={toggle} aria-pressed={playing}>
-        {playing ? text.silence : text.audio} <span aria-hidden="true">◌</span>
-      </button>
+      <audio hidden loop src={src} preload="none" ref={playerRef} {...events} />
+      <PlaybackButton status={status} locale={locale} text={text} onClick={toggle} />
+      <span className="sr-only" role="status">{waiting}</span>
     </>
   );
 }
