@@ -28,7 +28,7 @@ export const SCRATCH_FILMS: readonly ScratchFilm[] = [
     titleEn: "Humming by the Sea (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
     kind: "external",
     url: "https://www.bilibili.com/video/BV1zJCyzJErx/?p=3",
-    vimeoUrl: "",
+    vimeoUrl: "https://vimeo.com/1255000878",
   },
 ];
 

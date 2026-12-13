@@ -24,6 +24,8 @@ test("material catalog reflects configured film routes, including optional Bilib
   assert.equal(catalog.scratchVideos.enabled, SCRATCH_FILMS_ENABLED);
   assert.deepEqual(catalog.scratchVideos.urls,
     Object.fromEntries(SCRATCH_FILMS.map(({ id, url }) => [id, url || null])));
+  assert.deepEqual(catalog.scratchVideos.vimeoUrls,
+    Object.fromEntries(SCRATCH_FILMS.map(({ id, vimeoUrl }) => [id, vimeoUrl || null])));
   const check = spawnSync(process.execPath, ["scripts/maintain.mjs", "--check"], { encoding: "utf8" });
   assert.equal(check.status, 0, check.stdout + check.stderr);
 });
