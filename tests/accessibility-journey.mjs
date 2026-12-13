@@ -22,13 +22,15 @@ try {
     await page.route("**/api/**", (r) =>
       r.fulfill({ status: 200, contentType: "application/json", body: '{"ids":[],"items":[]}' }),
     );
-    await page.route("https://player.vimeo.com/**", (r) =>
-      r.fulfill({
+    let vimeoRequests = 0;
+    await page.route("https://player.vimeo.com/**", (r) => {
+      vimeoRequests++;
+      return r.fulfill({
         status: 200,
         contentType: "text/html",
         body: fs.readFileSync(new URL("./fixtures/vimeo-player.html", import.meta.url), "utf8"),
-      }),
-    );
+      });
+    });
     const biliRequests = [];
     await page.route("https://player.bilibili.com/**", (route) => {
       biliRequests.push(new URL(route.request().url()));
@@ -36,27 +38,36 @@ try {
     });
     await page.goto(url.href, { waitUntil: "networkidle" });
     const poster = page.locator(".film-play-poster");
-    await poster.waitFor();
-    const choices = page.locator(".film-route-options");
     const source = page.locator(".film-source-link");
-    if (MAIN_BILIBILI_URL) {
-      // Check the language-specific default without opening any external page.
-      const vimeo = choices.getByRole("button", { name: "Vimeo", exact: true });
-      const bilibili = choices.getByRole("button", { name: locale === "zh" ? "哔哩哔哩" : "Bilibili", exact: true });
-      assert.equal(await vimeo.getAttribute("aria-pressed"), String(locale === "en"));
-      assert.equal(await bilibili.getAttribute("aria-pressed"), String(locale === "zh"));
-      await page.locator(".language-switch").click();
-      assert.equal(await choices.locator("button").first().getAttribute("aria-pressed"), String(locale === "zh"));
-      await page.locator(".language-switch").click();
-      if (locale === "en") await bilibili.click();
-      assert.equal(await poster.evaluate((el) => el.tagName), "BUTTON");
+    const player = page.locator(".media-frame iframe");
+    const changeLanguage = page.locator(".language-switch");
+    async function checkCover(language) {
+      const zh = language === "zh";
+      const target = zh ? MAIN_BILIBILI_URL : MAIN_VIMEO_URL;
+      await page.locator(".header-tools").getByRole("button", { name: zh ? "EN" : "中文", exact: true }).waitFor();
+      assert.equal(await player.count(), 0, "Changing language never launches another player");
+      if (!target) {
+        assert.equal(await source.count(), 0);
+        assert.equal(await poster.count(), 0);
+        return;
+      }
+      await poster.waitFor();
+      assert.equal(await poster.evaluate(el => el.tagName), "BUTTON");
       assert.equal(await poster.getAttribute("href"), null);
-      assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
+      assert.equal(await source.getAttribute("href"), target);
       assert.equal(await source.getAttribute("target"), "_blank");
-      assert.match(await source.ariaSnapshot(), locale === "zh" ? /穿梭至哔哩哔哩/ : /Watch on Bilibili/);
+      assert.match(await source.ariaSnapshot(), zh ? /穿梭至哔哩哔哩/ : /Watch on Vimeo/);
+      const entrance = page.locator(".media-entrance");
+      assert.doesNotMatch(await entrance.ariaSnapshot(), zh ? /Vimeo/i : /Bilibili|哔哩哔哩/i);
+      assert.equal(await entrance.getByRole("button", {name: /^(Vimeo|哔哩哔哩|Bilibili)$/i}).count(), 0);
+    }
+    await checkCover(locale);
+    if (locale === "en") {
+      await changeLanguage.click();
+      await checkCover("zh");
+    }
+    if (MAIN_BILIBILI_URL) {
       assert.equal(await page.locator(".film-fullscreen-toggle").count(), 0);
-      const player = page.locator(".media-frame iframe");
-      assert.equal(await player.count(), 0);
       assert.equal(biliRequests.length, 0, "Do not load Bilibili before the user presses play");
       const originalPage = page.url();
       const popups = [];
@@ -83,28 +94,20 @@ try {
       assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
       assert.equal(page.url(), originalPage);
       assert.equal(popups.length, 0, "Play stays on the site");
-      const originalPlayer = await player.elementHandle();
-      for (let i = 0; i < 2; i++) {
-        await page.locator(".language-switch").click();
-        assert.ok(await originalPlayer.evaluate((el) => el.isConnected));
-        assert.equal(await player.getAttribute("src"), embedded.href);
-        assert.equal(await source.getAttribute("href"), MAIN_BILIBILI_URL);
-      }
-      assert.equal(biliRequests.length, 1, "A language change keeps the existing Bilibili player");
-      // The described film, captions and transport below use the embedded Vimeo player.
-      await vimeo.click();
-      assert.equal(await player.count(), 0, "Switching away removes the Bilibili player");
-      assert.equal(await vimeo.getAttribute("aria-pressed"), "true");
-    } else {
-      assert.equal(await choices.count(), 0);
     }
-    assert.equal(await poster.evaluate(el => el.tagName), "BUTTON");
-    assert.equal(await source.getAttribute("href"), MAIN_VIMEO_URL);
-    assert.match(await source.ariaSnapshot(), locale === "zh" ? /穿梭至Vimeo/ : /Watch on Vimeo/);
+    await changeLanguage.click();
+    await checkCover("en");
+    assert.equal(biliRequests.length, MAIN_BILIBILI_URL ? 1 : 0);
+    assert.equal(vimeoRequests, 0, "Switching to English must not preload Vimeo");
+    if (!MAIN_VIMEO_URL) {
+      assert.deepEqual(errors, []);
+      await context.close();
+      continue;
+    }
     await page.locator(".accessibility-entry").click();
     await page
       .getByRole("checkbox", {
-        name: locale === "zh" ? "开启无障碍模式" : "Enable accessibility mode",
+        name: "Enable accessibility mode",
         exact: true,
       })
       .check();
@@ -112,8 +115,11 @@ try {
     await page.locator(".film-description-toggle").click();
     assert.equal(await page.locator(".media-frame iframe").count(), 0);
     await page.locator(".film-play-poster").click();
-    await page.waitForFunction(() => !document.querySelector(".film-description-audio")?.paused);
-    const frame = await page.locator(".media-frame iframe").getAttribute("src");
+    await page.waitForFunction(() => document.querySelector(".film-description-audio")?.paused === false);
+    const frame = new URL(await player.getAttribute("src"));
+    assert.equal(frame.origin, "https://player.vimeo.com");
+    assert.equal(frame.pathname, "/video" + new URL(MAIN_VIMEO_URL).pathname.replace(/\/$/, ""));
+    assert.equal(await source.getAttribute("href"), MAIN_VIMEO_URL);
     // Send the duplicate handshake after playback has begun. Wait for the
     // next clock request so any redundant pause has had time to reach the player.
     const fixture = page.frames().find((f) => f.url().startsWith("https://player.vimeo.com/"));
@@ -136,20 +142,24 @@ try {
     await page.waitForFunction(
       () => Math.abs(document.querySelector(".film-description-audio").currentTime - 125) < 2,
     );
-    await page.locator(".language-switch").click();
-    await page.waitForFunction(
-      (other) => document.querySelector(".film-description-audio")?.src.endsWith(`.${other}.mp3`),
-      locale === "zh" ? "en" : "zh",
-    );
-    await page.waitForFunction(() => {
-      const a = document.querySelector(".film-description-audio");
-      return a && !a.paused && a.currentTime > 124;
-    });
-    assert.equal(
-      await page.locator(".media-frame iframe").getAttribute("src"),
-      frame,
-      "A language change preserves the video and position",
-    );
+    const oldAudio = await page.locator(".film-description-audio").elementHandle();
+    await changeLanguage.click();
+    await checkCover("zh");
+    assert.ok(await oldAudio.evaluate(a => a.paused), "Switching platforms stops audio description");
+    assert.equal(await page.locator(".film-transport,.film-captions").count(), 0);
+    assert.equal(await page.locator("html").getAttribute("data-reading-enabled"), "on");
+    const transcript = page.locator(".media-entrance .media-text-alternative");
+    await transcript.locator("summary").click();
+    await transcript.locator('.transcript-body[lang="zh"]').waitFor();
+    assert.match(await transcript.locator("audio").getAttribute("src"), /\.zh\.mp3$/);
+    await transcript.locator("summary").click();
+    await changeLanguage.click();
+    await checkCover("en");
+    assert.equal(biliRequests.length, MAIN_BILIBILI_URL ? 1 : 0);
+    assert.equal(vimeoRequests, 1, "Only Play may start a new film request");
+    await page.locator(".film-description-toggle").click();
+    await poster.click();
+    await page.waitForFunction(() => document.querySelector(".film-description-audio")?.paused === false);
     await transport.getByRole("slider").fill("75");
     await page.waitForFunction(
       () => Math.abs(document.querySelector(".film-description-audio").currentTime - 75) < 2,
@@ -181,11 +191,11 @@ try {
     );
     await transport.getByRole("button").first().click();
     await page.waitForFunction(() => document.querySelector(".period-sound-continuity audio")?.paused);
-    await page.waitForFunction(() => !document.querySelector(".film-description-audio")?.paused);
+    await page.waitForFunction(() => document.querySelector(".film-description-audio")?.paused === false);
     await page.locator(".accessibility-entry").click();
     await page
       .getByRole("checkbox", {
-        name: locale === "zh" ? "Enable accessibility mode" : "开启无障碍模式",
+        name: "Enable accessibility mode",
         exact: true,
       })
       .uncheck();
@@ -197,7 +207,7 @@ try {
       "Leaving accessibility mode removes auxiliaries and pauses the described track",
     );
     assert.deepEqual(errors, []);
-    results.push({ locale, languageKeepsTime: true, singleAudibleProgramme: true, errors });
+    results.push({ locale, languageResetsFilm: true, singleAudibleProgramme: true, errors });
     await context.close();
   }
   console.log(JSON.stringify(results, null, 2));

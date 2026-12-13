@@ -224,7 +224,7 @@ export function TraceArchive() {
         <div className="archive-content" id="top">
           <section className="intro-block">
             <MediaEntrance
-              key={vimeoUrl || bilibiliVideoUrl}
+              key={locale}
               text={t}
               locale={locale}
               vimeoUrl={vimeoUrl}

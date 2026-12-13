@@ -54,7 +54,7 @@ export function personalExport(userCode: string, materials: Record<string, unkno
   return {
     userCode,
     browsingData: materials.map((item) => Object.fromEntries(
-      ["id", "kind", "type", "titleZh", "titleEn", "sourceUrl", "imageUrl", "playbackUrl", "downloadUrl", "vimeoUrl", "bilibiliVideoUrl"]
+      ["id", "kind", "type", "titleZh", "titleEn", "sourceUrl", "imageUrl", "playbackUrl", "downloadUrl"]
         .filter((key) => typeof item[key] === "string" && item[key]).map((key) => [key, item[key]])
     )),
     readingTime: cleanOpeningTimes(readingTime),
@@ -87,8 +87,6 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     imageUrl: zh ? "图片文件" : "Image file",
     playbackUrl: zh ? "播放链接" : "Playback link",
     downloadUrl: zh ? "下载链接" : "Download link",
-    vimeoUrl: "Vimeo",
-    bilibiliVideoUrl: zh ? "哔哩哔哩" : "Bilibili",
     createdAt: zh ? "提交时间" : "Submitted",
     date: zh ? "日期" : "Date",
     publishedAt: zh ? "发布时间" : "Published",

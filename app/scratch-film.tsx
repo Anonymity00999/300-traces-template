@@ -321,7 +321,7 @@ function RevealedFilm({ film, zh }: { film: ScratchFilm; zh: boolean }) {
           ref={buttonRef}
           onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
         >
-          {zh ? "穿梭 ↗" : "Watch on Bilibili ↗"}
+          {zh ? "穿梭 ↗" : "Watch film ↗"}
         </button>
       ) : (
         <p role="status">{zh ? "影像暂不可播放。" : "This film is currently unavailable."}</p>

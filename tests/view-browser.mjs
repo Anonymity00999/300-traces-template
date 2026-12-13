@@ -59,6 +59,11 @@ async function checkFilmCover(page, zh, checkCurrent) {
   });
   assert.ok(hidden, "The film title must be clipped and out of the page flow");
   const play = cover.locator("button.film-play-poster, a.film-play-poster[href]");
+  const expected = zh ? MAIN_BILIBILI_URL : MAIN_VIMEO_URL;
+  if (checkCurrent && !expected) {
+    assert.equal(await cover.locator(".film-play-poster, .film-source-link, iframe").count(), 0);
+    return;
+  }
   assert.ok(await play.isVisible());
   assert.ok(await play.isEnabled());
   assert.match(await play.ariaSnapshot(), zh ? /播放影像/ : /Play film/);
@@ -70,13 +75,12 @@ async function checkFilmCover(page, zh, checkCurrent) {
     assert.equal(await play.evaluate((el) => el.tagName), "BUTTON");
     assert.equal(await play.getAttribute("href"), null);
     assert.equal(await cover.locator("iframe").count(), 0);
-    const expected = zh ? MAIN_BILIBILI_URL || MAIN_VIMEO_URL : MAIN_VIMEO_URL || MAIN_BILIBILI_URL;
     assert.equal(await source.getAttribute("href"), expected);
-    if (zh) {
-      const label = source.locator("span");
-      assert.match(await label.innerText(), /穿梭/);
-      assert.ok((await label.boundingBox()).width > 20, "Keep the Chinese source link legible on phones");
-    }
+    assert.match(await source.innerText(), zh ? /穿梭至哔哩哔哩/ : /Vimeo/);
+    assert.match(await source.ariaSnapshot(), zh ? /穿梭至哔哩哔哩/ : /Watch on Vimeo/);
+    assert.doesNotMatch(await cover.innerText(), zh ? /Vimeo/i : /Bilibili|哔哩哔哩/i);
+    assert.equal(await cover.getByRole("button", { name: /^(Vimeo|哔哩哔哩|Bilibili)$/i }).count(), 0);
+    assert.ok((await source.boundingBox()).width > 20, "Keep the platform visible on phones");
   }
   const layout = await cover.evaluate((section) => {
     const frame = section.querySelector(".film-viewport");

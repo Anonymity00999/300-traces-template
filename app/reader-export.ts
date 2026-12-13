@@ -3,7 +3,7 @@ import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
 import type { RelatedLink } from "./data/site-settings";
 import { openedScratchFilms } from "./data/scratch-films";
-import { periodAudioUrl } from "./media";
+import { filmForLocale, periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
@@ -18,7 +18,6 @@ import {
   bilibiliVideoUrl,
   readableKey,
   vimeoUrl,
-  zhihuVideoUrl,
 } from "./reader-catalog";
 import { localRead, localSubmissionHistory, PASSPORT_KEY } from "./reader-storage";
 import { traceId, traceIsRead } from "./reading-logic";
@@ -71,7 +70,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
     input;
   const images = new Set(periodImageReadIds);
   const articles = new Set(periodArticleReadIds);
-  const film = vimeoUrl || zhihuVideoUrl || bilibiliVideoUrl;
+  const { sourceUrl: film } = filmForLocale(input.locale, vimeoUrl, bilibiliVideoUrl);
 
   function absolute(value?: string) {
     if (!value) return "";
@@ -142,8 +141,6 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
             kind: "film",
             id: "main",
             sourceUrl: absolute(film),
-            vimeoUrl: absolute(vimeoUrl),
-            bilibiliVideoUrl: absolute(bilibiliVideoUrl),
           },
         ]
       : []),

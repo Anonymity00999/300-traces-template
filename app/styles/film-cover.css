@@ -149,6 +149,7 @@
   border: 0;
   padding: 0;
 }
+.film-source-link { white-space: nowrap; }
 .held-water .film-viewport .film-route-footer :is(button, a):hover {
   text-decoration: underline;
   text-underline-offset: 5px;
@@ -360,7 +361,7 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
   display: none;
 }
 @media (max-width: 600px) {
-  /* Full-screen and the external link keep their names when shown as icons. */
+  /* Keep the platform visible even on narrow screens. */
   .held-water .media-entrance[data-cover="true"] .film-viewport .vimeo-preview {
     gap: 12px 8px;
   }
@@ -386,9 +387,7 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .held-water .media-entrance[data-cover="true"] .film-route-options {
-    width: 100%;
-  }
+  .film-watch-prefix { display: none; }
   html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .film-viewport {
     margin-inline: -12px;
     padding: 10px 12px;
@@ -399,9 +398,8 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
   }
 }
 @media (max-width: 379px) {
-  .held-water .media-entrance[data-cover="true"] .film-viewport .vimeo-preview,
-  .held-water .media-entrance[data-cover="true"] .film-route-footer {
-    gap: 5px;
+  .held-water .media-entrance[data-cover="true"] .film-viewport .vimeo-preview {
+    gap: 6px 10px;
   }
   .held-water .media-entrance[data-cover="true"] .film-play-poster {
     --disc: 42px;
@@ -430,26 +428,20 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
     --film-edge: 17px;
   }
 }
-/* Keep the full words and all four actions on a single line on small phones. */
+/* Keep both links legible without squeezing them against the play button. */
 @media (max-width: 404px) {
-  html[data-reading-enabled="off"] .held-water:lang(en) .media-entrance[data-cover="true"] {
-    --film-edge: clamp(12px, calc(15vw - 36px), 22px);
-  }
-  html[data-reading-enabled="off"] .held-water:lang(en) .media-entrance[data-cover="true"] .film-route-footer {
-    gap: 4px;
-  }
-  html[data-reading-enabled="off"] .held-water:lang(en) .media-entrance[data-cover="true"] .vimeo-preview {
-    column-gap: 2px;
+  .held-water:lang(en) .media-entrance[data-cover="true"] .film-reading-link svg {
+    display: none;
   }
   .held-water:lang(en) .media-entrance[data-cover="true"] .film-reading-link {
     letter-spacing: 0;
     font-size: 13px;
   }
 }
-@media (max-width: 344px) {
-  html[data-reading-enabled="off"] .held-water:lang(en) .media-entrance[data-cover="true"] .film-play-poster {
-    --disc: 40px;
-    gap: 0 5px;
+@media (max-width: 365px) {
+  .held-water .media-entrance[data-cover="true"] .film-route-footer {
+    flex-basis: 100%;
+    justify-content: space-between;
   }
 }
 @media (forced-colors: active) {

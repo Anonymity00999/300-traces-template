@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccessibility, useModalDialog } from "./accessibility";
 import { FilmCaptions, MediaTextAlternative } from "./media-accessibility";
 import { captionTime } from "./caption-logic";
-import { bilibiliEmbedUrl, preferredFilmRoute, vimeoEmbedUrl } from "./media";
+import { bilibiliEmbedUrl, filmForLocale, vimeoEmbedUrl } from "./media";
 import { VERIFIED_BILIBILI_PART } from "./data/film-entrance";
 import { FILM_DESCRIPTION_AUDIO, MAIN_FILM_SECONDS } from "./data/film-description";
 import { descriptionSync, FILM_ORIGIN, filmTime } from "./film-logic";
@@ -12,7 +12,8 @@ type Props = { text: Record<string, string>; locale: "zh" | "en"; vimeoUrl: stri
 export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinemaMode, onCinemaModeChange, onMarkRead }: Props) {
   const zh = locale === "zh";
   const { preferences, update } = useAccessibility();
-  const [route, setRoute] = useState<"vimeo" | "bilibili">(() => preferredFilmRoute(locale, vimeoUrl, bilibiliVideoUrl));
+  useEffect(() => () => onCinemaModeChange(false), [onCinemaModeChange]);
+  const { route, platform, sourceUrl } = filmForLocale(locale, vimeoUrl, bilibiliVideoUrl);
   const [frameState, setFrameState] = useState<"idle" | "loading" | "ready" | "failed">("idle");
   const [reloadToken, setReloadToken] = useState(0);
   const [seconds, setSeconds] = useState(0), [playing, setPlaying] = useState(false), [buffering, setBuffering] = useState(false), [rate, setRate] = useState(1);
@@ -21,8 +22,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const [playPending, setPlayPending] = useState(false);
   const iframe = useRef<HTMLIFrameElement>(null), stage = useRef<HTMLDivElement>(null), viewport = useRef<HTMLDivElement>(null), status = useRef<HTMLDivElement>(null), audio = useRef<HTMLAudioElement>(null);
   const fullscreenTrigger = useRef<HTMLButtonElement>(null);
-  const pendingPlay = useRef(false), lastLocale = useRef(locale);
-  const routeSelected = useRef(false);
+  const pendingPlay = useRef(false);
   const initializedPlayer = useRef<MessageEventSource | null>(null);
   const previousMode = useRef(preferences.enabled);
   const pendingSeek = useRef<number | null>(null), resumeDescription = useRef(false), audioPlayPending = useRef(false), nativeFullscreen = useRef(false);
@@ -30,9 +30,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
   const mouseBoundary = useRef(typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches);
   const runtime = useRef({ described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange });
   runtime.current = { described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange };
-  const embed = route === "vimeo" ? vimeoEmbedUrl(vimeoUrl) : bilibiliEmbedUrl(bilibiliVideoUrl, VERIFIED_BILIBILI_PART);
-  const sourceUrl = route === "bilibili" ? bilibiliVideoUrl : vimeoUrl;
-  const platform = route === "bilibili" ? (zh ? "哔哩哔哩" : "Bilibili") : "Vimeo";
+  const embed = route === "vimeo" ? vimeoEmbedUrl(sourceUrl) : bilibiliEmbedUrl(sourceUrl, VERIFIED_BILIBILI_PART);
   const post = useCallback((method: string, value?: unknown) => { iframe.current?.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), FILM_ORIGIN); }, []);
   const syncFramePointer = useCallback(() => {
     if (iframe.current) iframe.current.style.pointerEvents = !expanded && !described && frameVisible.current && (!mouseBoundary.current || pointerWithinFrame.current) ? "auto" : "none";
@@ -81,27 +79,6 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
       if (runtime.current.described && error?.name !== "AbortError") failDescription();
     }).finally(() => { audioPlayPending.current = false; });
   }, [failDescription]);
-  useEffect(() => {
-    routeSelected.current = false;
-    setRoute(preferredFilmRoute(locale, vimeoUrl, bilibiliVideoUrl));
-    setFrameState("idle"); setSeconds(0); setPlaying(false); setBuffering(false); setSourceMuted(false);
-    setDescribed(false); setAudioReady(false); setAudioFailed(false); setPlayPending(false); pendingSeek.current = null; pendingPlay.current = false;
-    resumeDescription.current = false; audio.current?.pause();
-    onCinemaModeChange(false); closeViewer();
-  }, [vimeoUrl, bilibiliVideoUrl, onCinemaModeChange, closeViewer]);
-  useEffect(() => {
-    if (lastLocale.current === locale) return;
-    lastLocale.current = locale;
-    // Follow the language on the untouched cover, never interrupt an active film or a chosen route.
-    if (!routeSelected.current && frameState === "idle" && !described) {
-      setRoute(preferredFilmRoute(locale, vimeoUrl, bilibiliVideoUrl));
-    }
-    if (described && frameState !== "idle" && !audioFailed && audio.current) {
-      resumeDescription.current = playing || playPending;
-      audio.current.pause(); post("pause"); setAudioReady(false);
-      audio.current.src = FILM_DESCRIPTION_AUDIO[locale]; audio.current.load();
-    }
-  }, [locale, described, frameState, audioFailed, playing, playPending, post, vimeoUrl, bilibiliVideoUrl]);
   const pauseFilm = useCallback(() => {
     // Bilibili has no documented pause command. Unmount it when another sound starts.
     if (route === "bilibili") {
@@ -201,8 +178,10 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     const timeout = window.setTimeout(failDescription, 15000); return () => window.clearTimeout(timeout);
   }, [described, audioReady, audioFailed, frameState, failDescription]);
   useEffect(() => {
-    const onHide = () => { if (document.visibilityState === "hidden" && runtime.current.described) { audio.current?.pause(); post("pause"); } };
-    document.addEventListener("visibilitychange", onHide); return () => { document.removeEventListener("visibilitychange", onHide); audio.current?.pause(); };
+    // Capture the audio node before React clears its ref on a language change.
+    const player = audio.current;
+    const onHide = () => { if (document.visibilityState === "hidden" && runtime.current.described) { player?.pause(); post("pause"); } };
+    document.addEventListener("visibilitychange", onHide); return () => { document.removeEventListener("visibilitychange", onHide); player?.pause(); };
   }, [post]);
   const loadDescription = () => {
     if (!audio.current) return;
@@ -244,21 +223,6 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
     // Selecting a sound mode is not a request to start a film or download it.
     if (frameState === "ready") { loadDescription(); post("setMuted", true); post("getMuted"); }
   };
-  const selectRoute = (next: "vimeo" | "bilibili") => {
-    routeSelected.current = true;
-    if (next === route) return;
-    pauseFilm();
-    pendingSeek.current = null;
-    setSeconds(0);
-    setBuffering(false);
-    setSourceMuted(false);
-    setDescribed(false);
-    setAudioReady(false);
-    setAudioFailed(false);
-    setFrameState("idle");
-    setRoute(next);
-    closeViewer();
-  };
   const toggleMute = () => { const value = !masterMuted; setMasterMuted(value); if (described && audio.current) audio.current.muted = value; else post("setMuted", value); };
   const onCover = !expanded && frameState === "idle" && !!embed;
   const showPlayer = frameState === "loading" || frameState === "ready";
@@ -291,7 +255,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               ref={iframe}
               key={reloadToken}
               src={`${embed}&autoplay=0&fullscreen=0&pip=0&playsinline=1`}
-              title={zh ? "Vimeo 影像" : "Vimeo film"}
+              title="Vimeo film"
               allow="autoplay"
               tabIndex={!expanded && !described && frameState === "ready" ? 0 : -1}
               aria-hidden={expanded || described || frameState !== "ready"}
@@ -303,7 +267,7 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
             <iframe
               key={reloadToken}
               src={embed}
-              title={zh ? "哔哩哔哩影像" : "Bilibili film"}
+              title="哔哩哔哩影像"
               allow="autoplay; fullscreen; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
               onLoad={() => {
@@ -328,7 +292,6 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
         </div>
         {route === "vimeo" && frameState === "ready" && <FilmCaptions locale={locale} seconds={seconds} enabled={preferences.enabled && preferences.captions} described={described} />}
         <figcaption role="presentation" className="film-route-footer">
-          {vimeoUrl && bilibiliVideoUrl && <div className="film-route-options" role="group" aria-label={zh ? "选择观看路径" : "Choose where to watch"}>{vimeoUrl && <button type="button" aria-pressed={route === "vimeo"} onClick={() => selectRoute("vimeo")}>Vimeo</button>}{bilibiliVideoUrl && <button type="button" aria-pressed={route === "bilibili"} onClick={() => selectRoute("bilibili")}>{zh ? "哔哩哔哩" : "Bilibili"}</button>}</div>}
           {sourceUrl && <div className="cinema-actions">
             {route === "vimeo" && <>
               {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
@@ -357,18 +320,13 @@ export function MediaEntrance({ text, locale, vimeoUrl, bilibiliVideoUrl, cinema
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={zh ? `穿梭至${platform}` : undefined}
+              aria-label={zh ? `穿梭至${platform}` : `Watch on ${platform}`}
               onClick={() => {
                 if (route === "bilibili" && showPlayer) pauseFilm();
                 onMarkRead();
               }}
             >
-              {!zh && (
-                <svg className="film-tool-icon" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <path d="M7 3H3v14h14v-4 M10 3h7v7 M17 3l-9 9" />
-                </svg>
-              )}
-              <span>{zh ? "穿梭 ↗" : `Watch on ${platform} ↗`}</span>
+              <span>{zh ? `穿梭至${platform}` : <><span className="film-watch-prefix">Watch on </span>{platform}</>} ↗</span>
             </a>
           </div>}
           {!expanded && (

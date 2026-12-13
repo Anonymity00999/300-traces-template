@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { captionAt, captionTime, parseSubtitles } from "../app/caption-logic.ts";
-import { audioDuration, periodAudioUrl, preferredFilmRoute, visibleSourceLabel, transcriptReadingText } from "../app/media.ts";
+import { audioDuration, periodAudioUrl, filmForLocale, visibleSourceLabel, transcriptReadingText } from "../app/media.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
 import { MEDIA_ALTERNATIVES, mediaTextAssets, audioCaptionSource } from "../app/data/media-alternatives.ts";
 import { DEFAULT_READING_PREFERENCES, normalizeReadingPreferences, ordinaryEntryPreferences } from "../app/accessibility-logic.ts";
@@ -172,12 +172,12 @@ test("all source subtitles parse into positive, ordered cues", () => {
   }
 });
 
-test("an unconfigured film path can never be the default over an available path", () => {
+test("the film follows the interface language and never crosses over if its URL is absent", () => {
   const vimeo = "https://vimeo.com/1219703266", bilibili = "https://www.bilibili.com/video/BVexample";
-  assert.equal(preferredFilmRoute("zh", vimeo, ""), "vimeo");
-  assert.equal(preferredFilmRoute("en", vimeo, bilibili), "vimeo");
-  assert.equal(preferredFilmRoute("zh", vimeo, bilibili), "bilibili");
-  assert.equal(preferredFilmRoute("en", "", bilibili), "bilibili");
+  assert.deepEqual(filmForLocale("zh", vimeo, bilibili), { route: "bilibili", platform: "哔哩哔哩", sourceUrl: bilibili });
+  assert.deepEqual(filmForLocale("en", vimeo, bilibili), { route: "vimeo", platform: "Vimeo", sourceUrl: vimeo });
+  assert.equal(filmForLocale("zh", vimeo, "").sourceUrl, "");
+  assert.equal(filmForLocale("en", "", bilibili).sourceUrl, "");
 });
 
 test("audio metadata follows the selected language", () => {

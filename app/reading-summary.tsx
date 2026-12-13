@@ -1,3 +1,4 @@
+import { filmForLocale } from "./media";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
 import type { Trace } from "./data/trace-types";
 import { traceIsRead as isReadId } from "./reading-logic";
@@ -31,7 +32,7 @@ export function ReadingSummary({
   readSet: Set<string>;
   syncState: SyncState;
 }) {
-  const hasFilm = Boolean(vimeoUrl || bilibiliVideoUrl);
+  const hasFilm = Boolean(filmForLocale(locale, vimeoUrl, bilibiliVideoUrl).sourceUrl);
   const filmTotal = Number(hasFilm) + (SCRATCH_FILMS_ENABLED ? SCRATCH_FILMS.length : 0);
   const filmRead =
     Number(hasFilm && readSet.has(readableKey("film", "main"))) +

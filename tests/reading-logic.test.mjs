@@ -171,16 +171,16 @@ test("Bilibili embeds use the configured part and no other source parameters", (
     video + "?share_source=copy_web", video + "#extra",
   ]) assert.equal(bilibiliEmbedUrl(invalid), "", invalid);
 });
-test("the main film defaults by language and separates playback from the source link",async()=>{
+test("the main film follows the interface language and separates playback from the source link",async()=>{
   const entrance=await readFile(new URL("../app/film-player.tsx",import.meta.url),"utf8");
   assert.match(entrance,/className="media-status".*text\.mediaUnavailable/);
   assert.doesNotMatch(entrance,/影像即将抵达|coming to Bilibili/);
-  assert.match(entrance,/bilibiliEmbedUrl\(bilibiliVideoUrl, VERIFIED_BILIBILI_PART\)/);
+  assert.match(entrance,/bilibiliEmbedUrl\(sourceUrl, VERIFIED_BILIBILI_PART\)/);
   assert.match(entrance,/<button\s[^>]*className="film-play-poster"/);
   assert.doesNotMatch(entrance,/<a\s[^>]*className="film-play-poster"/);
   assert.match(entrance,/<a\s[^>]*className="film-source-link"[^>]*href=\{sourceUrl\}/);
-  assert.match(entrance,/preferredFilmRoute\(locale, vimeoUrl, bilibiliVideoUrl\)/);
-  assert.match(entrance,/bilibiliVideoUrl && <button/);
+  assert.match(entrance,/filmForLocale\(locale, vimeoUrl, bilibiliVideoUrl\)/);
+  assert.doesNotMatch(entrance,/film-route-options|selectRoute|setRoute/);
   assert.match(entrance,/route === "vimeo" && embed/);
   assert.match(entrance,/event.source !== iframe.current\?\.contentWindow/);
   assert.doesNotMatch(entrance,/<video|zhihuVideoUrl/);

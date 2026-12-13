@@ -242,7 +242,6 @@ html[data-reading-size="larger"] :is(.film-captions,.audio-captions) { font-size
 .held-water .film-viewport.is-expanded .media-frame { flex:1 1 auto; min-height:100px; aspect-ratio:auto; border:0; box-shadow:none; background:#102a35; }
 .film-viewport.is-expanded .film-captions { flex:0 0 auto; min-height:0; max-height:35dvh; overflow:auto; background:#102a35; font-size:clamp(16px,1.3vw,22px); }
 .held-water .film-viewport.is-expanded .film-route-footer { flex:0 0 auto; display:flex; flex-wrap:wrap; gap:4px 18px; padding:8px 6px 0; background:#102a35; }
-.film-viewport.is-expanded .film-route-options { display:none; }
 .film-expanded-controls { flex-basis:100%; display:flex; align-items:center; gap:12px; }
 .film-expanded-controls label { flex:1; min-width:40px; }
 .film-expanded-controls input { display:block; box-sizing:border-box; width:100%; height:44px; accent-color:#e6e6e3; }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T11:22:12.242582+00:00",
+  "preparedAt": "2026-12-13T11:41:46.878104+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -50,7 +50,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T11:22:12.242582+00:00",
+    "checkedAt": "2026-12-13T11:41:46.878104+00:00",
     "tests": 124,
     "browserWidths": [
       320,
@@ -63,7 +63,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-0a8325db7e01",
+    "releaseId": "global-d8129560349a",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -78,9 +78,9 @@
     "closingPassage": "Restored the horizon, line grouping and closing reflection without the chapter reference. Reduced motion keeps the line still.",
     "englishInterface": "Reviewed reader-facing English, including archived titles. Custom settings and blank fields preserved when replacing old defaults.",
     "feedbackInbox": "Private inbox, server receipts, offline replay and cross-device reading passes tested with isolated storage. Review at /review#feedback.",
-    "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Default Chinese route on the cover, explicit choices and playback preserved.",
+    "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Chinese main film uses P1. Both scratch cards link to the original parts.",
     "personalExport": "Opt-in single-file downloads in TXT, HTML, CSV, Markdown or JSON. Tested keyboard navigation, local fallback and separation of reading passes.",
-    "filmSourceLink": "The source link follows the film route. Bilibili uses the main part in a new tab. The Chinese text stays visible on mobile.",
+    "filmSourceLink": "Show only Bilibili in Chinese and only Vimeo in English on the film cover. Switch language to stop the player. External navigation and all five export formats follow the same language.",
     "inlineBilibili": "The Play film button loads the official player on demand. Use a verified CID only when the main film and part match. Keep external viewing separate.",
     "scratchReset": "Reset returns to the two cards, preserves the reading history, and follows the same reading pass. Both films can be opened and exported."
   },
