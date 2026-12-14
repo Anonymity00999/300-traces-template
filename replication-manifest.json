@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T02:44:57.558343+00:00",
+  "preparedAt": "2026-12-14T02:52:21.815934+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,7 +48,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T02:44:57.558343+00:00",
+    "checkedAt": "2026-12-14T02:52:21.815934+00:00",
     "tests": 200,
     "browserWidths": [
       320,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-1d8cf68f3532",
+    "releaseId": "global-5946351d05c1",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -103,7 +103,8 @@
     "contributionProgress": "On-demand checks for five recent contributions using a reading pass. Older records may need the original browser.",
     "instructionProgress": "Local browser only, including pinned instructions. No automatic publication.",
     "historyTransfer": "Pass-free local JSON backup. Preview and merge a backup or one of five original exports into the active reading pass. No transfer of contributions or original pass.",
-    "riverHeading": "One heading and one pause control in each language. Retired the old label and its editable setting."
+    "riverHeading": "One heading and one pause control in each language. Retired the old label and its editable setting.",
+    "relatedApp": "Restore App Store ID 6763101191 when old cloud settings still link to the adjacent Zhihu profile."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

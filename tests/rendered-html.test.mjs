@@ -13,6 +13,7 @@ import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
 import { PERIOD_EVENTS } from "../app/data/period-events.ts";
 import { resolvePageCopy } from "../app/page-copy.ts";
 import { initialReaderLocale } from "../app/reader-labels.ts";
+import { normalizeRelatedLinks } from "../app/data/site-settings.ts";
 import { openingLink } from "../app/opening-link.ts";
 
 test("new visitors start in Chinese and the passage opens in Chinese even for English readers", () => {
@@ -494,6 +495,28 @@ test("community links use canonical URLs and encounter groups", async () => {
     ["zhihu-curated-references", "zhihu-curated-references"],
   );
   assert.equal(links[9].activityId, "breakup-disconnection");
+
+  // The public API and reader also receive older, independently saved settings.
+  const [recommendation, app] = links.slice(8, 10);
+  const legacy = {
+    ...app, url: recommendation.url, activityId: "zhihu-nell-nell",
+    titleZh: "知乎答主 nell nell 的 App ·《分手断连》",
+    titleEn: "Zhihu answerer nell nell · App: Breakup Disconnection",
+    noteZh: "当前以答主知乎主页作为入口；App 名称按你提供的资料标注。",
+    noteEn: "The answerer’s Zhihu profile is the current entrance; the app title follows the supplied information.",
+  };
+  const expected = normalizeRelatedLinks([recommendation, app]);
+  const repaired = normalizeRelatedLinks([recommendation, legacy]);
+  assert.deepEqual(repaired, expected);
+  assert.deepEqual(normalizeRelatedLinks(repaired), expected);
+  const custom = { ...legacy, titleZh: "手动标题", noteEn: "Custom note", enabled: false };
+  const [edited] = normalizeRelatedLinks([custom]);
+  assert.equal(edited.url, app.url);
+  assert.equal(edited.titleZh, custom.titleZh);
+  assert.equal(edited.noteEn, custom.noteEn);
+  assert.equal(edited.enabled, false);
+  const updated = { ...expected[1], url: "https://example.org/new-app" };
+  assert.deepEqual(normalizeRelatedLinks([updated]), [updated]);
   assert.match(archive, /以斯帖的晨祷/);
   assert.match(archive, /related-links-category/);
   assert.match(archive, /related-activity-actions/);

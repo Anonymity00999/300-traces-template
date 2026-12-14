@@ -72,6 +72,24 @@ function linkText(value: string) {
   return earlierLinkText.get(value) ?? value;
 }
 
+// Old cloud settings gave the app the preceding recommendation's Zhihu URL.
+// Match both fields so a new destination or a custom label survives future edits.
+function repairLegacyAppLink(link: RelatedLink): RelatedLink {
+  if (link.id !== "zhihu-nell-nell-breakup-disconnection" ||
+      link.url !== "https://www.zhihu.com/people/98-22-89-83-29") return link;
+
+  return {
+    ...link,
+    url: "https://apps.apple.com/cn/app/%E5%88%86%E6%89%8B%E6%96%AD%E8%81%94-28%E5%A4%A9%E8%87%AA%E6%84%88%E6%97%85%E7%A8%8B/id6763101191",
+    ...(link.activityId === "zhihu-nell-nell" && { activityId: "breakup-disconnection" }),
+    ...(link.titleZh === "知乎答主 nell nell 的 App ·《分手断连》" && { titleZh: "《分手断联》App" }),
+    ...(link.titleEn === "《分手断连》 (Going no contact after a break-up) · An app by nell nell" &&
+      { titleEn: linkText("Breakup Disconnection · App") }),
+    ...(link.noteZh === "当前以答主知乎主页作为入口；App 名称按你提供的资料标注。" && { noteZh: "28 天自愈旅程。" }),
+    ...(link.noteEn === "View nell nell’s profile on Zhihu." && { noteEn: linkText("A 28-day self-recovery journey.") }),
+  };
+}
+
 export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
@@ -94,7 +112,7 @@ export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
     const omitNote = ["zhihu-moliere-viewing", "zhihu-fruit-world", "sooon-introduction", "sooon-exploration-guide"].includes(id);
     if (!titleZh && !titleEn) return [];
     seen.add(id);
-    return [{
+    return [repairLegacyAppLink({
       id,
       kind: source.kind === "community" ? "community" : "work",
       ...(activityId ? { activityId } : {}),
@@ -105,6 +123,6 @@ export function normalizeRelatedLinks(value: unknown): RelatedLink[] {
       ...(!omitNote && typeof source.noteZh === "string" && source.noteZh.trim() ? { noteZh: source.noteZh.trim().slice(0, 240) } : {}),
       ...(!omitNote && typeof source.noteEn === "string" && source.noteEn.trim() ? { noteEn: linkText(source.noteEn.trim().slice(0, 240)) } : {}),
       enabled: source.enabled !== false,
-    } satisfies RelatedLink];
+    })];
   });
 }
