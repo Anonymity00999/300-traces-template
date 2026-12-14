@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T03:48:29.227249+00:00",
+  "preparedAt": "2026-12-14T04:13:36.051994+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T03:48:29.227249+00:00",
-    "tests": 225,
+    "checkedAt": "2026-12-14T04:13:36.051994+00:00",
+    "tests": 229,
     "browserWidths": [
       320,
       390,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-5d9431d4467d",
+    "releaseId": "global-9b9f096744ea",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -109,7 +109,8 @@
     "originMonitor": "Optional independent domain and release integrity checks. Keep baselines and status outside the repository.",
     "clockFountain": "After a short hover, names emerge from the moving clock. Pause freezes the effect and the square restores the clock.",
     "participation": "Receipt follow-up, direct email, personal downloads, optional older submissions and manual screening room refresh.",
-    "audience": "Two complete rounds of public names, a natural stop and separate approved contribution and film sections."
+    "audience": "Two complete rounds of public names, a natural stop and separate approved contribution and film sections.",
+    "clockInteraction": "Three consecutive taps on the clock for touch, hover for mouse and two complete rounds."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

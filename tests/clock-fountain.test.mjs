@@ -24,9 +24,9 @@ test("crossing the clock or moving across its face cancels a pending release", (
   assert.ok(dwell.age(4) < 0);
   dwell.leave();
   assert.equal(dwell.age(20), -Infinity);
-  dwell.touch(22);
+  dwell.activate(22, "keyboard");
   dwell.leave();
-  assert.equal(dwell.age(25), 0, "a tap does not require holding the screen");
+  assert.equal(dwell.age(25), 0, "keyboard activation retains the three-second build-up");
 });
 
 test("the projected spindle matches the glass, including the tilted neutral position", () => {
@@ -105,7 +105,7 @@ test("finishing while hovering requires a new entrance or explicit replay", () =
   dwell.aim(10, 25, 102);
   assert.equal(dwell.age(105), 0);
   dwell.reset(true);
-  dwell.touch(140);
+  dwell.activate(140, "keyboard");
   assert.equal(dwell.age(143), 0);
 });
 
@@ -136,7 +136,7 @@ test("the drawn sequence tolerates late data, resize and refresh, fades, then re
   };
   const canvas = {width:0, height:0, hidden:true, getContext:() => surface};
   const fountain = createNameFountain(canvas);
-  fountain.dwell.touch(0);
+  fountain.dwell.activate(0, "keyboard");
   function draw(when, roster) {
     time = when;
     scene.hands = spatialClockFrame(when);
@@ -160,7 +160,7 @@ test("the drawn sequence tolerates late data, resize and refresh, fades, then re
   assert.ok(canvas.hidden && canvas.width === 0 && canvas.height === 0);
   draw(120, names);
   assert.ok(canvas.hidden);
-  fountain.dwell.touch(150);
+  fountain.dwell.activate(150, "keyboard");
   draw(153, ["replacement"]);
   assert.equal(canvas.hidden, false);
   fountain.clear();

@@ -1,6 +1,6 @@
 import { recordActivity } from "./reader-activity";
 import { createPortal } from "react-dom";
-import { clockPivot, createNameFountain } from "./clock-fountain";
+import { clockPivot, clockTaps, createNameFountain } from "./clock-fountain";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { clockSurfacePath, clockViewportFit, spatialClockFrame, scentFrame } from "./spatial-clock";
 import { ScentField } from "./scent-field";
@@ -76,7 +76,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
   const pausedRef = useRef(false);
   const reduceMotionRef = useRef(reducedMotion);
   const refreshMotion = useRef<(() => void) | null>(null);
-  const touchSurface = useRef<((x: number, y: number) => void) | null>(null);
+  const keyboardSurface = useRef<((x: number, y: number) => void) | null>(null);
   const echo = useRef<ReturnType<typeof createClockEcho> | null>(null);
   const responseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const settledTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -106,11 +106,11 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       echo.current?.dispose(); echo.current = null;
     };
   }, [preferences.enabled, locale]);
-  async function contact(x: number, y: number) {
+  async function contact(keyboard: boolean, x: number, y: number) {
     if (pausedRef.current || document.hidden || performance.now() - lastContact.current < 1600) return;
     lastContact.current = performance.now();
     const sequence = ++contactSequence.current;
-    touchSurface.current?.(x, y);
+    if (keyboard) keyboardSurface.current?.(x, y);
     setResponding(true); setAnnouncement(""); setResponse("");
     clearTimeout(responseTimer.current); clearTimeout(settledTimer.current);
     settledTimer.current = setTimeout(() => setResponding(false), 1500);
@@ -155,6 +155,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     const overlay = names.current;
     if (!overlay) return;
     const fountain = createNameFountain(overlay);
+    const taps = clockTaps();
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const scope = element.parentElement!;
     const rings = [...element.querySelectorAll<HTMLElement>(".clock-ripples i")];
@@ -435,12 +436,16 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       }
       rippleStarted=elapsed;request();return true;
     };
-    // Touch and keyboard users can start the same three-second build-up.
-    touchSurface.current = (x, y) => {
-      if (!still() && visible && disturb(x, y, true)) fountain.dwell.touch(elapsed);
+    // The same laptop can have a touchscreen and a mouse. Use the pointer
+    // that actually touched the clock, not screen size or the primary device.
+    keyboardSurface.current = (x, y) => {
+      taps.cancel();
+      if (!still() && visible && disturb(x, y, true)) fountain.dwell.activate(elapsed, "keyboard");
     };
     const move = (event: PointerEvent) => {
-      if (still() || !finePointer.matches || event.pointerType === "touch" || !visible) return;
+      if (still() || !visible) return;
+      if (event.pointerType !== "mouse") return taps.move(event);
+      taps.cancel();
       if (event.target instanceof Element && event.target.closest(".spatial-clock-pause,.spatial-clock-reset")) {
         leave();
         return;
@@ -466,11 +471,27 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       hovering=false;element.dataset.hovering="false";targetX=0;targetY=0;request();
     };
     const down = (event: PointerEvent) => {
-      // Operating the quiet controls must not also disturb the glass below them.
-      if (still() || !visible || (event.target instanceof Element && event.target.closest("button, a, input, textarea"))) return;
+      if (still() || !visible || document.hidden) return;
+      if (event.pointerType === "touch" || event.pointerType === "pen") {
+        fountain.dwell.leave();
+        if (event.target instanceof Element && event.target.closest(".spatial-clock-contact") && overlay.hidden) {
+          taps.down(event);
+        } else taps.cancel();
+        return;
+      }
+      taps.cancel();
+      if (event.target instanceof Element && event.target.closest("button, a, input, textarea")) return;
       disturb(event.clientX,event.clientY,true);
     };
+    const up = (event: PointerEvent) => {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      if (still() || !visible || document.hidden || !overlay.hidden) return taps.cancel();
+      const count = taps.up(event);
+      if (!count || !disturb(event.clientX, event.clientY, true)) return;
+      if (count === 3) fountain.dwell.activate(elapsed, "triple-tap");
+    };
     const scroll = () => {
+      taps.cancel();
       if (!visible) return;
       fountain.dwell.leave();
       // A full-window image must never follow the visitor down the page.
@@ -486,6 +507,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       request();
     };
     const clearWater = () => {
+      taps.cancel();
       scope.classList.remove("dock-clock-controls");
       fountain.clear();
       for (const ring of rings) ring.removeAttribute("style");
@@ -498,17 +520,24 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     };
     resetSurface.current = () => { clearWater(); elapsed = 0; request(); };
     const escape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !overlay.hidden && !document.querySelector("dialog[open]")) resetClock();
+      if (event.key !== "Escape") return;
+      taps.cancel();
+      if (!overlay.hidden && !document.querySelector("dialog[open]")) resetClock();
     };
     const exit = (event: Event) => {
-      if (event.target instanceof Node && !scope.contains(event.target) && !overlay.hidden) resetClock();
+      if (event.target instanceof Node && !scope.contains(event.target)) {
+        taps.cancel();
+        if (!overlay.hidden) resetClock();
+      }
     };
     const preference = () => {
+      taps.cancel();
       if (reduceMotionRef.current || motion.matches) clearWater();
       targetX=currentX;targetY=currentY;lastTime=0;request();
     };
     refreshMotion.current=preference;
     const visibility = () => {
+      taps.cancel();
       lastTime=0;
       if (document.hidden) { fountain.dwell.leave();cancelAnimationFrame(frame);frame=0;element.dataset.motion="offscreen"; }
       else resize();
@@ -534,6 +563,9 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     scope.addEventListener("pointermove",move,{passive:true});
     scope.addEventListener("pointerleave",leave);
     scope.addEventListener("pointerdown",down,{passive:true});
+    scope.addEventListener("pointerup",up,{passive:true});
+    scope.addEventListener("pointercancel",taps.cancel);
+    window.addEventListener("blur",taps.cancel);
     window.addEventListener("scroll",scroll,{passive:true});
     document.addEventListener("visibilitychange",visibility);
     motion.addEventListener("change",preference);
@@ -545,11 +577,14 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       document.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", exit, true);
       document.removeEventListener("focusin", exit);
-      touchSurface.current=null;
+      keyboardSurface.current=null;
       refreshMotion.current=null;
       cancelAnimationFrame(frame);observer.disconnect();sizeObserver.disconnect();
       scope.removeEventListener("pointermove",move);scope.removeEventListener("pointerleave",leave);
       scope.removeEventListener("pointerdown",down);
+      scope.removeEventListener("pointerup",up);
+      scope.removeEventListener("pointercancel",taps.cancel);
+      window.removeEventListener("blur",taps.cancel);
       window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);
       motion.removeEventListener("change",preference);surface.removeEventListener("webglcontextlost",onLost);
       glass?.dispose();
@@ -607,7 +642,10 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     <button className="spatial-clock-contact" type="button" aria-label={preferences.enabled ? copy.echo : copy.touch} aria-describedby={preferences.enabled ? id+"-clock-description" : undefined}
       onClick={event => {
         const rect = event.currentTarget.getBoundingClientRect();
-        void contact(event.detail === 0 ? rect.left + rect.width / 2 : event.clientX, event.detail === 0 ? rect.top + rect.height / 2 : event.clientY);
+        // Touch also produces a compatibility click. It may sound the echo
+        // but must never arm a second, delayed launch.
+        const keyboard = event.detail === 0 && !(event.nativeEvent as PointerEvent).pointerType;
+        void contact(keyboard, rect.left + rect.width / 2, rect.top + rect.height / 2);
       }}>
       <span className="clock-contact-ring" aria-hidden="true" />
       {preferences.enabled && <span className="clock-contact-cue" aria-hidden="true">{copy.cue}</span>}

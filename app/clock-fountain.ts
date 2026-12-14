@@ -12,45 +12,86 @@ const ease = (v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+// Pointer timestamps keep the gesture independent of rendering speed and
+// the longer audio cooldown. A swipe, long press or pinch breaks the sequence.
+type Contact = Pick<PointerEvent, "pointerId" | "clientX" | "clientY" | "timeStamp">;
+export function clockTaps() {
+  let start: Contact | undefined;
+  let count = 0;
+  let last = -Infinity;
+  function cancel() {
+    start = undefined;
+    count = 0;
+  }
+  function move(event: Contact) {
+    if (!start || event.pointerId !== start.pointerId) return;
+    if (Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 14) cancel();
+  }
+  return {
+    cancel, move,
+    down(event: Contact & Pick<PointerEvent, "isPrimary" | "button">) {
+      if (start || !event.isPrimary || event.button !== 0) return cancel();
+      // Only retain coordinates, never a DOM event or its target.
+      const { pointerId, clientX, clientY, timeStamp } = event;
+      start = { pointerId, clientX, clientY, timeStamp };
+    },
+    up(event: Contact) {
+      move(event);
+      if (!start || event.pointerId !== start.pointerId) return 0;
+      const duration = event.timeStamp - start.timeStamp;
+      start = undefined;
+      if (duration < 0 || duration > 500) {
+        cancel();
+        return 0;
+      }
+      if (event.timeStamp < last || event.timeStamp - last > 650) count = 0;
+      last = event.timeStamp;
+      const taps = ++count;
+      if (taps === 3) cancel();
+      return taps;
+    },
+  };
+}
+
 // Use the clock's visible time, including for the waiting period. A small
 // amount of pointer noise should not prevent a deliberate hold.
 export function clockDwell() {
   let hold: Point | null = null;
-  let since = Infinity;
+  let launchAt = Infinity;
   let released = false;
   let pointerInside = false;
   let waitForExit = false;
   return {
     aim(x: number, y: number, time: number) {
       pointerInside = true;
-      if (released || waitForExit || (!hold && since !== Infinity)) return;
+      if (released || waitForExit || (!hold && launchAt !== Infinity)) return;
       if (hold && Math.hypot(x - hold.x, y - hold.y) <= 6) return;
       hold = { x, y };
-      since = time;
+      launchAt = time + 3;
     },
-    touch(time: number) {
+    activate(time: number, source: "keyboard" | "triple-tap") {
       if (released) return;
       waitForExit = false;
       hold = null;
-      since = time;
+      launchAt = source === "triple-tap" ? time : time + 3;
     },
     leave() {
       pointerInside = false;
       waitForExit = false;
-      if (hold && !released) since = Infinity;
+      if (hold && !released) launchAt = Infinity;
       hold = null;
     },
     // Pointer jitter at the end must not start an unrequested third lap.
-    // A fresh entry or an explicit tap/keyboard activation can replay it.
+    // A fresh entry or an explicit triple tap or keyboard activation can replay it.
     reset(finished = false) {
       waitForExit = finished && pointerInside;
       pointerInside = false;
       hold = null;
-      since = Infinity;
+      launchAt = Infinity;
       released = false;
     },
     age(time: number) {
-      const age = time - since - 3;
+      const age = time - launchAt;
       if (age >= 0) released = true;
       return age;
     },
