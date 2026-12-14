@@ -70,4 +70,4 @@ export async function contributionReviewHandler(req: any, res: any) {
     return sendJson(res, 200, { ok: true, ...await service.review(input) });
   } catch (error) { return errorResponse(res, error); }
 }
-export const ownContributionRecords = (key: string) => service.ownRecords(key);
+export const ownContributionRecords = (key: string) => service.indexedRecords(key);

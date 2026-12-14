@@ -10,6 +10,8 @@ const { server, origin } = await serve(process.argv[2] || "dist");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const errors = [];
 let interrupt = false;
+const guestRequests = [];
+const contact = "sooongather@outlook.com";
 const entries = (prefix) => [...fakeBlob.data.keys()].filter((path) => path.startsWith(prefix));
 const capture = async (page, name) => {
   if (process.env.MAILBOX_QA_DIR)
@@ -64,6 +66,7 @@ async function tab(width, locale = "zh") {
     };
     try {
       const body = req.postData() ? req.postDataJSON() : {};
+      if (handler === submit) guestRequests.push(body);
       await handler({ method: req.method(), headers, query, body }, res);
       if (handler === submit && interrupt) {
         // Lose the confirmation after the server has committed the letter.
@@ -108,12 +111,26 @@ try {
   const [reader, other, manager] = await Promise.all([tab(390), tab(320, "en"), tab(1200)]);
   await Promise.all([home(reader), home(other), manager.goto(origin + "/review/index.html#feedback")]);
   await menu(reader, "反馈");
+  const email = reader.locator(".feedback-mail a");
+  assert.equal(await email.getAttribute("href"), "mailto:" + contact);
+  assert.equal(await email.innerText(), contact);
+  assert.equal(await reader.locator(".letter-progress").count(), 0);
   const msg = "海浪声让我停下来，把那周读完了。";
   await send(reader, msg);
   const mark = reader.locator(".feedback-received .delivery-details bdi");
   const code = await mark.innerText();
   assert.match(code, /^[A-Z0-9]{8}$/);
   assert.match(await reader.locator(".feedback-received h2").innerText(), /已收到反馈/);
+  assert.equal(await reader.locator(".letter-progress").count(), 0);
+  assert.equal(await email.getAttribute("href"), "mailto:" + contact);
+  assert.equal(guestRequests.length, 1);
+  const lookup = guestRequests[0].receiptKey;
+  assert.match(lookup, /^[a-f0-9]{32}$/);
+  assert.ok(
+    !JSON.stringify(guestRequests[0]).includes(
+      await reader.evaluate((k) => localStorage.getItem(k), passKey),
+    ),
+  );
   await assertFits(reader);
   await capture(reader, "receipt");
   await reader.keyboard.press("Escape");
@@ -127,12 +144,13 @@ try {
     /visitor@example|海浪声让我/,
   );
   const panel = reader.locator(".letter-progress");
-  await panel.locator("summary").first().click();
-  await panel.locator(".letter-key summary").click();
-  const lookup = await panel.locator("code").innerText();
-  assert.match(lookup, /^[a-f0-9]{32}$/);
-  await panel.locator(".letter-check").click();
+  assert.equal(guestRequests.length, 1, "no automatic request when the dialog reopens");
+  assert.equal(await panel.locator("input,code").count(), 0);
+  assert.ok(!(await panel.innerHTML()).includes(lookup));
+  await panel.locator("summary").click();
   await panel.locator('[data-state="received"]').waitFor();
+  assert.deepEqual(guestRequests.at(-1), { action: "status", receiptKey: lookup });
+  assert.match(await panel.innerText(), new RegExp(code));
   await assertFits(reader);
   await reader.keyboard.press("Escape");
   assert.equal(entries("progress/").length, 0, "A feedback-only visit does not create a reading pass");
@@ -162,27 +180,33 @@ try {
   await unlock(key);
   await manager.locator('.inbox-item[data-state="handled"]').waitFor();
   await menu(other, "Feedback");
-  const remote = other.locator(".letter-progress");
-  await remote.locator("summary").click();
-  await remote.locator("input").fill(lookup);
-  await remote.locator(".letter-check").click();
-  await remote.locator('[data-state="handled"]').waitFor();
-  assert.ok(!(await remote.innerText()).includes(msg));
+  assert.equal(await other.locator(".feedback-mail a").getAttribute("href"), "mailto:" + contact);
+  assert.equal(await other.locator(".letter-progress,.delivery-history").count(), 0);
   assert.ok(!(await other.evaluate(() => JSON.stringify(localStorage))).includes(lookup));
-  const update = "We went to the cinema together.";
-  await remote.locator("textarea").fill(update);
-  interrupt = true;
-  await remote.locator('button[type="submit"]').click();
-  await remote.locator('[role="alert"]').waitFor();
-  assert.equal(await remote.locator("textarea").inputValue(), update);
-  interrupt = false;
-  await remote.locator('button[type="submit"]').click();
-  await remote.locator('[data-state="received"]').waitFor();
-  assert.equal(await remote.locator("textarea").inputValue(), "");
-  assert.ok(await remote.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
-  await assertFits(other);
-  await capture(other, "followup");
   await other.keyboard.press("Escape");
+  await menu(reader, "反馈");
+  await panel.locator("summary").click();
+  await panel.locator('[data-state="handled"]').waitFor();
+  assert.ok(!(await panel.innerHTML()).includes(lookup));
+  assert.ok(!(await panel.innerText()).includes(msg));
+  const update = "We went to the cinema together.";
+  await panel.locator("textarea").fill(update);
+  interrupt = true;
+  await panel.locator('button[type="submit"]').click();
+  await panel.locator('[role="alert"]').waitFor();
+  assert.equal(await panel.locator("textarea").inputValue(), update);
+  interrupt = false;
+  await panel.locator('button[type="submit"]').click();
+  await panel.locator('[data-state="received"]').waitFor();
+  assert.equal(await panel.locator("textarea").inputValue(), "");
+  assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  assert.doesNotMatch(
+    await reader.evaluate(() => JSON.stringify(localStorage)),
+    /visitor@example|海浪声让我|cinema together/,
+  );
+  await assertFits(reader);
+  await capture(reader, "followup");
+  await reader.keyboard.press("Escape");
   await manager.reload();
   await unlock(key);
   await manager.locator('.inbox-item[data-state="received"]').waitFor();
@@ -203,6 +227,8 @@ try {
   await other.evaluate(() => window.dispatchEvent(new Event("online")));
   await other.getByRole("heading", { name: "Feedback received" }).waitFor();
   await other.locator(".feedback-received bdi").waitFor();
+  const otherCode = await other.locator(".feedback-received bdi").innerText();
+  assert.notEqual(otherCode, code);
   assert.equal(entries("feedback/").length, 2, "Retry must not duplicate the letter");
   await assertFits(other);
   await other.keyboard.press("Escape");
@@ -215,6 +241,13 @@ try {
   assert.ok(entries("progress/").includes("progress/" + codeA + ".json"));
   await reader.keyboard.press("Escape");
   await restore(other, codeA);
+  await menu(other, "Feedback");
+  assert.equal(
+    await other.locator(".delivery-history,.letter-progress").count(),
+    0,
+    "switching passes must not expose previous receipts, even on the same browser",
+  );
+  await other.keyboard.press("Escape");
   const before = fakeBlob.version;
   await other.reload();
   await other.locator(".archive-shell.is-ready").waitFor();
@@ -232,9 +265,31 @@ try {
   assert.equal(await reader.locator(".contribution-progress bdi").innerText(), contributionCode);
   await assertFits(reader);
   await capture(reader, "contribution-progress");
+
+  // If confirmation arrives after switching passes, credit only the original sender.
+  const delayed = await tab(390, "en");
+  await home(delayed);
+  const original = await delayed.evaluate((k) => localStorage.getItem(k), passKey);
+  assert.ok(original && original !== codeA);
+  interrupt = true;
+  await menu(delayed, "Feedback");
+  await send(delayed, "A delayed confirmation");
+  await delayed.getByRole("heading", { name: "Feedback pending" }).waitFor();
+  await delayed.keyboard.press("Escape");
+  await restore(delayed, codeA);
+  interrupt = false;
+  await delayed.evaluate(() => window.dispatchEvent(new Event("online")));
+  await delayed.waitForFunction(
+    (owner) => !!localStorage.getItem("300-traces-letter-keys-v2:" + owner),
+    original,
+  );
+  await menu(delayed, "Feedback");
+  assert.equal(await delayed.locator(".delivery-history,.letter-progress").count(), 0);
+  assert.ok(!JSON.stringify(guestRequests.at(-1)).includes(original));
+  await delayed.close();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: private receipt, replay after lost response, authenticated inbox, lock, reading pass, contribution",
+    "PASS: automatic receipt, email, private follow-up, pass isolation, offline replay, inbox, contribution",
   );
 } finally {
   await browser.close();

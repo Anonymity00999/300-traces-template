@@ -1,3 +1,4 @@
+import { recordActivity } from "./reader-activity";
 import { createPortal } from "react-dom";
 import { clockPivot, createNameFountain } from "./clock-fountain";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
@@ -53,6 +54,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
   useEffect(() => { authorsRef.current = authors; }, [authors]);
   const resetSurface = useRef<(() => void) | null>(null);
   function resetClock() {
+    recordActivity({ kind: "clock-reset" });
     pausedRef.current = false;
     setPaused(false);
     lastContact.current = -Infinity;
@@ -61,6 +63,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
   }
   function togglePause() {
     pausedRef.current = !pausedRef.current;
+    recordActivity({ kind: pausedRef.current ? "clock-pause" : "clock-resume" });
     setPaused(pausedRef.current);
     if (pausedRef.current) stopContact();
     refreshMotion.current?.();
@@ -393,13 +396,15 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
           : [300, 325];
         const scale = Math.min(box.width / 600, box.height / 650);
         const origin = { x: box.left + box.width / 2 + (px - 300) * scale, y: box.top + box.height / 2 + (py - 325) * scale };
-        if (overlay.hidden) {
+        if (overlay.hidden && authorsRef.current.length) {
           scope.classList.toggle("dock-clock-controls", box.bottom - box.height * .05 > innerHeight - 10);
         }
         const pauseRect = pauseButton.getBoundingClientRect(), resetRect = resetButton.getBoundingClientRect();
+        const wasHidden = overlay.hidden;
         fountain.paint(age, authorsRef.current, {
           w: window.innerWidth, h: window.innerHeight, origin, hands: moment, turn: currentX,
         }, [pauseRect, resetRect].map(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })));
+        if (wasHidden && !overlay.hidden) recordActivity({ kind: "clock-open" });
       }
       if (moving) frame = requestAnimationFrame(draw);
     };

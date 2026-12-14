@@ -1,3 +1,4 @@
+import { recordActivity } from "./reader-activity";
 import { useEffect, useRef, useState } from "react";
 import type { RelatedLink } from "./data/site-settings";
 import type { CopyLocale } from "./page-copy";
@@ -158,6 +159,7 @@ function ProjectMaterials({ t }: Pick<SecondaryProps, "t">) {
           <a
             className="offer-button"
             href="https://github.com/Anonymity00999/300-traces-template"
+            onClick={() => recordActivity({ kind: "project" })}
             target="_blank"
             rel="noreferrer"
           >
@@ -194,6 +196,7 @@ export function SecondarySection(props: SecondaryProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, [downloadRequest]);
+  const [includeEarlier, setIncludeEarlier] = useState(false);
   const [format, setFormat] = useState<ExportFormat | "">("");
   const [exportStatus, setExportStatus] = useState<"idle" | "pending" | "started" | "partial" | "failed">(
     "idle",
@@ -205,7 +208,7 @@ export function SecondarySection(props: SecondaryProps) {
     if (pending || !format) return;
     setExportStatus("pending");
     try {
-      const complete = await downloadPersonalData(props, format);
+      const complete = await downloadPersonalData(props, format, includeEarlier);
       setExportStatus(complete ? "started" : "partial");
       if (complete) triggerTimeGesture("export");
     } catch {
@@ -247,6 +250,11 @@ export function SecondarySection(props: SecondaryProps) {
             {t.exportIntro && <p>{t.exportIntro}</p>}
             <div className="participant-export-option">
               <p>{t.personalExportIntro}</p>
+              <label className="include-earlier">
+                <input type="checkbox" checked={includeEarlier} disabled={pending}
+                  onChange={event => setIncludeEarlier(event.target.checked)} />
+                {locale === "zh" ? "补查早期投稿" : "Include older submissions"}
+              </label>
               <div className="participant-export-actions">
                 <select
                   id="participant-export-format"

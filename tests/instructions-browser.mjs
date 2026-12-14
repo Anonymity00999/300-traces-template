@@ -63,6 +63,20 @@ try {
     assert.ok(await step(pinned, "done").isChecked());
     assert.ok(await step(old, "done").isChecked());
     assert.ok(await step(added, "started").isChecked());
+    // The library can be a reader's first stop. Its newly created local
+    // pass must own both edited legacy cards and new cards, without requests.
+    const passKey = "trace-archive-passport-v1";
+    const pass = await page.evaluate(key => localStorage.getItem(key), passKey);
+    assert.match(pass, /^[a-zA-Z0-9_-]{16,80}$/);
+    await page.evaluate(key => localStorage.setItem(key, "a-different-reading-pass"), passKey);
+    await page.reload();
+    assert.ok(await step(pinned, "ready").isChecked());
+    assert.equal(await old.count() + await added.count(), 0);
+    await page.evaluate(({ key, pass }) => localStorage.setItem(key, pass), { key: passKey, pass });
+    await page.reload();
+    assert.ok(await step(pinned, "done").isChecked());
+    assert.ok(await step(old, "done").isChecked());
+    assert.ok(await step(added, "started").isChecked());
     await step(old, "ready").check();
     await page.reload();
     assert.ok(await step(old, "ready").isChecked());

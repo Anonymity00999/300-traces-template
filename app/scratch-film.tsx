@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { SCRATCH_FILMS, SCRATCH_FILMS_ENABLED, scratchFilmSources, type ScratchFilm } from "./data/scratch-films";
 import "./scratch-film.css";
+import { recordActivity } from "./reader-activity";
 import { MediaTextAlternative } from "./media-accessibility";
 import { createScratchSurface, position, type Point } from "./scratch-surface";
 
@@ -323,7 +324,10 @@ function RevealedFilm({ film, locale }: { film: ScratchFilm; locale: "zh" | "en"
           className="scratch-film-watch"
           ref={buttonRef}
           aria-live="polite"
-          onClick={() => window.open(current.sourceUrl, "_blank", "noopener,noreferrer")}
+          onClick={() => {
+            window.open(current.sourceUrl, "_blank", "noopener,noreferrer");
+            recordActivity({ kind: "film-play", id: film.id, status: current.route });
+          }}
         >
           {zh ? "穿梭" : "Watch film"}
           {alternate && (zh ? `至${current.platform}` : ` on ${current.platform}`)} ↗
@@ -335,7 +339,10 @@ function RevealedFilm({ film, locale }: { film: ScratchFilm; locale: "zh" | "en"
         <button
           type="button"
           className="scratch-film-switch"
-          onClick={() => setSwitched((value) => !value)}
+          onClick={() => {
+            recordActivity({ kind: "film", id: film.id, status: alternate.route });
+            setSwitched((value) => !value);
+          }}
         >
           {zh ? `切换至${alternate.platform}` : `Switch to ${alternate.platform}`}
         </button>

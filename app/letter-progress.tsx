@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { archiveRequest } from "./archive-service";
-import { forgetLetter, isLetterKey, savedLetters, type LetterKey } from "./feedback-keys";
+import { savedLetters, type LetterKey } from "./feedback-keys";
 import type { CopyLocale } from "./page-copy";
 import { newRecordId } from "./record-id";
+import { recordActivity } from "./reader-activity";
 
 const labels = {
   zh: { received: "已收到", read: "已读", handled: "已处理" },
@@ -16,11 +17,11 @@ type Progress = {
 };
 
 // A lookup is always reader-initiated. Never poll the inbox in the background.
-export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justSent?: LetterKey }) {
+export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: string }) {
   const zh = locale === "zh";
-  const [letters, setLetters] = useState(savedLetters);
-  const [selected, setSelected] = useState(justSent?.key ?? letters[0]?.key ?? "");
-  const [other, setOther] = useState("");
+  const [letters] = useState(() => savedLetters(pass));
+  const [index, setIndex] = useState(0);
+  const selected = letters[index];
   const [result, setResult] = useState<Progress>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,9 +29,8 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
   const [notice, setNotice] = useState("");
   const updateId = useRef("");
   const active = useRef<AbortController | null>(null);
-  const code = selected || other.trim().toLowerCase();
-  const stored = letters.some((item) => item.key === selected);
   useEffect(() => () => active.current?.abort(), []);
+  if (!selected) return null;
 
   function clear() {
     setResult(undefined);
@@ -39,14 +39,10 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
     updateId.current = "";
   }
 
-  async function request(appending: boolean) {
+  async function request(appending: boolean, letter: LetterKey = selected) {
     if (active.current) return;
     setNotice("");
     setError("");
-    if (!isLetterKey(code)) {
-      setError(zh ? "请输入完整的 32 位私密查询码。" : "Enter your 32-character private key.");
-      return;
-    }
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
@@ -59,7 +55,7 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
         signal: controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          receiptKey: code,
+          receiptKey: letter.key,
           ...(appending
             ? { action: "followUp", updateId: updateId.current, message: note.trim() }
             : { action: "status" }),
@@ -69,7 +65,7 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
       if (controller.signal.aborted) return;
       if (response.status === 404) {
         setResult(undefined);
-        setError(zh ? "未找到这份回执，请核对查询码。" : "Receipt not found. Check your private key.");
+        setError(zh ? "暂时找不到这份回执。" : "We couldn’t find this receipt.");
         return;
       }
       if (response.status === 422 && data?.code === "full") {
@@ -79,7 +75,7 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
       if (
         response.status !== 200 ||
         data?.ok !== true ||
-        !/^[0-9A-F]{8}$/.test(data.code) ||
+        data.code !== letter.code ||
         !Object.hasOwn(labels.zh, data.status) ||
         !Number.isInteger(data.updates) ||
         !Number.isFinite(Date.parse(data.updatedAt)) ||
@@ -87,6 +83,17 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
       )
         throw Error();
       setResult(data);
+      if (!letter.legacy) {
+        recordActivity(
+          {
+            kind: appending ? "follow-up" : "feedback-status",
+            receipt: letter.code,
+            status: data.status,
+            ...(appending ? { at: data.updatedAt } : {}),
+          },
+          pass,
+        );
+      }
       if (appending) {
         setNote("");
         updateId.current = "";
@@ -111,118 +118,42 @@ export function LetterProgress({ locale, justSent }: { locale: CopyLocale; justS
     }
   }
 
-  async function copy() {
-    setNotice("");
-    setError("");
-    try {
-      await navigator.clipboard.writeText(selected);
-      setNotice(zh ? "查询码已复制，请妥善保管。" : "Private key copied. Keep it safe.");
-    } catch {
-      setError(zh ? "请按住查询码复制。" : "Select the private key to copy it.");
-    }
-  }
-
   return (
-    <details className="letter-progress">
-      <summary>
-        {selected
-          ? zh
-            ? "查进度 · 补充反馈"
-            : "Check status or send an update"
-          : zh
-            ? "用私密查询码查进度"
-            : "Check status with a private key"}
-      </summary>
+    <details
+      className="letter-progress"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !result && !note) void request(false);
+      }}
+    >
+      <summary>{zh ? "查进度 · 补充反馈" : "Check status or send an update"}</summary>
       <fieldset disabled={busy} aria-busy={busy}>
-        {!justSent && letters.length > 0 && (
+        {letters.length > 1 && (
           <label>
             {zh ? "选择回执" : "Choose a receipt"}
             <select
-              value={selected}
+              value={index}
               disabled={!!note}
-              onChange={(e) => {
+              onChange={(event) => {
+                const next = event.currentTarget.selectedIndex;
+                if (!letters[next]) return;
                 clear();
-                setSelected(e.target.value);
-                setOther("");
+                setIndex(next);
+                void request(false, letters[next]);
               }}
             >
-              {letters.map((item) => (
-                <option key={item.key} value={item.key}>
+              {letters.map((item, i) => (
+                <option key={i} value={i}>
                   {item.code} · {new Date(item.receivedAt).toLocaleDateString(zh ? "zh-CN" : "en-AU")}
                 </option>
               ))}
-              <option value="">{zh ? "输入其他查询码" : "Enter another key"}</option>
             </select>
           </label>
         )}
-        {selected ? (
-          <details className="letter-key">
-            <summary>
-              {zh ? "保存私密查询码，换设备也能查" : "Save your private key for another device"}
-            </summary>
-            <span>
-              {zh
-                ? "凭此码可查状态、补充进度，请勿公开。"
-                : "Anyone with this key can check the status and add updates. Keep it private."}
-            </span>
-            <code dir="ltr">{selected}</code>
-            <button type="button" onClick={copy}>
-              {zh ? "复制查询码" : "Copy private key"}
-            </button>
-            {stored && (
-              <button
-                type="button"
-                disabled={!!note}
-                onClick={() => {
-                  if (!forgetLetter(selected)) {
-                    setError(zh ? "无法移除此查询码。" : "Couldn’t remove this key.");
-                    return;
-                  }
-                  clear();
-                  setLetters(savedLetters());
-                  setSelected("");
-                  setOther("");
-                  setNotice(
-                    zh
-                      ? "已从本浏览器移除查询码，来信仍保留。"
-                      : "Key removed from this browser. Your message is still on file.",
-                  );
-                }}
-              >
-                {zh ? "移除本机查询码" : "Forget on this browser"}
-              </button>
-            )}
-          </details>
-        ) : (
-          <label>
-            {zh ? "私密查询码" : "Private key"}
-            <input
-              type="password"
-              autoComplete="off"
-              value={other}
-              maxLength={64}
-              disabled={!!note}
-              onChange={(e) => {
-                clear();
-                setOther(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void request(false);
-                }
-              }}
-            />
-          </label>
+        {(result || error) && (
+          <button type="button" className="letter-check" onClick={() => void request(false)}>
+            {zh ? "刷新进度" : "Refresh status"}
+          </button>
         )}
-        {justSent && selected && !stored && (
-          <span>
-            {zh ? "本浏览器未保存查询码，请先复制。" : "This browser hasn’t saved your key. Copy it now."}
-          </span>
-        )}
-        <button type="button" className="letter-check" onClick={() => void request(false)}>
-          {zh ? "查询处理进度" : "Check status"}
-        </button>
         <div role="status">
           {busy
             ? zh

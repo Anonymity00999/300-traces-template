@@ -426,7 +426,8 @@ test("the shared viewing room stays separate from the artwork", async () => {
   assert.doesNotMatch(room, /短轮询|托管或转码|data\.error|error\.message/);
   assert.match(room, /videoUrl/);
   assert.match(room, /api\/watch-room/);
-  assert.match(room, /15000/);
+  assert.match(room, /刷新消息/);
+  assert.match(room, /Refresh/);
   assert.match(communityApi, /WATCH_ROOM_MAX_AGE/);
   assert.match(communityApi, /WATCH_MAX_MESSAGES/);
   assert.match(hosting, /api\/watch-room/);
@@ -444,7 +445,7 @@ test("public reads are cached and quiet by default", async () => {
 
   assert.match(archive, /120000/);
   assert.match(mainland, /120000/);
-  assert.match(room, /15000/);
+  assert.doesNotMatch(room, /setInterval|void pull\(/);
   assert.match(community, /s-maxage=120/);
   assert.match(settings, /s-maxage=300/);
   assert.match(atmosphere, /s-maxage=300/);

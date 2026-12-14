@@ -116,6 +116,19 @@
   min-height: 42px;
   padding-inline: 19px;
 }
+.feedback-mail {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--muted);
+  font: 14px/1.6 var(--archive-font-ui);
+  overflow-wrap: anywhere;
+}
+.feedback-mail a {
+  color: #27534f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .feedback-received {
   display: flex;
   gap: 17px;
@@ -606,9 +619,8 @@
   border: 0;
   color: inherit;
 }
-.letter-progress label, .letter-progress code, .letter-progress time { display: block; }
-.letter-progress code { margin-top: 6px; user-select: all; }
-.letter-progress :is(textarea, select, input) {
+.letter-progress label, .letter-progress time { display: block; }
+.letter-progress :is(textarea, select) {
   display: block;
   box-sizing: border-box;
   width: 100%;

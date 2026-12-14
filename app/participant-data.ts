@@ -1,4 +1,5 @@
-/** Personal archive v3: identity, browsing, opening dates, and authored witnesses only. */
+import type { ReaderActivity } from "./reader-activity";
+import type { PROJECT_SOURCE } from "./project-contact";
 export type OpeningTimes = Record<string, { firstOpenedAt: string; lastOpenedAt: string }>;
 const validId = (value: unknown): value is string => typeof value === "string" && /^[\w-]{1,100}$/.test(value) && !["__proto__", "prototype", "constructor"].includes(value);
 export function cleanIds(value: unknown): string[] {
@@ -43,12 +44,14 @@ export function safeWitness(value: Record<string, unknown>): Record<string, stri
   for (const key of ["id", "createdAt", "url", "title", "excerpt", "reason", "message", "name", "publishedAt", "date", "caption", "type", "kind"]) {
     if (typeof value[key] === "string" && value[key]) result[key] = value[key] as string;
   }
+  if (typeof value.status === "string" && ["queued", "pending", "approved", "not-used", "unconfirmed"].includes(value.status))
+    result.status = value.status;
   return result;
 }
 export function ownLocalWitnesses(history: unknown[], userCode: string) {
   return history.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-    .filter((item) => item.userCode === userCode && item.recordKind !== "feedback" && item.record && typeof item.record === "object")
-    .map((item) => safeWitness({ ...(item.record as object), id: item.id, createdAt: item.createdAt }));
+    .filter((item) => Boolean(userCode) && item.userCode === userCode && item.recordKind !== "feedback" && item.recordKind !== "guestbook" && item.record && typeof item.record === "object")
+    .map((item) => safeWitness({ ...(item.record as object), id: item.id, createdAt: item.createdAt, status: item.status }));
 }
 export function personalExport(userCode: string, materials: Record<string, unknown>[], readingTime: OpeningTimes, witnesses: Record<string, unknown>[]) {
   return {
@@ -66,7 +69,11 @@ export const exportFormats = ["txt", "html", "csv", "md", "json"] as const;
 export type ExportFormat = (typeof exportFormats)[number];
 
 type ArchiveArgs = [
-  data: ReturnType<typeof personalExport>,
+  data: ReturnType<typeof personalExport> & {
+    activities?: (ReaderActivity & { action: string })[];
+    source?: typeof PROJECT_SOURCE;
+    incomplete?: boolean;
+  },
   locale: "zh" | "en",
   counts: { total: number; images: number; articles: number },
   emptyText: string,
@@ -100,6 +107,15 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     total: zh ? "总痕迹" : "Items opened",
     images: zh ? "按日期浏览的图片" : "Images shown in the timeline",
     articles: zh ? "按日期浏览的文章" : "Articles shown in the timeline",
+    status: zh ? "状态" : "Status",
+    receipt: zh ? "回执号" : "Receipt",
+    rating: zh ? "评分" : "Rating",
+    count: zh ? "次数" : "Count",
+    firstAt: zh ? "首次操作" : "First action",
+    at: zh ? "最近操作" : "Last action",
+    detail: zh ? "内容" : "Details",
+    zhihu: zh ? "知乎" : "Zhihu",
+    email: zh ? "联系邮箱" : "Contact email",
   };
   type Key = keyof typeof labels;
   type Entry = { heading: string; fields: Partial<Record<Key, string>> };
@@ -127,6 +143,16 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
   const kindLabel = (key: unknown, fallback: string) =>
     typeof key === "string" && Object.hasOwn(kinds, key) ? kinds[key] : fallback;
   const unknown = zh ? "未知" : "Unknown";
+  const states: Record<string, [string, string]> = {
+    received: ["已收到","Received"], read: ["已读","Read"], handled: ["已处理","Handled"],
+    pending: ["待审核","Pending"], approved: ["已收录","Published"], "not-used": ["未收录","Not selected"],
+    unconfirmed: ["待确认","Unconfirmed"], queued: ["待发送","Queued"],
+    ready: ["未开始","Not started"], started: ["进行中","In progress"], done: ["已完成","Completed"],
+    added: ["已添加","Added"], removed: ["已移除","Removed"],
+    zh: ["中文","Chinese"], en: ["英文","English"], both: ["中英双语","Chinese and English"],
+    on: ["开启","On"], off: ["关闭","Off"], bilibili: ["哔哩哔哩","Bilibili"], vimeo: ["Vimeo","Vimeo"],
+  };
+  const status = (key?: string) => key && Object.hasOwn(states,key) ? states[key][zh ? 0 : 1] : key;
   const sections: Section[] = [
     {
       title: zh ? "阅读足迹" : "Reading history",
@@ -172,10 +198,27 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
       note: incompleteText || (data.witnesses.length ? "" : emptyText),
       entries: data.witnesses.map((witness) => {
         const kind = kindLabel(witness.kind, zh ? "见证" : "Contribution");
-        return { heading: witness.title || kind, fields: { ...witness, kind } };
+        return { heading: witness.title || kind, fields: { ...witness, kind, status: status(witness.status) } };
       }),
     },
   ];
+  if (data.activities) sections.push({
+    title: zh ? "我的参与记录" : "My activity",
+    note: zh ? "按本浏览器保存的记录汇总。重复操作合并计数。" : "Based on records in this browser. Repeated actions are grouped.",
+    entries: data.activities.map(item => ({
+      heading: item.action,
+      fields: {
+        id: item.id, detail: item.title || item.detail, status: status(item.status),
+        receipt: item.receipt, rating: item.rating ? String(item.rating) + "/5" : undefined,
+        count: item.count ? String(item.count) : undefined,
+        firstAt: item.firstAt !== item.at ? item.firstAt : undefined, at: item.at,
+      },
+    })),
+  });
+  if (data.source) sections.push({
+    title: zh ? "作品来源与联系" : "Project and contact",
+    entries: [{ heading: zh ? "300条痕迹" : "300 Traces", fields: data.source }],
+  });
   return { title, locale, sections, labels, keys };
 }
 
@@ -236,7 +279,7 @@ function htmlArchive({ title, sections, labels, keys, locale }: Archive) {
               if (!value) return "";
               const text = escape(value);
               const link = /url$/i.test(key) && /^https?:\/\//i.test(value);
-              const content = link ? `<a href="${text}" rel="noreferrer">${text}</a>` : text;
+              const content = key === "email" ? `<a href="mailto:${text}">${text}</a>` : link ? `<a href="${text}" rel="noreferrer">${text}</a>` : text;
               return `<dt>${labels[key]}</dt><dd>${content}</dd>`;
             })
             .join("");

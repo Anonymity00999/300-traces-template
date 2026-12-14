@@ -6,6 +6,7 @@ const fakeBlob = {
   data: new Map(),
   version: 0,
   reads: 0,
+  lists: 0,
   async get(path, options) {
     assert.equal(options.access, "private");
     assert.equal(options.useCache, false);
@@ -25,6 +26,7 @@ const fakeBlob = {
     this.data.set(path, { body, etag: String(++this.version) });
   },
   async list({ prefix, limit, cursor }) {
+    this.lists++;
     const start = Number(cursor || 0);
     const paths = [...this.data.keys()].filter((path) => path.startsWith(prefix)).sort();
     const blobs = paths.slice(start, start + limit).map((pathname) => ({ pathname }));

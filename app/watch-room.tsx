@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
+import { recordStandaloneActivity } from "./reader-activity";
 
 type RoomParticipant = { id: string; nickname: string; videoUrl?: string; joinedAt: string };
 type RoomMessage = {
@@ -35,7 +36,7 @@ const slowDownNotice = "操作过于频繁，请在 10 分钟后再试。";
 const deliveryNotice = "暂时无法确认消息是否送达。请先查看聊天，再决定是否重发。";
 
 async function readRoom(room: string): Promise<RoomPayload> {
-  const response = await fetch(roomReadPath(room), { cache: "no-store" });
+  const response = await fetch(roomReadPath(room), { cache: "no-store", signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error("watch_room_unavailable");
   return response.json();
 }
@@ -64,32 +65,25 @@ export function WatchRoom() {
   const [message, setMessage] = useState("");
   const [room, setRoom] = useState<RoomPayload | null>(null);
   const [participantId, setParticipantId] = useState("");
+  const [viewerId, setViewerId] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    if (!roomCode || !participantId) return undefined;
-    let active = true;
-    const pull = async () => {
-      try {
-        const latest = await readRoom(roomCode);
-        if (active) {
-          setRoom(latest);
-          setNotice((previous) => previous === refreshNotice ? "" : previous);
-        }
-      } catch {
-        if (active) setNotice(refreshNotice);
-      }
-    };
-    void pull();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "hidden") void pull();
-    }, 15000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, [roomCode, participantId]);
+  // Joining and sending already return a complete view. A quiet tab costs no requests.
+  async function refresh() {
+    if (busy || !room || !participantId || refreshing) return;
+    setRefreshing(true);
+    try {
+      const latest = await readRoom(room.room);
+      setRoom(latest);
+      setNotice("消息已刷新。");
+    } catch {
+      setNotice(refreshNotice);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   async function enter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,10 +102,11 @@ export function WatchRoom() {
       if (response.status === 429) return setNotice(slowDownNotice);
       if (response.status === 400) return setNotice("请检查房间码和昵称，再试一次。");
       if (!response.ok) return setNotice("暂时无法进入房间，请稍后再试。");
-      const data = (await response.json()) as RoomPayload & { participantId?: string };
+      const data = (await response.json()) as RoomPayload & { participantId?: string; viewerId?: string };
       if (!data.participantId) return setNotice("暂时无法进入房间，请稍后再试。");
       setRoomCode(nextRoom);
       setParticipantId(data.participantId);
+      setViewerId(data.viewerId ?? data.participantId);
       setRoom(data);
       try {
         sessionStorage.setItem("watch-room-nickname", nextNickname);
@@ -119,7 +114,8 @@ export function WatchRoom() {
         // The current visit still works without a remembered nickname.
       }
       window.history.replaceState({}, "", `/watch-room/?room=${encodeURIComponent(nextRoom)}`);
-      setNotice("已进入房间。");
+      setNotice("已进入房间。点「刷新消息」查看新留言。");
+      recordStandaloneActivity({ kind: "room-join" });
     } catch {
       setNotice("暂时无法进入房间，请检查网络后重试。");
     } finally {
@@ -130,7 +126,7 @@ export function WatchRoom() {
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = message.trim();
-    if (!value || !roomCode || !participantId) return;
+    if (!value || !roomCode || !participantId || busy || refreshing) return;
     setBusy(true);
     try {
       const response = await fetch("/api/watch-room", {
@@ -146,6 +142,7 @@ export function WatchRoom() {
       setRoom(data);
       setMessage("");
       setNotice("");
+      recordStandaloneActivity({ kind: "room-message" });
     } catch {
       setNotice(deliveryNotice);
     } finally {
@@ -169,6 +166,7 @@ export function WatchRoom() {
     } finally {
       setRoom(null);
       setParticipantId("");
+      setViewerId("");
       setMessage("");
       setNotice(confirmed ? "已离开房间。" : "已在这台设备上退出，房间名单可能还没更新。");
       setBusy(false);
@@ -257,6 +255,14 @@ export function WatchRoom() {
               <h2>房间 {room.room}</h2>
             </div>
             <div className="watch-room-active-actions">
+              <button
+                className="watch-room-quiet-button"
+                type="button"
+                onClick={() => void refresh()}
+                disabled={busy || refreshing}
+              >
+                {refreshing ? "刷新中…" : "刷新消息"} / <span lang="en">{refreshing ? "Refreshing…" : "Refresh"}</span>
+              </button>
               <button className="watch-room-quiet-button" type="button" onClick={() => void copyInvite()}>
                 复制入口
               </button>
@@ -264,7 +270,7 @@ export function WatchRoom() {
                 className="watch-room-quiet-button"
                 type="button"
                 onClick={() => void leave()}
-                disabled={busy}
+                disabled={busy || refreshing}
               >
                 离开
               </button>
@@ -298,7 +304,7 @@ export function WatchRoom() {
                 {room.messages.length ? (
                   room.messages.map((item) => (
                     <article
-                      className={item.participantId === participantId ? "is-me" : ""}
+                      className={item.participantId === viewerId ? "is-me" : ""}
                       key={item.id}
                     >
                       <header>
@@ -320,7 +326,7 @@ export function WatchRoom() {
                   placeholder="写下一句话…"
                   maxLength={280}
                 />
-                <button className="watch-room-submit" type="submit" disabled={busy || !message.trim()}>
+                <button className="watch-room-submit" type="submit" disabled={busy || refreshing || !message.trim()}>
                   留下
                 </button>
               </form>

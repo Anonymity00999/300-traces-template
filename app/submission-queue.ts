@@ -7,6 +7,8 @@ export type QueuedSubmission = {
   body: SubmissionBody;
   createdAt: string;
   attempts: number;
+  // Keep retry ownership in IndexedDB, never in the POST body.
+  feedbackOwner?: string;
   status: "queued" | "sending" | "retry_wait" | "failed_permanent";
 };
 
@@ -41,8 +43,13 @@ async function queueTransaction<T>(mode: IDBTransactionMode, run: (store: IDBObj
   }
 }
 
-export async function queueSubmission(path: string, body: SubmissionBody, id = newRecordId()): Promise<QueuedSubmission> {
-  const record: QueuedSubmission = { id, path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
+export async function queueSubmission(
+  path: string, body: SubmissionBody, id = newRecordId(), feedbackOwner?: string,
+): Promise<QueuedSubmission> {
+  const record: QueuedSubmission = {
+    id, path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued",
+    ...(feedbackOwner ? { feedbackOwner } : {}),
+  };
   await updateSubmission(record);
   return record;
 }

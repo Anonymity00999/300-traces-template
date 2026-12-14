@@ -1,3 +1,6 @@
+import { PROJECT_SOURCE } from "./project-contact";
+import { ACTIVITY_LABELS, ownActivities, recordActivity } from "./reader-activity";
+import { instructionActivities } from "./instruction-records";
 import { historyBackup } from "./history-import";
 import { archiveRequest } from "./archive-service";
 import type { Trace } from "./data/trace-types";
@@ -9,6 +12,7 @@ import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
+  safeWitness,
   personalExport,
   personalExportFile,
   type ExportFormat,
@@ -34,30 +38,47 @@ export type ReaderExportInput = {
   publicEventEntries: readonly PeriodEvent[];
 };
 
-async function collectWitnesses(userCode: string) {
+// Short-lived, in-memory reuse across formats. A new pass or submission
+// always starts a separate request. Failures are never cached.
+type Remote = { records: Record<string, string>[]; complete: boolean };
+let recent: { key: string; expires: number; request: Promise<Remote> } | undefined;
+
+function loadWitnesses(userCode: string, includeEarlier: boolean, revision: string) {
+  const key = JSON.stringify([userCode, includeEarlier, revision]);
+  if (recent?.key === key && recent.expires > Date.now()) return recent.request;
+  const request = (async (): Promise<Remote> => {
+    const response = await archiveRequest("/api/participant-export", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: userCode, ...(includeEarlier ? { includeEarlier: true } : {}) }),
+    });
+    if (!response.ok) throw Error("unavailable");
+    const result = await response.json();
+    if (!Array.isArray(result?.records)) throw Error("unavailable");
+    const records = result.records.filter((item: Record<string, unknown>) => typeof item?.id === "string"
+      && item.recordKind !== "feedback" && item.recordKind !== "guestbook"
+      && (item.participantKey === undefined || item.participantKey === userCode)).map(safeWitness);
+    return { records, complete: result.complete !== false };
+  })();
+  recent = { key, request, expires: Date.now() + 60000 };
+  const forget = () => { if (recent?.request === request) recent = undefined; };
+  void request.then(result => { if (!result.complete) forget(); }, forget);
+  window.setTimeout(forget, 60000);
+  return request;
+}
+
+async function collectWitnesses(userCode: string, includeEarlier: boolean) {
   const local = ownLocalWitnesses(localSubmissionHistory(), userCode);
   const byId = new Map<string, Record<string, unknown>>();
   for (const item of local) byId.set(item.id, item);
   let remoteComplete = false;
-  try {
-    const response = await archiveRequest("/api/participant-export", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key: userCode }),
-    });
-    const result = await response.json();
-    if (response.ok && Array.isArray(result?.records)) {
-      for (const item of result.records) {
-        if (typeof item?.id === "string") byId.set(item.id, item);
-      }
-      remoteComplete = true;
-    }
+  if (userCode && navigator.onLine) try {
+    const result = await loadWitnesses(userCode, includeEarlier, local.map(x => x.id).join(","));
+    for (const item of result.records) byId.set(item.id, { ...byId.get(item.id), ...item });
+    remoteComplete = result.complete;
   } catch {
-    /* A failed cloud request must not prevent a local export. */
+    // A missing cloud copy must never prevent a local download.
   }
-  const witnesses = [...byId.values()].sort((a, b) =>
-    String(a.createdAt || "").localeCompare(String(b.createdAt || "")),
-  );
+  const witnesses = [...byId.values()].sort((a,b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
   return { witnesses, remoteComplete };
 }
 
@@ -96,7 +117,7 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
       .filter((trace) => articles.has(traceId(trace)))
       .map((trace) => ({ kind: "period-article", ...traceFields(trace) })),
     ...approvedImages
-      .filter((item) => images.has(item.id))
+      .filter((item) => images.has(item.id) || readSet.has(readableKey("image", item.id)))
       .map((item) => ({
         kind: "image",
         id: item.id,
@@ -167,35 +188,41 @@ function downloadTextFile(value: string, fileName: string, type: string) {
 
 export function downloadHistoryBackup(input: ReaderExportInput) {
   const name = `300-traces-history-${new Date().toISOString().slice(0, 10)}.json`;
-  downloadTextFile(JSON.stringify(historyBackup(input)), name, "application/json;charset=utf-8");
+  downloadTextFile(JSON.stringify({ ...historyBackup(input), source: PROJECT_SOURCE }), name, "application/json;charset=utf-8");
+  recordActivity({ kind: "backup" }, input.passport);
 }
 
-export async function downloadPersonalData(input: ReaderExportInput, format: ExportFormat) {
+export async function downloadPersonalData(input: ReaderExportInput, format: ExportFormat, includeEarlier = false) {
   const userCode = input.passport || localRead(PASSPORT_KEY) || "";
-  const { witnesses, remoteComplete } = await collectWitnesses(userCode);
+  const { witnesses, remoteComplete } = await collectWitnesses(userCode, includeEarlier);
   const materials = encounteredMaterials(input, window.location.href);
   const payload = personalExport(userCode, materials, input.readingTime, witnesses);
-  // Keep the original four categories and all readable formats. JSON can
-  // additionally distinguish actively opened photos from timeline draws.
   const images = new Set(input.periodImageReadIds);
-  const archive =
-    format === "json"
-      ? {
-          ...payload,
-          browsingData: [
-            ...payload.browsingData.map((item) => {
-              if (item.kind === "image" && typeof item.id === "string")
-                return { ...item, opened: input.readSet.has(readableKey("image", item.id)), seen: true };
-              if (item.kind === "film" && input.scratchResetAt)
-                return { ...item, scratchResetAt: input.scratchResetAt };
-              return item;
-            }),
-            ...approvedImages
-              .filter(({ id }) => !images.has(id) && input.readSet.has(readableKey("image", id)))
-              .map(({ id }) => ({ kind: "image", id, opened: true, seen: false })),
-          ],
-        }
-      : payload;
+  const titles = new Map(materials.map(item => [
+    (item.kind === "period-article" ? "trace" : item.kind) + "-" + item.id,
+    "titleZh" in item ? (input.locale === "zh" ? item.titleZh : item.titleEn || item.titleZh) : "",
+  ]));
+  const activities = [
+    ...ownActivities(userCode),
+    ...instructionActivities(userCode, input.locale),
+  ].map(item => ({
+    ...item,
+    action: ACTIVITY_LABELS[item.kind][input.locale === "zh" ? 0 : 1],
+    title: item.title || (item.id && (titles.get(item.id) ||
+      (item.kind.startsWith("audio-") ? titles.get("audio-" + item.id) : undefined))) || undefined,
+  })).sort((a,b) => (a.at || "").localeCompare(b.at || ""));
+  const archive = {
+    ...payload,
+    browsingData: payload.browsingData.map(item => {
+      if (item.kind === "image" && typeof item.id === "string")
+        return { ...item, opened: input.readSet.has(readableKey("image", item.id)), seen: images.has(item.id) };
+      if (item.kind === "film" && input.scratchResetAt) return { ...item, scratchResetAt: input.scratchResetAt };
+      return item;
+    }),
+    activities,
+    ...(remoteComplete ? {} : { incomplete: true }),
+    source: PROJECT_SOURCE,
+  };
   const file = personalExportFile(
     format,
     archive,
@@ -210,5 +237,6 @@ export async function downloadPersonalData(input: ReaderExportInput, format: Exp
   );
   const name = `300-traces-my-traces-${new Date().toISOString().slice(0, 10)}`;
   downloadTextFile(file.content, `${name}.${format}`, file.mime);
+  recordActivity({ kind: "export", status: format }, userCode);
   return remoteComplete;
 }

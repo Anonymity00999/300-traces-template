@@ -344,6 +344,22 @@ textarea {
   border: 1px solid var(--line);
   background: rgba(255, 253, 248, 0.64);
 }
+.participant-export-option .include-earlier {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: fit-content;
+  min-height: 36px;
+  cursor: pointer;
+  font-size: max(14px, var(--reading-small-size, .875rem));
+}
+.participant-export-option .include-earlier input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #285552;
+}
 .participant-export-option p {
   max-width: 520px;
   margin: 0;

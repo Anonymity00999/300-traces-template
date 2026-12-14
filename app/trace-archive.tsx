@@ -1,3 +1,4 @@
+import { recordActivity } from "./reader-activity";
 "use client";
 import { HistoryTransfer } from "./history-transfer";
 import { ContributionDialog } from "./contributions";
@@ -139,6 +140,7 @@ export function TraceArchive() {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
     setFilmChoice(undefined);
+    recordActivity({ kind: "language", status: next }, passport);
     setLocale(next);
     localWrite(LOCALE_KEY, next);
   }
@@ -168,12 +170,14 @@ export function TraceArchive() {
   useEffect(() => {
     if (previousPeriodDate.current === periodDate) return;
     previousPeriodDate.current = periodDate;
+    recordActivity({ kind: "date", id: periodDate }, passport);
     triggerTimeGesture("date");
   }, [periodDate, triggerTimeGesture]);
   const startupCaption = t.startup || (locale === "zh" ? "档案正在靠近…" : "The archive comes into view…");
   const contentOrder = normalizeContentOrder(siteSettings.contentOrder);
   const contentOrderIndex = (id: ManagedContentId) => contentOrder.indexOf(id);
   const { feedbackDialog, ...feedback } = useFeedback({
+    passport,
     locale,
     t,
     setNotice,
@@ -261,7 +265,10 @@ export function TraceArchive() {
               film={film}
               switchTarget={alternate.sourceUrl ? alternate.platform : undefined}
               loadOnSwitch={filmChoice?.load}
-              onSwitch={load => setFilmChoice({ route: alternate.route, load })}
+              onSwitch={load => {
+                recordActivity({ kind: "film", id: "main", status: alternate.route }, passport);
+                setFilmChoice({ route: alternate.route, load });
+              }}
               cinemaMode={cinemaMode}
               onCinemaModeChange={setCinemaMode}
               onMarkRead={() => markContentRead("film", "main")}
@@ -304,7 +311,7 @@ export function TraceArchive() {
               {...labels}
               {...{ allTraces, readSet }}
               order={contentOrderIndex("encounter")}
-              onDraw={() => triggerTimeGesture("encounter")}
+              onDraw={() => { recordActivity({ kind: "encounter" }, passport); triggerTimeGesture("encounter"); }}
               onRead={markTraceRead}
             />
             <PeriodSoundSection

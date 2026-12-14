@@ -94,16 +94,18 @@ try {
   async function download(extension) {
     const previous = downloads.length;
     await format.selectOption(extension);
-    assert.equal(exportRequests.length, previous);
+    assert.equal(exportRequests.length, previous ? 1 : 0);
     const [d] = await Promise.all([p.waitForEvent("download"), button.click()]);
     await receipt.waitFor();
     assert.equal(await p.locator("#notice").textContent(), "");
-    assert.equal(exportRequests.length, previous + 1);
-    assert.deepEqual(exportRequests.at(-1), { key: pass });
+    assert.equal(exportRequests.length, exportOffline ? 2 : 1);
+    assert.deepEqual(exportRequests.at(-1), exportOffline ? { key: pass, includeEarlier: true } : { key: pass });
     assert(d.suggestedFilename().endsWith("." + extension));
     const text = fs.readFileSync(await d.path(), "utf8");
     assert.equal(downloads.length, previous + 1);
     assert(text.includes(pass));
+    assert.ok(text.lastIndexOf("sooongather@outlook.com") > text.lastIndexOf("以斯帖的晨祷"));
+    assert.ok(text.lastIndexOf("以斯帖的晨祷") > text.indexOf("本机投稿"));
     assert(text.includes("https://test.example/traces/001"));
     assert(text.includes("世界水日把水与性别平等联系起来"));
     assert(text.includes("https://www.un.org/en/node/240876"));
@@ -128,17 +130,20 @@ try {
         "browsingData",
         "readingTime",
         "witnesses",
+        "activities",
+        "source",
       ]);
   }
+  await p.locator(".include-earlier input").check();
   exportOffline = true;
   const offline = await download("txt");
   assert(!offline.includes("投稿测试"));
-  assert(offline.includes("仅含此设备上的见证。"));
+  assert(offline.includes("部分投稿未能取回，已保留本机记录。"));
   assert.match(await receipt.innerText(), /已开始下载本机记录/);
   assert.equal(downloads.length, formats.length + 1);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: rating keyboard, invalid email, retained draft on 400, focus after submission, Escape restores focus, one download per chosen format, private fields excluded, offline fallback, four-field JSON.",
+    "PASS: rating keyboard, invalid email, retained draft on 400, focus after submission, Escape restores focus, one download per chosen format, private fields excluded, offline fallback, five formats share one retrieval, activity and credit footer.",
   );
 } finally {
   await b.close();

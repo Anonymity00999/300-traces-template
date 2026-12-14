@@ -1,3 +1,4 @@
+import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect, useCallback } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
 import { startupClockFrame } from "./spatial-clock";
@@ -252,7 +253,10 @@ export function RiverLayer({
           aria-label={pauseLabel}
           title={pauseLabel}
           aria-pressed={paused}
-          onClick={() => setPaused((value) => !value)}
+          onClick={() => {
+            recordActivity({ kind: paused ? "river-resume" : "river-pause" });
+            setPaused((value) => !value);
+          }}
         >
           <span aria-hidden="true">{paused ? "▷" : "Ⅱ"}</span>
         </button>

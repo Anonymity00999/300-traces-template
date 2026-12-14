@@ -1,3 +1,4 @@
+import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
 import type { RefObject } from "react";
@@ -401,7 +402,7 @@ export function ReaderHeader({
             </button>
             <h2 id="instruction-title">{zh ? "指令" : "Instruction"}</h2>
             <p className="film-invitation">{t.filmInvitation}</p>
-            <a className="quiet-dialog-button" href="/instruction-library">
+            <a className="quiet-dialog-button" href="/instruction-library" onClick={() => recordActivity({ kind: "instructions-open" })}>
               {locale === "zh" ? "前往指令库" : "Open the instruction library"}
             </a>
           </section>

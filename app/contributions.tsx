@@ -1,6 +1,7 @@
 import { receiptCode, newRecordId } from "./record-id";
 import { ReceiptMark, ReceiptDetails } from "./receipt";
 import { localSubmissionHistory } from "./reader-storage";
+import { recordActivity } from "./reader-activity";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { archiveRequest } from "./archive-service";
 import { useModalDialog } from "./accessibility";
@@ -107,6 +108,7 @@ function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en";
   const [items, setItems] = useState<ReviewProgress[]>([]);
   const [state, setState] = useState<"idle" | "checking" | "ready" | "error" | "rate_limited">("idle");
   const request = useRef<AbortController | null>(null);
+  const previous = useRef(new Map<string, string>());
   useEffect(() => () => request.current?.abort(), []);
   async function check() {
     if (request.current) return;
@@ -144,6 +146,18 @@ function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en";
         !result.items.every(validProgress)
       )
         throw new Error("unconfirmed");
+      // The receipt endpoint already checked ownership. A refresh is not
+      // a new review event, and no separate request is needed for export.
+      const states = new Map<string, string>();
+      for (const item of result.items as ReviewProgress[]) {
+        states.set(item.id, item.status);
+        if (previous.current.get(item.id) === item.status) continue;
+        recordActivity({
+          kind: "contribution-status", id: item.id,
+          receipt: receiptCode(item.id), status: item.status,
+        }, participantKey);
+      }
+      previous.current = states;
       setItems(result.items);
       setState("ready");
     } catch {
@@ -337,6 +351,10 @@ export function ContributionDialog({
       )
         throw new Error(result.code || "failed");
       onSubmitted(submitted, result);
+      recordActivity({
+        kind: "contribution", id: result.id, at: result.createdAt,
+        receipt: receiptCode(result.id), status: "pending",
+      }, participantKey);
       try {
         if (JSON.parse(localStorage.getItem(key) || "null")?.id === submitted.id)
           localStorage.removeItem(key);

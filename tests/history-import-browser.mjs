@@ -167,7 +167,7 @@ try {
     await preview.waitFor({ state: "hidden" });
     assert.deepEqual(await local(target), b);
   }
-  assert.equal(exportsRequested, 5);
+  assert.equal(exportsRequested, 1, "All formats share the same short-lived private response");
   await target.context().setOffline(true);
   await target.waitForFunction(() => !navigator.onLine);
   await select(backup);
@@ -200,7 +200,7 @@ try {
   assert.equal(fakeBlob.version, beforeVersion + 1);
   assert.ok(!JSON.stringify(writes.at(-1)).includes(a.key));
   assert.ok(!JSON.stringify(writes.at(-1)).includes(witness));
-  assert.equal(exportsRequested, 5);
+  assert.equal(exportsRequested, 1, "All formats share the same short-lived private response");
   assert.deepEqual(errors, []);
   console.log(
     "PASS history backup, five export previews, cancel, offline merge, invalid and duplicate import, isolated passes and one write",

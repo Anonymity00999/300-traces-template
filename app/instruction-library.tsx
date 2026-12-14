@@ -4,32 +4,23 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { defaultPageCopy } from "./page-copy";
 import { AccessibilityControls } from "./accessibility";
 import { initialReaderLocale } from "./reader-labels";
-import { LOCALE_KEY, localRead, localWrite } from "./reader-storage";
+import { LOCALE_KEY, PASSPORT_KEY, localRead, localWrite, makePassport } from "./reader-storage";
+import { recordActivity } from "./reader-activity";
+import {
+  PINNED_ID, STEPS, STORAGE_KEY, pinnedKey, readLibrary, saveInstruction, validStep,
+  type InstructionEntry, type Step,
+} from "./instruction-records";
 import { ReceiptMark } from "./receipt";
 
-const STEPS = ["ready", "started", "done"] as const;
-type Step = (typeof STEPS)[number];
 type Notice = { id: string; action: "added" | "removed" | "updated" | "completed"; saved: boolean };
 
-type InstructionEntry = {
-  id: string;
-  instruction: string;
-  instructionEn?: string;
-  createdAt: string;
-  fixed?: boolean;
-  step?: Step;
+const invitation: InstructionEntry = {
+  id: PINNED_ID,
+  instruction: defaultPageCopy("zh").filmInvitation,
+  instructionEn: defaultPageCopy("en").filmInvitation,
+  createdAt: "2026-03-16T00:00:00.000Z",
+  fixed: true,
 };
-
-const STORAGE_KEY = "300-traces-instruction-library-v1";
-const SEED_ENTRIES: InstructionEntry[] = [
-  {
-    id: "zhihu-march-week-mention",
-    instruction: defaultPageCopy("zh").filmInvitation,
-    instructionEn: defaultPageCopy("en").filmInvitation,
-    createdAt: "2026-03-16T00:00:00.000Z",
-    fixed: true,
-  },
-];
 const copy = {
   zh: {
     title: "指令库",
@@ -79,56 +70,24 @@ const copy = {
   },
 } as const;
 
-// Save only the progress of the pinned invitation. Its wording always comes from the site.
-const pinnedKey = (id: string) => `${STORAGE_KEY}:progress:${id}`;
-function validStep(value: unknown): Step {
-  return STEPS.find((step) => step === value) ?? "ready";
-}
-
-function validEntries(): InstructionEntry[] {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value)
-      ? value.filter((item): item is InstructionEntry =>
-          Boolean(
-            item &&
-              typeof item.id === "string" &&
-              typeof item.instruction === "string" &&
-              typeof item.createdAt === "string" &&
-              !item.fixed &&
-              !SEED_ENTRIES.some((entry) => entry.id === item.id),
-          ),
-        )
-      : [];
-  } catch {
-    return [];
-  }
+// Reuse the reader's pass on this standalone page. Unassigned cards in
+// 300-traces-instruction-library-v1 are never silently included in exports.
+function libraryPass() {
+  const saved = localRead(PASSPORT_KEY);
+  if (saved && /^[a-zA-Z0-9_-]{16,80}$/.test(saved)) return saved;
+  const pass = makePassport();
+  localWrite(PASSPORT_KEY, pass);
+  return pass;
 }
 
 function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function readLibrary() {
-  return [
-    ...SEED_ENTRIES.map((entry) => ({ ...entry, step: validStep(localRead(pinnedKey(entry.id))) })),
-    ...validEntries(),
-  ];
-}
-
-function saveEntries(entries: InstructionEntry[], pinned?: InstructionEntry) {
-  try {
-    if (pinned) window.localStorage.setItem(pinnedKey(pinned.id), validStep(pinned.step));
-    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter((entry) => !entry.fixed)));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function InstructionLibrary() {
   const [locale, setLocale] = useState(() => initialReaderLocale(localRead(LOCALE_KEY)));
-  const [entries, setEntries] = useState<InstructionEntry[]>(readLibrary);
+  const [pass, setPass] = useState(libraryPass);
+  const [entries, setEntries] = useState<InstructionEntry[]>(() => readLibrary(pass, invitation));
   const [instruction, setInstruction] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const contributeRef = useRef<HTMLElement>(null);
@@ -141,33 +100,39 @@ export function InstructionLibrary() {
 
   useEffect(() => {
     function refresh(event: StorageEvent) {
-      if (event.key === STORAGE_KEY) {
-        const notes = validEntries();
-        setEntries((current) => [...current.filter((item) => item.fixed), ...notes]);
-        setNotice(null);
-      } else if (SEED_ENTRIES.some((entry) => event.key === pinnedKey(entry.id))) {
-        setEntries((current) =>
-          current.map((item) =>
-            item.fixed && event.key === pinnedKey(item.id)
-              ? { ...item, step: validStep(event.newValue) }
-              : item,
-          ),
-        );
-        setNotice(null);
-      }
+      if (event.storageArea !== window.localStorage) return;
+      if (event.key === PASSPORT_KEY || event.key === null) {
+        const current = libraryPass();
+        setPass(current);
+        setEntries(readLibrary(current, invitation));
+        setInstruction("");
+      } else if (event.key === STORAGE_KEY || event.key === pinnedKey(pass)) {
+        setEntries(readLibrary(pass, invitation));
+      } else return;
+      setNotice(null);
     }
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
-  }, []);
+  }, [pass]);
+
+  function save(entry: InstructionEntry, action: "add" | "update" | "remove") {
+    if (localRead(PASSPORT_KEY) !== pass || !saveInstruction(pass, entry, action)) return false;
+    recordActivity({
+      kind: "instruction-step", id: "instruction-" + entry.id,
+      status: action === "add" ? "added" : action === "remove" ? "removed" : validStep(entry.step),
+    }, pass);
+    return true;
+  }
 
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = instruction.trim();
     if (!value) return;
     const id = newId();
-    const next = [...entries, { id, instruction: value, createdAt: new Date().toISOString() }];
+    const card = { id, instruction: value, createdAt: new Date().toISOString() };
+    const next = [...entries, card];
     setEntries(next);
-    setNotice({ id, action: "added", saved: saveEntries(next) });
+    setNotice({ id, action: "added", saved: save(card, "add") });
     setInstruction("");
   }
 
@@ -178,16 +143,17 @@ export function InstructionLibrary() {
     setNotice({
       id: entry.id,
       action: step === "done" ? "completed" : "updated",
-      saved: saveEntries(next, entry.fixed ? changed : undefined),
+      saved: save(changed, "update"),
     });
   }
 
   function remove(id: string) {
-    if (SEED_ENTRIES.some((entry) => entry.id === id)) return;
+    const card = entries.find(entry => entry.id === id);
+    if (!card || card.fixed) return;
     const index = entries.filter((entry) => !entry.fixed).findIndex((entry) => entry.id === id);
     const next = entries.filter((entry) => entry.id !== id);
     setEntries(next);
-    setNotice({ id, action: "removed", saved: saveEntries(next) });
+    setNotice({ id, action: "removed", saved: save(card, "remove") });
     requestAnimationFrame(() => {
       const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
         ".instruction-card-actions button",

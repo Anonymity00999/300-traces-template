@@ -13,6 +13,9 @@ export type ContributionStore = {
 const PREFIX = "contributions/v1/records/", INDEX = "contributions/v1/public.json";
 type RecentSubmission = { id: string; createdAt: string };
 const MAX_RECENT = 5;
+// Expand the existing pointer list in the same write. Only explicit exports
+// need the full index. Status lookups still fetch at most five saved entries.
+const MAX_ARCHIVE = 500;
 function receiptPath(key: string) {
   if (typeof key !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) throw new ContributionError(400, "invalid_pass");
   return `contributions/v1/receipts/${createHash("sha256").update(key).digest("hex")}.json`;
@@ -34,7 +37,7 @@ function reviewConfirmed(record: StoredContribution, published?: PublicationInde
 export function createContributionService(store: ContributionStore, now = () => new Date().toISOString()) {
   async function recent(key: string) {
     const found = await store.read<RecentSubmission[]>(receiptPath(key));
-    if (found && (!found.etag || !Array.isArray(found.value) || found.value.length > MAX_RECENT ||
+    if (found && (!found.etag || !Array.isArray(found.value) || found.value.length > MAX_ARCHIVE ||
       !found.value.every(item => typeof item?.id === "string" && /^[a-f0-9-]{20,80}$/i.test(item.id) &&
         typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)))))
       throw new ContributionError(503, "unavailable");
@@ -70,7 +73,7 @@ export function createContributionService(store: ContributionStore, now = () => 
         const current = await recent(key);
         const old = current?.value ?? [];
         if (old.some(item => item.id === id)) return;
-        const next = [...old, { id, createdAt }].sort(newestFirst).slice(0, MAX_RECENT);
+        const next = [...old, { id, createdAt }].sort(newestFirst).slice(0, MAX_ARCHIVE);
         if (!next.some(item => item.id === id)) return;
         if (current ? await store.replace(path, next, current.etag) : await store.create(path, next)) return;
       }
@@ -81,7 +84,7 @@ export function createContributionService(store: ContributionStore, now = () => 
       if (!Array.isArray(localIds) || localIds.length > MAX_RECENT ||
           localIds.some(id => typeof id !== "string" || !/^[a-f0-9-]{20,80}$/i.test(id)))
         throw new ContributionError(400, "invalid_id");
-      const saved = (await recent(key))?.value ?? [];
+      const saved = (await recent(key))?.value.slice(0, MAX_RECENT) ?? [];
       const ids = new Set([...saved.map(item => item.id), ...localIds]);
       const matches = await Promise.all([...ids].map(async id => {
         const record = (await store.read<StoredContribution>(recordPath(id)))?.value;
@@ -144,6 +147,24 @@ export function createContributionService(store: ContributionStore, now = () => 
       } else if ((action === "approve") !== (record.status === "approved")) throw new ContributionError(409, "review_conflict");
       const receipt = await sync(record);
       return { item: publicContribution(record), status: record.status, ...receipt };
+    },
+    async indexedRecords(key: string) {
+      const pointers = (await recent(key))?.value ?? [];
+      const records: StoredContribution[] = [];
+      for (let i = 0; i < pointers.length; i += 6) {
+        const batch = await Promise.all(pointers.slice(i, i + 6).map(async ({ id }) => {
+          const item = (await store.read<StoredContribution>(recordPath(id)))?.value;
+          if (!item || item.id !== id || item.participantKey !== key || item.recordKind !== "event")
+            throw new ContributionError(503, "unavailable");
+          return item;
+        }));
+        records.push(...batch);
+      }
+      const published = records.some(record => record.status !== "pending")
+        ? (await store.read<PublicationIndex>(INDEX))?.value : undefined;
+      return records.map(record => ({
+        ...record, status: reviewConfirmed(record, published) ? record.status : "unconfirmed" as const,
+      }));
     },
     async ownRecords(key: string) { return (await store.list<StoredContribution>(PREFIX)).filter(record => record.participantKey === key); },
   };

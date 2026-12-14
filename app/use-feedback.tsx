@@ -1,7 +1,23 @@
-import { queueLetter, isLetterKey, rememberLetter, type LetterKey } from "./feedback-keys";
+import {
+  queueLetter,
+  isLetterKey,
+  rememberLetter,
+  retainLegacyLetters,
+  ownsLegacyLetters,
+  type LetterKey,
+} from "./feedback-keys";
 import { LetterProgress } from "./letter-progress";
 import { receiptCode } from "./record-id";
-import { ReceiptDetails, ReceiptMark, lastDelivery, saveDelivery, type Delivery } from "./receipt";
+import { CONTACT_EMAIL } from "./project-contact";
+import { recordActivity } from "./reader-activity";
+import {
+  ReceiptDetails,
+  ReceiptMark,
+  deliveryStorage,
+  lastDelivery,
+  saveDelivery,
+  type Delivery,
+} from "./receipt";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useModalDialog } from "./accessibility";
 import { archiveRequest } from "./archive-service";
@@ -17,6 +33,7 @@ import {
 } from "./submission-queue";
 
 type FeedbackProps = {
+  passport: string;
   locale: CopyLocale;
   t: PageCopy;
   setNotice: (message: string) => void;
@@ -55,20 +72,38 @@ async function sendRecord(record: QueuedSubmission) {
   return { response, receivedAt: data.createdAt as string, letter };
 }
 
-function useDelivery() {
-  const [latest, setLatest] = useState(lastDelivery);
-  const [recentKey, setRecentKey] = useState<LetterKey>();
+function useDelivery(pass: string) {
+  const activePass = useRef(pass);
+  const [latest, setLatest] = useState<Delivery | null>(null);
+  useEffect(() => {
+    activePass.current = pass;
+    retainLegacyLetters(pass);
+    setLatest(pass ? lastDelivery(pass) : null);
+  }, [pass]);
   const retrying = useRef(false);
   const posting = useRef(false);
 
   const recordDelivery = useCallback(
     (record: QueuedSubmission, state: Delivery["state"], receivedAt?: string, letter?: LetterKey) => {
-      if (letter) {
-        rememberLetter(letter);
-        setRecentKey(letter);
-      }
+      // A delayed retry can run in another tab, after the reader has changed pass.
+      // A legacy queued submission has no verifiable owner for export.
+      const owner = record.feedbackOwner ?? "";
+      if (letter) rememberLetter(letter, owner);
       const result = { code: receiptCode(record.id), queuedAt: record.createdAt, state, receivedAt };
-      setLatest(saveDelivery(result));
+      const saved = saveDelivery(result, owner);
+      if (owner === activePass.current || (!owner && ownsLegacyLetters(activePass.current))) setLatest(saved);
+      if (state === "sent" && receivedAt && owner) {
+        recordActivity(
+          {
+            kind: "feedback",
+            receipt: result.code,
+            rating: Number(record.body.rating),
+            status: "received",
+            at: receivedAt,
+          },
+          owner,
+        );
+      }
       return result;
     },
     [],
@@ -78,7 +113,7 @@ function useDelivery() {
   async function deliver(body: SubmissionBody) {
     posting.current = true;
     try {
-      const record = await queueLetter(feedbackPath, body).catch(() => null);
+      const record = await queueLetter(feedbackPath, body, pass).catch(() => null);
       if (!record) return null;
       const reply = await sendRecord(record).catch(() => null);
       if (!reply || retryableResponse(reply.response)) return recordDelivery(record, "queued");
@@ -114,7 +149,10 @@ function useDelivery() {
         retrying.current = false;
       }
     };
-    const syncOtherTab = () => setLatest(lastDelivery());
+    const syncOtherTab = (event: StorageEvent) => {
+      const owner = activePass.current;
+      if (owner && (!event.key || event.key === deliveryStorage(owner))) setLatest(lastDelivery(owner));
+    };
     void retry();
     window.addEventListener("online", retry);
     window.addEventListener("storage", syncOtherTab);
@@ -127,7 +165,7 @@ function useDelivery() {
       window.clearInterval(timer);
     };
   }, [recordDelivery]);
-  return { latest, deliver, recentKey };
+  return { latest, deliver, pass };
 }
 
 function FeedbackRating({
@@ -326,9 +364,6 @@ function FeedbackDialog({
               <button ref={receiptButton} className="read-button" type="button" onClick={onClose}>
                 {zh ? "回到档案" : "Return to the archive"}
               </button>
-              {state === "sent" && delivery.recentKey && current?.code === delivery.recentKey.code && (
-                <LetterProgress locale={locale} justSent={delivery.recentKey} />
-              )}
             </div>
           </div>
         ) : (
@@ -354,7 +389,7 @@ function FeedbackDialog({
                 )}
               </div>
             )}
-            {latest && <LetterProgress locale={locale} />}
+            <LetterProgress locale={locale} pass={delivery.pass} />
             <form className="reference-form contribution-form" onSubmit={submit} aria-busy={sending}>
               {t.submitIntro && <p>{t.submitIntro}</p>}
               <FeedbackRating rating={rating} label={t.feedbackRating} locale={locale} onChange={setRating} />
@@ -373,9 +408,11 @@ function FeedbackDialog({
                 {sending ? t.sending : t.send}
               </button>
             </form>
-            {!latest && <LetterProgress locale={locale} />}
           </>
         )}
+        <p className="feedback-mail">
+          {zh ? "也可以直接来信" : "Or email us"} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
       </section>
     </div>
   );
@@ -384,14 +421,20 @@ function FeedbackDialog({
 export function useFeedback(props: FeedbackProps) {
   const [showWitnessForm, setOpen] = useState(false);
   const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
-  const delivery = useDelivery();
+  const delivery = useDelivery(props.passport);
   function openFeedback() {
     props.triggerTimeGesture("offer");
     props.setNotice("");
     setOpen(true);
   }
   const feedbackDialog = showWitnessForm && (
-    <FeedbackDialog delivery={delivery} locale={props.locale} t={props.t} onClose={() => setOpen(false)} />
+    <FeedbackDialog
+      key={props.passport}
+      delivery={delivery}
+      locale={props.locale}
+      t={props.t}
+      onClose={() => setOpen(false)}
+    />
   );
   return {
     feedbackTriggerRef,

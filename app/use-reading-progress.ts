@@ -1,3 +1,4 @@
+import { recordActivity, setActivityPass } from "./reader-activity";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { archiveRequest } from "./archive-service";
 import { nextScratchTime } from "./data/scratch-films";
@@ -133,6 +134,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const load = useCallback((key: string, data: Progress) => {
     session.current++;
     activePass.current = key;
+    setActivityPass(key);
     failures.current = 0;
     localWrite(PASSPORT_KEY, key);
     setPassport(key);
@@ -189,6 +191,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
         merge(snapshot.progress);
         setBaseline({ key, snapshot });
         localWrite(PASSPORT_SEEN_KEY, "yes");
+        recordActivity({ kind: "restore" }, key);
         return true;
       } catch {
         return false;
@@ -255,6 +258,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     setSyncState(navigator.onLine ? "syncing" : "waiting");
     setRetry(i => i + 1);
     trigger("restore");
+    recordActivity({ kind: "history-import" }, key);
     return true;
   }
 
@@ -357,6 +361,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   }, [passport, browsingData, readingTime, baseline, registeredPass, retry, merge]);
   function mark(kind: ReadableKind, id: string, known = false, time = new Date().toISOString()) {
     const key = readableKey(kind, id);
+    recordActivity({ kind: "opened", id: key, at: time }, passport);
     setReadingTime((times) => recordOpening(times, key, time));
     if (known || readSet.has(key)) return;
     trigger("read");
@@ -380,8 +385,14 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     confirmContributionPass,
     importHistory,
     scratchResetAt,
-    resetScratch: () => setScratchResetAt(nextScratchTime(readingTime, scratchResetAt)),
-    revealScratch: (id: string) => mark("film", id, false, nextScratchTime(readingTime, scratchResetAt)),
+    resetScratch: () => {
+      recordActivity({ kind: "scratch-reset" }, passport);
+      setScratchResetAt(nextScratchTime(readingTime, scratchResetAt));
+    },
+    revealScratch: (id: string) => {
+      recordActivity({ kind: "scratch-open", id }, passport);
+      mark("film", id, false, nextScratchTime(readingTime, scratchResetAt));
+    },
     markTraceRead: (trace: Trace) => mark("trace", traceId(trace), traceIsRead(readSet, trace)),
     markContentRead: (kind: Exclude<ReadableKind, "trace">, id: string) => mark(kind, id),
   };

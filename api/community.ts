@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { del, list } from "@vercel/blob";
 import { listJson, readJson, rebuildPublicCommunityIndex, sendJson, text, type PublicCommunityIndex, validPublicCommunityIndex, writeJson } from "./_archive.js";
 
@@ -8,10 +9,11 @@ type CommunityMedia = { id: string; schemaVersion?: number; recordKind: "media";
 
 type WatchParticipant = { id: string; nickname: string; videoUrl?: string; joinedAt: string; lastSeenAt: string };
 type WatchMessage = { id: string; participantId: string; nickname: string; message: string; createdAt: string };
-type WatchStored<T> = { pathname: string; item: T };
+type WatchBlob = { pathname: string; uploadedAt: Date };
 
 const WATCH_ROOM_MAX_AGE = 24 * 60 * 60 * 1000;
 const WATCH_PARTICIPANT_MAX_AGE = 12 * 60 * 60 * 1000;
+const WATCH_ACTIVITY_INTERVAL = 30 * 60 * 1000;
 const WATCH_MAX_MESSAGES = 200;
 const WATCH_MAX_PARTICIPANTS = 40;
 const watchRate = new Map<string, { startedAt: number; count: number }>();
@@ -51,40 +53,60 @@ function watchRateLimited(req: any) {
   return previous.count > 120;
 }
 
-async function listWatchJson<T>(prefix: string): Promise<Array<WatchStored<T>>> {
-  const found = await list({ prefix, limit: 250 });
-  const items = await Promise.all(found.blobs.map(async (blob) => ({ pathname: blob.pathname, item: await readJson<T>(blob.pathname) })));
-  return items.flatMap(({ pathname, item }) => item ? [{ pathname, item }] : []);
+// The participant token is private to the sender. The room gets display IDs only.
+function displayId(id: string) {
+  return createHash("sha256").update("watch-room:" + id).digest("hex").slice(0, 24);
 }
 
-async function cleanWatchRoom(room: string) {
-  const now = Date.now();
-  const [participants, messages] = await Promise.all([
-    listWatchJson<WatchParticipant>(`watch-rooms/${room}/participants/`),
-    listWatchJson<WatchMessage>(`watch-rooms/${room}/messages/`),
-  ]);
-  const staleParticipants = participants.filter(({ item }) => now - new Date(item.lastSeenAt).getTime() > WATCH_PARTICIPANT_MAX_AGE);
-  const staleMessages = messages.filter(({ item }) => now - new Date(item.createdAt).getTime() > WATCH_ROOM_MAX_AGE);
-  const freshMessages = messages.filter(({ item }) => !staleMessages.some((entry) => entry.item.id === item.id)).sort((a, b) => new Date(b.item.createdAt).getTime() - new Date(a.item.createdAt).getTime());
-  const extraMessages = freshMessages.slice(WATCH_MAX_MESSAGES);
-  await Promise.all([...staleParticipants, ...staleMessages, ...extraMessages].map(({ pathname }) => del(pathname).catch(() => undefined)));
+async function readWatchItems<T>(blobs: WatchBlob[]) {
+  const items: T[] = [];
+  for (let i = 0; i < blobs.length; i += 12) {
+    const batch = await Promise.all(blobs.slice(i, i + 12).map(({ pathname }) => readJson<T>(pathname)));
+    for (const item of batch) if (item) items.push(item);
+  }
+  return items;
 }
 
 async function watchRoomPayload(room: string) {
-  await cleanWatchRoom(room);
-  const [participants, messages] = await Promise.all([
-    listJson<WatchParticipant>(`watch-rooms/${room}/participants/`),
-    listJson<WatchMessage>(`watch-rooms/${room}/messages/`),
-  ]);
-  const orderedParticipants = participants
-    .filter((item) => item.id && item.nickname)
+  // One room-scoped listing serves both retention and display. Messages never
+  // change after creation, so only the most recent 80 need their bodies read.
+  const prefix = `watch-rooms/${room}/`;
+  const now = Date.now();
+  const participants: WatchBlob[] = [];
+  const messages: WatchBlob[] = [];
+  const expired: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, limit: 1000, cursor });
+    for (const blob of page.blobs) {
+      if (blob.pathname.startsWith(prefix + "participants/")) participants.push(blob);
+      else if (blob.pathname.startsWith(prefix + "messages/")) {
+        if (now - blob.uploadedAt.getTime() > WATCH_ROOM_MAX_AGE) expired.push(blob.pathname);
+        else messages.push(blob);
+      }
+    }
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+
+  messages.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
+  expired.push(...messages.slice(WATCH_MAX_MESSAGES).map(blob => blob.pathname));
+  const people = await readWatchItems<WatchParticipant>(participants);
+  const recent = await readWatchItems<WatchMessage>(messages.slice(0, 80));
+  const orderedParticipants = people
+    .filter(item => {
+      if (!watchParticipantId(item.id) || !item.nickname) return false;
+      if (now - Date.parse(item.lastSeenAt) <= WATCH_PARTICIPANT_MAX_AGE) return true;
+      expired.push(prefix + "participants/" + item.id + ".json");
+      return false;
+    })
     .sort((a, b) => a.nickname.localeCompare(b.nickname, "zh-Hans"))
     .slice(0, WATCH_MAX_PARTICIPANTS)
-    .map(({ id, nickname, videoUrl, joinedAt }) => ({ id, nickname, ...(videoUrl ? { videoUrl } : {}), joinedAt }));
-  const orderedMessages = messages
-    .filter((item) => item.id && item.message)
+    .map(({ id, nickname, videoUrl, joinedAt }) => ({ id: displayId(id), nickname, ...(videoUrl ? { videoUrl } : {}), joinedAt }));
+  const orderedMessages = recent
+    .filter(item => item.id && item.message && item.participantId && now - Date.parse(item.createdAt) <= WATCH_ROOM_MAX_AGE)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-    .slice(-80);
+    .map(({ id, participantId, nickname, message, createdAt }) => ({ id, participantId: displayId(participantId), nickname, message, createdAt }));
+  if (expired.length) await del(expired).catch(() => undefined);
   return { room, participants: orderedParticipants, messages: orderedMessages, retentionHours: 24 };
 }
 
@@ -99,26 +121,29 @@ async function watchRoomHandler(req: any, res: any) {
     if (req.method === "GET") return sendJson(res, 200, await watchRoomPayload(room));
     if (req.method !== "POST") return sendJson(res, 405, { error: "这个房间只接住进入、留言和离开。" });
     const action = input.action === "message" || input.action === "leave" ? input.action : "join";
-    const id = watchParticipantId(input.participantId) || crypto.randomUUID().replace(/-/g, "");
+    const id = action === "join" ? crypto.randomUUID().replace(/-/g, "") : watchParticipantId(input.participantId);
+    if (!id) return sendJson(res, 400, { error: "请重新进入房间。" });
     const participantPath = `watch-rooms/${room}/participants/${id}.json`;
     if (action === "leave") {
       await del(participantPath).catch(() => undefined);
       return sendJson(res, 200, { ok: true, room });
     }
     const nickname = text(input.nickname, 40).replace(/[<>]/g, "");
-    const existing = await readJson<WatchParticipant>(participantPath);
     if (action === "join") {
       if (!nickname) return sendJson(res, 400, { error: "请留下一个昵称。" });
       const now = new Date().toISOString();
       const videoUrl = watchExternalUrl(input.videoUrl);
-      await writeJson(participantPath, { id, nickname, ...(videoUrl ? { videoUrl } : {}), joinedAt: existing?.joinedAt || now, lastSeenAt: now });
-      return sendJson(res, 201, { ok: true, participantId: id, ...(await watchRoomPayload(room)) });
+      await writeJson(participantPath, { id, nickname, ...(videoUrl ? { videoUrl } : {}), joinedAt: now, lastSeenAt: now });
+      return sendJson(res, 201, { ok: true, participantId: id, viewerId: displayId(id), ...(await watchRoomPayload(room)) });
     }
-    if (!existing) return sendJson(res, 404, { error: "这枚参与凭证已经离开房间，请重新进入。" });
-    const now = new Date().toISOString();
-    await writeJson(participantPath, { ...existing, lastSeenAt: now });
     const message = text(input.message, 280).replace(/[<>]/g, "");
     if (!message) return sendJson(res, 400, { error: "请先写下一句话。" });
+    const existing = await readJson<WatchParticipant>(participantPath);
+    const now = new Date().toISOString();
+    if (!existing || existing.id !== id || Date.now() - Date.parse(existing.lastSeenAt) > WATCH_PARTICIPANT_MAX_AGE)
+      return sendJson(res, 404, { error: "这枚参与凭证已经离开房间，请重新进入。" });
+    if (Date.now() - Date.parse(existing.lastSeenAt) >= WATCH_ACTIVITY_INTERVAL)
+      await writeJson(participantPath, { ...existing, lastSeenAt: now });
     const messageId = crypto.randomUUID().replace(/-/g, "");
     await writeJson(`watch-rooms/${room}/messages/${messageId}.json`, { id: messageId, participantId: id, nickname: existing.nickname, message, createdAt: now });
     return sendJson(res, 201, { ok: true, ...(await watchRoomPayload(room)) });

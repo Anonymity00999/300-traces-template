@@ -105,7 +105,9 @@ function html(text: string, format: Format, add: Add) {
   const start = text.indexOf(head);
   check(start >= 0);
   const sections = text.slice(start + head.length).split("</section>\n<section><h2>", 4);
-  check(sections.length === 3 && sections[2].startsWith(witnesses + "</h2>"));
+  // New downloads append participation and public contact sections.
+  // Parse only the material block, never user text from later sections.
+  check(sections.length >= 3 && sections[2].startsWith(witnesses + "</h2>"));
   const pair = (label: string) => "<dt>" + label + "</dt><dd>";
   const code = after(sections[0].split("</dd>", 1)[0], pair(format.pass));
   const content = after(sections[1], items + "</h2>");

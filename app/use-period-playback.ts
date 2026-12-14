@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PeriodAudio } from "./data/period-audio";
 import { periodAudioUrl } from "./media";
+import { activityPass, recordActivity } from "./reader-activity";
 import { claimPlayback, useExclusivePlayback } from "./media-coordination";
 
 const LOAD_TIMEOUT_MS = 30_000;
@@ -20,9 +21,11 @@ function seekAfterMetadata(player: HTMLAudioElement, seconds: number, signal: Ab
 export function useAudioPlayback(owner: string) {
   const playerRef = useRef<HTMLAudioElement>(null);
   const pending = useRef<AbortController | null>(null);
+  const requested = useRef<{ id: string; pass: string | null } | null>(null);
   const [status, setStatus] = useState<AudioStatus>("paused");
 
   function cancelPending() {
+    requested.current = null;
     pending.current?.abort();
     pending.current = null;
   }
@@ -37,10 +40,18 @@ export function useAudioPlayback(owner: string) {
     paused();
   }
 
+  // Automatic stops (another player, cancellation, failure) are not user pauses.
+  function pauseByReader(id = owner) {
+    if (playerRef.current && !playerRef.current.paused && (status === "playing" || status === "buffering"))
+      recordActivity({ kind: "audio-pause", id });
+    pause();
+  }
+
   useExclusivePlayback(owner, pause);
   useEffect(() => {
     const player = playerRef.current;
     return () => {
+      requested.current = null;
       pending.current?.abort();
       player?.pause();
     };
@@ -62,12 +73,15 @@ export function useAudioPlayback(owner: string) {
     return attempt;
   }
 
-  function start(seconds?: number) {
+  function start(seconds?: number, id = owner) {
     const player = playerRef.current;
     if (!player) return;
     cancelPending();
     claimPlayback(owner);
     const attempt = beginWait();
+    // A load attempt is not a listen. Only a confirmed start may consume
+    // this gesture, once, even if buffering produces more playing events.
+    if (player.paused) requested.current = { id, pass: activityPass() };
     setStatus(player.paused ? "loading" : "buffering");
     if (seconds !== undefined) seekAfterMetadata(player, seconds, attempt.signal);
     void player.play().then(() => {
@@ -84,7 +98,9 @@ export function useAudioPlayback(owner: string) {
   function playing() {
     const player = playerRef.current;
     if (!player || player.paused || player.error || player.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    const intent = requested.current;
     cancelPending();
+    if (intent) recordActivity({ kind: "audio-play", id: intent.id }, intent.pass);
     setStatus("playing");
   }
 
@@ -120,12 +136,12 @@ export function useAudioPlayback(owner: string) {
     },
   };
 
-  return { playerRef, status, events, start, pause };
+  return { playerRef, status, events, start, pauseByReader };
 }
 
 /** The archive uses one player across date and language changes. */
 export function usePeriodPlayback() {
-  const { playerRef, status, events, start, pause } = useAudioPlayback("period-sound");
+  const { playerRef, status, events, start, pauseByReader } = useAudioPlayback("period-sound");
   const [entry, setEntry] = useState<PeriodAudio | null>(null);
 
   function toggle(next: PeriodAudio, seconds?: number) {
@@ -139,13 +155,13 @@ export function usePeriodPlayback() {
       player.load();
       setEntry(next);
     } else if (!seek && !player.paused) {
-      return pause();
+      return pauseByReader(next.id);
     }
-    start(seek ? seconds : undefined);
+    start(seek ? seconds : undefined, next.id);
   }
 
   function stop() {
-    pause();
+    pauseByReader(entry?.id);
     const player = playerRef.current;
     player?.removeAttribute("src");
     player?.load();

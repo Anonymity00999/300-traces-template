@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { coverSources } from "./reader-images";
+import { recordActivity } from "./reader-activity";
 import { useAccessibility, useModalDialog } from "./accessibility";
 import { FilmCaptions, MediaTextAlternative } from "./media-accessibility";
 import { captionTime } from "./caption-logic";
@@ -242,7 +243,11 @@ export function MediaEntrance({
     setAudioFailed(false); setAudioReady(false);
     audio.current.preload = "auto"; audio.current.src = FILM_DESCRIPTION_AUDIO[locale]; audio.current.load();
   };
+  // Log explicit opens only. The provider can emit repeated play, ready and
+  // buffering events, including after an automatic platform handoff.
+  const noteOpen = () => recordActivity({ kind: "film-play", id: "main", status: route });
   const startFilm = () => {
+    noteOpen();
     claimPlayback("main-film");
     stage.current?.focus({ preventScroll: true });
     if (route === "vimeo") {
@@ -256,6 +261,7 @@ export function MediaEntrance({
   };
   const playFilm = (at = seconds) => {
     if (frameState !== "ready") { startFilm(); return; }
+    if (!playing && !playPending) noteOpen();
     claimPlayback("main-film");
     if (!described) { post("play"); return; }
     setPlayPending(true); resumeDescription.current = true;
@@ -364,20 +370,30 @@ export function MediaEntrance({
           )}
           {sourceUrl && <div className="cinema-actions">
             {route === "vimeo" && <>
-              {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => update({ captions: !preferences.captions })}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
+              {preferences.enabled && <><button type="button" className="film-captions-toggle" aria-pressed={preferences.captions} aria-label={zh ? "CC · 字幕：主片字幕" : "CC · Film captions"} onClick={() => {
+                recordActivity({ kind: "captions", id: "main", status: preferences.captions ? "off" : "on" });
+                update({ captions: !preferences.captions });
+              }}>{zh ? "CC · 字幕" : "CC · Film captions"}</button>
               <button type="button" className="film-description-toggle" aria-pressed={described} onClick={toggleDescription}>{zh ? "画面语音描述" : "Audio description"}</button></>}
               {!expanded && <button ref={fullscreenTrigger} type="button" className="film-fullscreen-toggle" onClick={openViewer}>
                 <svg className="film-tool-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <path d="M2 7V2H7 M13 2h5v5 M18 13v5h-5 M7 18H2v-5" />
                 </svg><span>{zh ? "全屏" : "Full screen"}</span>
               </button>}
-              {frameState === "ready" && !expanded && <button type="button" onClick={() => { onCinemaModeChange(!cinemaMode); if (!cinemaMode) post("play"); }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
+              {frameState === "ready" && !expanded && <button type="button" onClick={() => {
+                onCinemaModeChange(!cinemaMode);
+                if (!cinemaMode) {
+                  if (!playing && !playPending) noteOpen();
+                  post("play");
+                }
+              }}>{cinemaMode ? text.cinemaLeave : text.cinemaEnter}</button>}
             </>}
             {route === "bilibili" && showPlayer && <>
               <button type="button" onClick={startFilm}>
                 {zh ? "重新加载" : "Reload player"}
               </button>
               <button type="button" onClick={() => {
+                recordActivity({ kind: "film-stop", id: "main", status: route });
                 pauseFilm();
                 requestAnimationFrame(() => stage.current?.querySelector("button")?.focus({ preventScroll: true }));
               }}>
@@ -391,6 +407,7 @@ export function MediaEntrance({
               rel="noopener noreferrer"
               aria-label={zh ? `穿梭至${platform}` : `Watch on ${platform}`}
               onClick={() => {
+                noteOpen();
                 if (route === "bilibili" && showPlayer) pauseFilm();
                 onMarkRead();
               }}

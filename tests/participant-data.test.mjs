@@ -35,10 +35,10 @@ test("a reset covers earlier films without erasing their openings or revealing a
   assert.equal(revealedScratchFilm(ids, both, again), undefined);
   assert.ok(nextScratchTime(both, again) > again);
 });
-test('personal archive has exactly four categories and strips operational/private fields', () => {
+test('personal archive core keeps public status and strips operational/private fields', () => {
   const data = personalExport('test-code', [{ id:'a', kind:'trace', sourceUrl:'https://example.org/a', excerptZh:'not needed', metadata:'secret' }], {}, [{ id:'w', url:'https://example.org', contact:'private', participantKey:'secret', status:'pending', metadata:{} }]);
   assert.deepEqual(Object.keys(data), ['userCode','browsingData','readingTime','witnesses']);
-  assert.deepEqual(data.witnesses, [{id:'w',url:'https://example.org'}]);
+  assert.deepEqual(data.witnesses, [{id:'w',url:'https://example.org',status:'pending'}]);
   assert.equal(data.browsingData[0].excerptZh, undefined);
 });
 test('local witnesses exclude other passes, legacy unassigned records and feedback', () => {

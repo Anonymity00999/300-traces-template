@@ -5,6 +5,7 @@ import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, ty
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
 import { useAudioPlayback, usePeriodPlayback } from "./use-period-playback";
+import { recordActivity } from "./reader-activity";
 
 type Labels = {
   text: Record<string, string>;
@@ -31,7 +32,7 @@ type CaptionSettings = {
 };
 
 // Ordinary listening is independent of the global accessibility switch.
-function useSoundCaptions(): CaptionSettings {
+function useSoundCaptions(id = "period-sound"): CaptionSettings {
   const { preferences, update } = useAccessibility();
   const [local, setLocal] = useState(false);
   const [language, setLanguage] = useState<Exclude<CaptionMode, "off">>("both");
@@ -40,6 +41,7 @@ function useSoundCaptions(): CaptionSettings {
   }, [preferences.enabled]);
   const enabled = preferences.enabled ? preferences.captions : local;
   function setMode(next: CaptionMode) {
+    if (next !== (enabled ? language : "off")) recordActivity({ kind: "captions", id, status: next });
     if (next !== "off") setLanguage(next);
     if (preferences.enabled) update({ captions: next !== "off" });
     else setLocal(next !== "off");
@@ -168,7 +170,10 @@ function SoundCard({
             href={entry.downloadUrl}
             target="_blank"
             rel="noreferrer"
-            onClick={onRead}
+            onClick={() => {
+              recordActivity({ kind: "audio-download", id: entry.id });
+              onRead();
+            }}
           >
             {text.periodSoundDownload} ↓
           </a>
@@ -201,7 +206,7 @@ export function PeriodSoundSection({
   onGesture,
 }: SectionProps) {
   const playback = usePeriodPlayback();
-  const captions = useSoundCaptions();
+  const captions = useSoundCaptions(playback.entry?.id);
   const { entry, playerRef, status } = playback;
   const entries = useMemo(() => entriesForDate(date), [date]);
   const zh = locale === "zh";
@@ -319,7 +324,7 @@ export function AmbientSoundButton({
   onGesture,
   onNotice,
 }: SoundProps & { src: string; onNotice: (message: string) => void }) {
-  const { playerRef, status, events, start, pause } = useAudioPlayback("ambient");
+  const { playerRef, status, events, start, pauseByReader } = useAudioPlayback("ambient");
   const waiting = waitLabel(status, locale);
   useEffect(() => {
     if (status === "failed") onNotice(locale === "zh"
@@ -332,7 +337,7 @@ export function AmbientSoundButton({
     if (!player) return;
     onGesture();
     onNotice("");
-    if (!player.paused) return pause();
+    if (!player.paused) return pauseByReader();
     if (player.error || status === "failed") player.load();
     start();
   }

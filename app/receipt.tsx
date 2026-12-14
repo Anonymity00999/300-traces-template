@@ -1,5 +1,6 @@
 import type { CopyLocale } from "./page-copy";
 import { localRead, localWrite } from "./reader-storage";
+import { legacyDelivery, ownsLegacyLetters } from "./feedback-keys";
 
 export type Delivery = {
   code: string;
@@ -8,13 +9,15 @@ export type Delivery = {
   receivedAt?: string;
 };
 
-const lastFeedback = "300-traces-recent-feedback-v1";
+export const deliveryStorage = (pass: string) =>
+  pass ? "300-traces-recent-feedback-v2:" + pass : legacyDelivery;
 
-// The device remembers a short reference, never a copy of a delivered letter,
-// the address, the star rating or the reader's pass.
-export function lastDelivery(): Delivery | null {
+// Store the short reference separately from the letter, contact details and tracking credentials.
+export function lastDelivery(pass: string): Delivery | null {
   try {
-    const item = JSON.parse(localRead(lastFeedback) || "null");
+    const item = JSON.parse(
+      localRead(deliveryStorage(pass)) || (ownsLegacyLetters(pass) && localRead(legacyDelivery)) || "null",
+    );
     if (!item || !/^[A-Z0-9]{8}$/.test(item.code) || !Number.isFinite(Date.parse(item.queuedAt))) return null;
     if (item.state === "queued" || item.state === "failed") return item;
     if (item.state === "sent" && Number.isFinite(Date.parse(item.receivedAt))) return item;
@@ -24,8 +27,8 @@ export function lastDelivery(): Delivery | null {
   return null;
 }
 
-export function saveDelivery(next: Delivery) {
-  const previous = lastDelivery();
+export function saveDelivery(next: Delivery, pass: string) {
+  const previous = lastDelivery(pass);
   // A delayed retry must not replace the receipt for a more recent letter.
   if (
     previous &&
@@ -34,7 +37,7 @@ export function saveDelivery(next: Delivery) {
   ) {
     return previous;
   }
-  localWrite(lastFeedback, JSON.stringify(next));
+  localWrite(deliveryStorage(pass), JSON.stringify(next));
   return next;
 }
 
