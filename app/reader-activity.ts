@@ -34,6 +34,7 @@ export const ACTIVITY_LABELS = {
   "film-play": ["打开影像", "Opened a film"],
   "film-stop": ["关闭影像", "Closed a film"],
   "project": ["查看项目材料", "Opened project materials"],
+  "film-post-open": ["打开知乎观影活动帖", "Opened the Zhihu film invitation"],
   "instructions-open": ["打开指令库", "Opened the instruction library"],
 } as const;
 export type ReaderActivity = {

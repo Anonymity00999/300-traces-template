@@ -41,7 +41,7 @@ test("scoped instructions and invitation progress survive edits in another pass,
   const mine = instructionActivities(pass, "zh", store);
   assert.equal(mine.length, 2);
   assert.equal(mine[0].status, "started");
-  assert.match(mine[0].title, /本文评论区/);
+  assert.match(mine[0].title, /知乎活动帖的评论区/);
   assert.ok(!Object.hasOwn(mine[0], "at"));
   assert.equal(mine[1].title, card.instruction);
   assert.doesNotMatch(JSON.stringify(mine), /Other note|example-scoped-pass|personalEmail/);

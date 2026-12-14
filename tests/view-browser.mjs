@@ -2,6 +2,7 @@ import { appearance, checkAppearance } from "./visual-contract.mjs";
 // Run from a clean build: node tests/view-browser.mjs [dist] [optional comparison dist]
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { FILM_POST_URL, publicFilmPost } from "../app/data/film-post.ts";
 import { serve } from "./serve-build.mjs";
 import { defaultPageCopy } from "../app/page-copy.ts";
 import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
@@ -407,7 +408,14 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       }
       if (checkCurrent && i === 2)
         assert.equal(await dialog.locator(".film-invitation").innerText(), defaultPageCopy(locale).filmInvitation);
-      if (i === 2) assert.equal(await dialog.getByRole("link").getAttribute("href"), "/instruction-library");
+      if (i === 2) {
+        assert.equal(await dialog.locator('a[href="/instruction-library"]').count(), 1);
+        if (checkCurrent) {
+          const post = dialog.locator(".film-post-link");
+          assert.equal(await post.count(), FILM_POST_URL ? 1 : 0);
+          if (FILM_POST_URL) assert.equal(await post.getAttribute("href"), publicFilmPost(FILM_POST_URL));
+        }
+      }
       if (i === 3) {
         assert.equal(await dialog.getByRole("combobox").inputValue(), "2026-03-22");
         assert.equal(await dialog.locator("option").count(), 7);

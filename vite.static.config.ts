@@ -88,7 +88,7 @@ export default defineConfig({
           // Bundle small shared helpers together. Separate HTML entries keep
           // the full archive out of the watch room and invitation library.
           if (id.endsWith("/src/mount-reader.tsx") ||
-              /\/app\/(accessibility(-logic)?|browser-support|archive-service|contribution-(channel|logic)|record-id|receipt|page-copy|reader-(labels|storage|activity)|instruction-records|feedback-keys|project-contact|submission-queue)\.tsx?$/.test(id))
+              /\/app\/(accessibility(-logic)?|browser-support|archive-service|contribution-(channel|logic)|record-id|receipt|page-copy|reader-(labels|storage|activity)|film-invitation|data\/film-post|opening-link|instruction-records|feedback-keys|project-contact|submission-queue)\.tsx?$/.test(id))
             return "reader-common";
           // Keep both translation tables together, separate from the reader UI.
           if (id.endsWith("/app/data/excerpt-translations.ts") || id.endsWith("/app/data/title-translations.ts"))

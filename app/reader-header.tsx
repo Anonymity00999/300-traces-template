@@ -1,6 +1,7 @@
 import { copyReceiptCode } from "./receipt";
 import { LetterProgress } from "./letter-progress";
 import { ContributionProgress, type ContributionMode } from "./contributions";
+import { FilmPostLink } from "./film-invitation";
 import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
@@ -402,6 +403,7 @@ export function ReaderHeader({
             </button>
             <h2 id="instruction-title">{zh ? "指令" : "Instruction"}</h2>
             <p className="film-invitation">{t.filmInvitation}</p>
+            <FilmPostLink locale={locale} />
             <button className="quiet-dialog-button share-film" type="button"
               onClick={() => { setShowInstruction(false); openContribution("film"); }}>
               {zh ? "留下我们一起看的电影" : "Share the film you watched together"}

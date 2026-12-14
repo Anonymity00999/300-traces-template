@@ -279,8 +279,8 @@ test("the local instruction library and the menu share the same invitation", asy
   assert.match(page, /t\.filmInvitation/);
   assert.match(library, /defaultPageCopy\("zh"\)\.filmInvitation/);
   assert.match(library, /defaultPageCopy\("en"\)\.filmInvitation/);
-  assert.match(resolvePageCopy("zh").filmInvitation, /本文评论区 @ 一位与三月份有关的村友.*异地.同城.*共同观影.*同意邀请.*两位村友都将获得电影票一张/);
-  assert.match(resolvePageCopy("en").filmInvitation, /comments on this post.*sooon village.*March.*same city or far apart.*say yes.*each get a cinema ticket/);
+  assert.match(resolvePageCopy("zh").filmInvitation, /知乎活动帖的评论区 @ 一位与三月份有关的村友.*异地.同城.*共同观影.*同意邀请.*两位村友都将获得电影票一张/);
+  assert.match(resolvePageCopy("en").filmInvitation, /sooon village.*March.*Tag them in the comments on the Zhihu event post.*watch a film.*same city or miles apart.*say yes.*each get a cinema ticket/);
   assert.doesNotMatch(library, /项目工作台|Project workspace|score/);
   assert.match(library, /localStorage/);
   assert.match(library, /添加指令/);

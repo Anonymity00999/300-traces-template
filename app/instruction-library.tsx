@@ -5,6 +5,7 @@ import { defaultPageCopy } from "./page-copy";
 import { AccessibilityControls } from "./accessibility";
 import { initialReaderLocale } from "./reader-labels";
 import { LOCALE_KEY, PASSPORT_KEY, localRead, localWrite, makePassport } from "./reader-storage";
+import { FilmPostLink } from "./film-invitation";
 import { recordActivity } from "./reader-activity";
 import {
   PINNED_ID, STEPS, STORAGE_KEY, pinnedKey, readLibrary, saveInstruction, validStep,
@@ -265,6 +266,7 @@ export function InstructionLibrary() {
               <p id={"instruction-text-" + entry.id}>
                 {locale === "en" ? entry.instructionEn || entry.instruction : entry.instruction}
               </p>
+              {entry.fixed && <FilmPostLink locale={locale} />}
               <div className="instruction-card-footer">
                 <div
                   role="radiogroup"

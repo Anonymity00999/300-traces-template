@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { FILM_POST_URL, publicFilmPost } from "../app/data/film-post.ts";
 import { serve } from "./serve-build.mjs";
 
 const { server, origin } = await serve(process.argv[2] || "dist");
@@ -32,6 +33,15 @@ try {
     const zh = locale === "zh";
     const form = page.locator(".instruction-library-form");
     const pinned = page.locator(".instruction-card.is-fixed");
+    assert.match(await pinned.innerText(), zh ? /知乎活动帖的评论区/ : /comments on the Zhihu event post/);
+    const post = pinned.locator(".film-post-link");
+    assert.equal(await post.count(), FILM_POST_URL ? 1 : 0);
+    assert.equal(await page.locator(".instruction-card:not(.is-fixed) .film-post-link").count(), 0);
+    if (FILM_POST_URL) {
+      assert.equal(await post.getAttribute("href"), publicFilmPost(FILM_POST_URL));
+      assert.equal(await post.getAttribute("rel"), "noopener noreferrer");
+      assert.match(await post.innerText(), zh ? /知乎活动帖/ : /Invite someone on Zhihu/);
+    }
     const old = page.getByRole("article", { name: "Legacy card" });
     const added = page.getByRole("article", { name: "New card" });
     const step = (card, value) => card.locator('input[value="' + value + '"]');
