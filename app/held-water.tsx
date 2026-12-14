@@ -1,3 +1,4 @@
+import { listenMedia, mediaQuery, observeSize, observeVisibility } from "./browser-support.ts";
 import { recordActivity } from "./reader-activity";
 import { createPortal } from "react-dom";
 import { clockPivot, clockTaps, createNameFountain } from "./clock-fountain";
@@ -16,18 +17,16 @@ const handPath = (angle: number, length: number) => clockSurfacePath(Array.from(
 // Start once just before the glass enters view. After that the renderer's own
 // observer pauses drawing at the viewport edge without rebuilding the shaders.
 function watchClockApproach(element: Element, start: () => void | (() => void)) {
-  if (typeof IntersectionObserver !== "function" || typeof ResizeObserver !== "function" ||
-      typeof window.matchMedia !== "function") return;
   let waiting = true;
   let nearby = false;
   let dispose: void | (() => void);
-  const approach = new IntersectionObserver((entries) => {
-    nearby = entries[entries.length - 1].isIntersecting;
+  const stopApproach = observeVisibility(element, visible => {
+    nearby = visible;
     tryStart();
-  }, { rootMargin: "64px 0px" });
+  }, 64);
   function stopWaiting() {
     waiting = false;
-    approach.disconnect();
+    stopApproach();
     document.removeEventListener("visibilitychange", tryStart);
   }
   function tryStart() {
@@ -36,7 +35,6 @@ function watchClockApproach(element: Element, start: () => void | (() => void)) 
     dispose = start();
   }
   document.addEventListener("visibilitychange", tryStart);
-  approach.observe(element);
   return () => {
     if (waiting) stopWaiting();
     dispose?.();
@@ -96,11 +94,12 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
   useEffect(() => {
     stopContact();
     const hidden = () => { if (document.hidden) stopContact(); };
-    const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stopContact(); }) : null;
-    if (host.current) observer?.observe(host.current);
+    const stopWatching = host.current && observeVisibility(host.current, visible => {
+      if (!visible) stopContact();
+    });
     document.addEventListener("visibilitychange", hidden);
     return () => {
-      contactSequence.current++; observer?.disconnect();
+      contactSequence.current++; stopWatching?.();
       clearTimeout(responseTimer.current); clearTimeout(settledTimer.current);
       document.removeEventListener("visibilitychange", hidden);
       echo.current?.dispose(); echo.current = null;
@@ -140,8 +139,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     return watchClockApproach(element, () => startRenderer(element, surface));
   }, []);
   function startRenderer(element: HTMLDivElement, surface: HTMLCanvasElement) {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!motion.addEventListener) return;
+    const motion = mediaQuery("(prefers-reduced-motion: reduce)");
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = surface.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: "low-power" });
@@ -156,8 +154,15 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     if (!overlay) return;
     const fountain = createNameFountain(overlay);
     const taps = clockTaps();
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const finePointer = mediaQuery("(hover: hover) and (pointer: fine)");
     const scope = element.parentElement!;
+    const title = scope.closest(".archive-title-field");
+    // Explicit state also works in browsers without the CSS :has selector.
+    const clearNames = () => {
+      scope.classList.remove("dock-clock-controls");
+      title?.classList.remove("has-clock-names");
+      fountain.clear();
+    };
     const rings = [...element.querySelectorAll<HTMLElement>(".clock-ripples i")];
     const vortex = element.querySelector<HTMLElement>(".memory-vortex");
     // GPU rendering is optional. The SVG shares the same input, pause and
@@ -355,7 +360,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     element.dataset.fountain = "ready";
     const pauseButton = scope.querySelector<HTMLButtonElement>(".spatial-clock-pause")!;
     const resetButton = scope.querySelector<HTMLButtonElement>(".spatial-clock-reset")!;
-    const still = () => reduceMotionRef.current || motion.matches || pausedRef.current;
+    const still = () => reduceMotionRef.current || motion?.matches || pausedRef.current;
     const draw = (timestamp: number) => {
       frame = 0;
       if (lost || !visible || document.hidden) return;
@@ -378,13 +383,13 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       currentY += (targetY-currentY)*factor;
       hoverAmount += ((hovering ? 1 : 0)-hoverAmount)*(still() ? 0 : .09);
       // Ripple and hands share elapsed time, so pausing freezes the whole surface.
-      const rippleAge = reduceMotionRef.current || motion.matches ? 10 : Math.min(10,elapsed-rippleStarted);
+      const rippleAge = reduceMotionRef.current || motion?.matches ? 10 : Math.min(10,elapsed-rippleStarted);
       glass?.paint(moment, rippleAge);
       const moving = !still() && (glass || Number.isFinite(age));
       element.dataset.motion = moving ? "running" : "static";
       element.style.setProperty("--glass-x",(currentX*20).toFixed(2)+"px");
       element.style.setProperty("--glass-y",(currentY*-14).toFixed(2)+"px");
-      if (element.dataset.scent === "on" && !motion.matches) {
+      if (element.dataset.scent === "on" && !motion?.matches) {
         const air=scentFrame(elapsed);
         element.style.setProperty("--scent-x",air.drift.toFixed(2)+"px");
         element.style.setProperty("--scent-y",air.lift.toFixed(2)+"px");
@@ -405,6 +410,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
         fountain.paint(age, authorsRef.current, {
           w: window.innerWidth, h: window.innerHeight, origin, hands: moment, turn: currentX,
         }, [pauseRect, resetRect].map(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })));
+        if (overlay.hidden !== wasHidden) title?.classList.toggle("has-clock-names", !overlay.hidden);
         if (overlay.hidden) scope.classList.remove("dock-clock-controls");
         else if (wasHidden) recordActivity({ kind: "clock-open" });
       }
@@ -498,18 +504,16 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       const bounds = element.getBoundingClientRect();
       const centre = bounds.top + bounds.height / 2;
       if (centre < 0 || centre > innerHeight || (!overlay.hidden && pausedRef.current)) {
-        scope.classList.remove("dock-clock-controls");
-        fountain.clear();
+        clearNames();
       }
-      if (still() || finePointer.matches) return;
+      if (still() || finePointer?.matches) return;
       const rect=element.getBoundingClientRect();
       targetY=Math.max(-.12,Math.min(.12,(rect.top+rect.height/2-window.innerHeight/2)/window.innerHeight*.24));
       request();
     };
     const clearWater = () => {
       taps.cancel();
-      scope.classList.remove("dock-clock-controls");
-      fountain.clear();
+      clearNames();
       for (const ring of rings) ring.removeAttribute("style");
       vortex?.classList.remove("is-active");
       hovering = false;
@@ -532,7 +536,7 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     };
     const preference = () => {
       taps.cancel();
-      if (reduceMotionRef.current || motion.matches) clearWater();
+      if (reduceMotionRef.current || motion?.matches) clearWater();
       targetX=currentX;targetY=currentY;lastTime=0;request();
     };
     refreshMotion.current=preference;
@@ -549,14 +553,13 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
       element.dataset.renderer="fallback";
       element.dataset.motion="static";
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible=entry.isIntersecting;
+    const stopVisibility = observeVisibility(element, onScreen => {
+      visible = onScreen;
       lastTime=0;
       if (visible) { resize();scroll();request(); }
       else { clearWater();cancelAnimationFrame(frame);frame=0;element.dataset.motion="offscreen"; }
     });
-    const sizeObserver = new ResizeObserver(resize);
-    observer.observe(element);sizeObserver.observe(element);
+    const stopSize = observeSize(element, resize);
     document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", exit, true);
     document.addEventListener("focusin", exit);
@@ -568,30 +571,32 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
     window.addEventListener("blur",taps.cancel);
     window.addEventListener("scroll",scroll,{passive:true});
     document.addEventListener("visibilitychange",visibility);
-    motion.addEventListener("change",preference);
+    const stopMotion = listenMedia(motion, preference);
     surface.addEventListener("webglcontextlost",onLost);
     return () => {
       lost=true;
-      fountain.clear();
+      clearNames();
       resetSurface.current=null;
       document.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", exit, true);
       document.removeEventListener("focusin", exit);
       keyboardSurface.current=null;
       refreshMotion.current=null;
-      cancelAnimationFrame(frame);observer.disconnect();sizeObserver.disconnect();
+      cancelAnimationFrame(frame);
+      stopVisibility();
+      stopSize();
       scope.removeEventListener("pointermove",move);scope.removeEventListener("pointerleave",leave);
       scope.removeEventListener("pointerdown",down);
       scope.removeEventListener("pointerup",up);
       scope.removeEventListener("pointercancel",taps.cancel);
       window.removeEventListener("blur",taps.cancel);
       window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",visibility);
-      motion.removeEventListener("change",preference);surface.removeEventListener("webglcontextlost",onLost);
+      stopMotion();surface.removeEventListener("webglcontextlost",onLost);
       glass?.dispose();
       delete element.dataset.fountain;
     };
   }
-  return <div className="spatial-clock-stage has-visual-scent" data-contact={responding ? "active" : "idle"} data-clock-paused={paused ? "true" : "false"}>
+  return <div className="spatial-clock-stage has-visual-scent" data-contact-enabled={preferences.enabled} data-contact={responding ? "active" : "idle"} data-clock-paused={paused ? "true" : "false"}>
     <div className="spatial-glass" ref={host} aria-hidden="true" data-renderer="fallback" data-motion="static" data-scent="on">
     {typeof document !== "undefined" && createPortal(
       <canvas ref={names} className="clock-names" aria-hidden="true" hidden width={0} height={0} />,

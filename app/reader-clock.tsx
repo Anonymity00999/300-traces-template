@@ -1,3 +1,4 @@
+import { mediaQuery } from "./browser-support.ts";
 import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect, useCallback } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
@@ -37,14 +38,14 @@ function timeGestureLabel(gesture: TimeGesture, text: Record<string, string>) {
 // the full introduction once the reader mounts, even on a slow connection.
 function remainingIntro() {
   if (!document.getElementById("reader-first-clock")) return 360;
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const navigation = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
   if (navigation?.workerStart) return 0;
   return Math.max(0, 360 - (performance.now() - (navigation?.responseStart ?? 0)));
 }
 export function useReaderClock(reducedMotion: boolean) {
   const [hold] = useState(() => typeof document === "undefined" ? 0 : remainingIntro());
   const [startupPhase, setStartupPhase] = useState<StartupPhase>(() =>
-    !hold || reducedMotion || typeof window === "undefined" || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    !hold || reducedMotion || typeof window === "undefined" || window.location.hash || mediaQuery("(prefers-reduced-motion: reduce)")?.matches
       ? "done" : "show",
   );
   const [timeGesture, setTimeGesture] = useState<TimeEcho | null>(null);
@@ -57,15 +58,15 @@ export function useReaderClock(reducedMotion: boolean) {
       return;
     }
     const finish = () => setStartupPhase("done");
-    const events = new AbortController();
-    for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
-      window.addEventListener(type, finish, { passive: true, signal: events.signal });
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"];
+    for (const type of events) {
+      window.addEventListener(type, finish, { passive: true });
     }
     const timer = startupPhase === "show"
       ? window.setTimeout(() => setStartupPhase("leaving"), hold)
       : window.setTimeout(finish, 420);
     return () => {
-      events.abort();
+      for (const type of events) window.removeEventListener(type, finish);
       window.clearTimeout(timer);
     };
   }, [reducedMotion, startupPhase, hold]);
@@ -138,7 +139,7 @@ export function StartupClock({
 }) {
   const clock = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (mediaQuery("(prefers-reduced-motion: reduce)")?.matches) return;
     let frame = 0;
     const started = performance.now();
     const animate = (now: number) => {

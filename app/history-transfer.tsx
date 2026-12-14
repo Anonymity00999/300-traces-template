@@ -20,6 +20,11 @@ async function readFile(file: File) {
 }
 
 function fileError(reason: unknown, zh: boolean) {
+  if (reason instanceof DOMException && ["NotReadableError", "NotFoundError", "SecurityError"].includes(reason.name)) {
+    return zh
+      ? "浏览器无法读取文件。请确认文件已下载到本机，再重新选择。原有足迹已保留。"
+      : "Your browser couldn’t read this file. Make sure it’s saved on this device, then select it again. Your history is unchanged.";
+  }
   switch (reason instanceof Error ? reason.message : "") {
     case "empty":
       return zh ? "没有可导入的足迹。" : "There’s no reading history in this file.";

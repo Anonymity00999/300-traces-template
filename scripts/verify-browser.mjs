@@ -20,6 +20,7 @@ try {
   await run("offline-reader-browser", [dist]);
   await run("water-light-browser", [dist]);
   await run("clock-tap-browser", [dist]);
+  await run("browser-compat", [dist]);
   await run("mailbox-browser", [dist]);
   await run("history-import-browser", [dist]);
   await run("instructions-browser", [dist]);

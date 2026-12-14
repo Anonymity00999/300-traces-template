@@ -1,3 +1,4 @@
+import { scrollToBlock } from "./browser-support.ts";
 import { recordActivity } from "./reader-activity";
 import { useEffect, useRef, useState } from "react";
 import type { RelatedLink } from "./data/site-settings";
@@ -192,7 +193,7 @@ export function SecondarySection(props: SecondaryProps) {
     if (!downloadRequest) return;
     const frame = requestAnimationFrame(() => {
       picker.current?.focus({ preventScroll: true });
-      picker.current?.scrollIntoView({ block: "center", behavior: "instant" });
+      scrollToBlock(picker.current, "center");
     });
     return () => cancelAnimationFrame(frame);
   }, [downloadRequest]);

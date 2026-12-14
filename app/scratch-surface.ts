@@ -1,3 +1,4 @@
+import { listenMedia, mediaQuery } from "./browser-support.ts";
 // A point is a fraction of the whole surface. No device pixels or visitor
 // coordinates are persisted beyond this mounted interaction.
 export type Point = { x: number; y: number };
@@ -189,16 +190,15 @@ export function createScratchSurface(canvas: HTMLCanvasElement) {
   const observer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
   observer?.observe(canvas);
   window.addEventListener("resize", resize);
-  let screen: MediaQueryList;
-  function watchRatio() {
-    screen = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    screen.addEventListener("change", onRatioChange, { once: true });
+  let stopRatio = watchRatio();
+  function watchRatio(): () => void {
+    const screen = mediaQuery(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    return listenMedia(screen, () => {
+      stopRatio();
+      resize();
+      stopRatio = watchRatio();
+    });
   }
-  function onRatioChange() {
-    resize();
-    watchRatio();
-  }
-  watchRatio();
 
   return {
     scratch(from: Point, to: Point, pressure = 0.5) {
@@ -218,7 +218,7 @@ export function createScratchSurface(canvas: HTMLCanvasElement) {
     dispose() {
       observer?.disconnect();
       window.removeEventListener("resize", resize);
-      screen.removeEventListener("change", onRatioChange);
+      stopRatio();
     },
   };
 }

@@ -148,8 +148,18 @@ try {
   const result = (kind) => panel.locator(`.history-result[data-kind="${kind}"]`);
   const beforeWrites = writes.length;
   const beforeVersion = fakeBlob.version;
+  // A picker can return a valid file that the web view cannot open.
+  await target.evaluate(() => {
+    File.prototype.arrayBuffer = function () {
+      delete File.prototype.arrayBuffer;
+      return Promise.reject(new DOMException("Read failed", "NotReadableError"));
+    };
+  });
+  await select(backup);
+  await result("error").filter({ hasText: "Your history is unchanged." }).waitFor();
+  assert.deepEqual(await local(target), b);
   await select({ ...backup, buffer: Buffer.from("{invalid") });
-  await result("error").waitFor();
+  await result("error").filter({ hasText: "Choose a JSON" }).waitFor();
   assert.equal(await preview.count(), 0);
   await fits(target);
 

@@ -91,6 +91,7 @@
 .feedback-dialog {
   position: relative;
   width: min(500px, 100%);
+  max-height: min(760px, calc(100vh - 40px));
   max-height: min(760px, calc(100svh - 40px));
   overflow: auto;
   padding: 34px;
@@ -532,6 +533,7 @@
 }
 
 .passport-dialog:not(.contribution-dialog) {
+  max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;

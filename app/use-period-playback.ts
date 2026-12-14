@@ -9,6 +9,8 @@ type AudioStatus = "paused" | "loading" | "playing" | "buffering" | "failed";
 
 function seekAfterMetadata(player: HTMLAudioElement, seconds: number, signal: AbortSignal) {
   const seek = () => {
+    // Older web views can ignore the signal option and fire on the next track.
+    if (signal.aborted) return;
     const end = Number.isFinite(player.duration) ? Math.max(0, player.duration - 0.01) : seconds;
     player.currentTime = Math.min(seconds, end);
   };

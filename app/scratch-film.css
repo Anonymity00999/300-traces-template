@@ -232,6 +232,7 @@
 .held-water .scratch-film-reveal video {
   display: block;
   width: min(100%, 460px);
+  max-height: 70vh;
   max-height: 70svh;
   aspect-ratio: 9/16;
   object-fit: contain;

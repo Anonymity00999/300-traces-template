@@ -80,8 +80,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate" && url.pathname === "/") {
     event.respondWith(openReader(req, !url.search));
-  } else if (!url.search && (Object.hasOwn(reader.assets, url.pathname) ||
-      (req.destination === "image" && Object.hasOwn(reader.photos, url.pathname)))) {
+  } else if (!url.search && (Object.prototype.hasOwnProperty.call(reader.assets, url.pathname) ||
+      (req.destination === "image" && Object.prototype.hasOwnProperty.call(reader.photos, url.pathname)))) {
     // Only bundled, content-addressed files. No APIs, remote sites, audio, video,
     // credential lookups or personal records ever enter this cache.
     event.respondWith(caches.match(url.pathname, { cacheName: name })
@@ -102,7 +102,7 @@ async function rememberImage(path) {
   if (hit.status !== 200 || !/^image\/(webp|jpeg|png)/i.test(hit.headers.get("Content-Type") || "")) return;
   // Keep the cover while rotating the oldest gallery entries first.
   const urls = (await cache.keys()).map(req => new URL(req.url).pathname)
-    .filter(key => Object.hasOwn(reader.photos, key))
+    .filter(key => Object.prototype.hasOwnProperty.call(reader.photos, key))
     .sort((a, b) => Number(a.startsWith("/media/")) - Number(b.startsWith("/media/")));
   let bytes = urls.reduce((n, key) => n + reader.photos[key].size, size);
   while (urls.length >= 12 || bytes > 3 * 1024 * 1024) {
@@ -116,7 +116,7 @@ async function rememberImage(path) {
 let pending = Promise.resolve();
 self.addEventListener("message", event => {
   const path = event.data?.image;
-  if (typeof path !== "string" || !Object.hasOwn(reader.photos, path)) return;
+  if (typeof path !== "string" || !Object.prototype.hasOwnProperty.call(reader.photos, path)) return;
   pending = pending.then(() => rememberImage(path)).catch(() => {});
   event.waitUntil(pending);
 });

@@ -1,5 +1,7 @@
 import { recordActivity } from "./reader-activity";
 "use client";
+
+import { scrollToBlock } from "./browser-support.ts";
 import { HistoryTransfer } from "./history-transfer";
 import { ContributionDialog, type ContributionMode } from "./contributions";
 import { useState, useEffect, useRef, useMemo, type CSSProperties } from "react";
@@ -117,23 +119,20 @@ export function TraceArchive() {
     if (!target || !content) return;
     // Earlier sections may still be loading, especially when the startup clock
     // is skipped. Keep the link aligned only until the reader takes control.
-    const align = () => target.scrollIntoView({
-      block: openPassage ? "center" : "start",
-      behavior: "instant",
-    });
+    const align = () => scrollToBlock(target, openPassage ? "center" : "start");
     align();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(align);
-    const events = new AbortController();
+    const events = ["pointerdown", "touchstart", "wheel", "keydown", "hashchange"];
     const timer = window.setTimeout(stop, 8000);
     function stop() {
       window.clearTimeout(timer);
       observer.disconnect();
-      events.abort();
+      for (const type of events) window.removeEventListener(type, stop);
     }
     observer.observe(content);
-    for (const type of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange"]) {
-      window.addEventListener(type, stop, { passive: true, signal: events.signal });
+    for (const type of events) {
+      window.addEventListener(type, stop, { passive: true });
     }
     return stop;
   }, [openingSection, openPassage, hasTraces, startupPhase]);

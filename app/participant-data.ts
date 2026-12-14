@@ -141,7 +141,7 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
         link: "Link",
       };
   const kindLabel = (key: unknown, fallback: string) =>
-    typeof key === "string" && Object.hasOwn(kinds, key) ? kinds[key] : fallback;
+    typeof key === "string" && Object.prototype.hasOwnProperty.call(kinds, key) ? kinds[key] : fallback;
   const unknown = zh ? "未知" : "Unknown";
   const states: Record<string, [string, string]> = {
     received: ["已收到","Received"], read: ["已读","Read"], handled: ["已处理","Handled"],
@@ -152,7 +152,7 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     zh: ["中文","Chinese"], en: ["英文","English"], both: ["中英双语","Chinese and English"],
     on: ["开启","On"], off: ["关闭","Off"], bilibili: ["哔哩哔哩","Bilibili"], vimeo: ["Vimeo","Vimeo"],
   };
-  const status = (key?: string) => key && Object.hasOwn(states,key) ? states[key][zh ? 0 : 1] : key;
+  const status = (key?: string) => key && Object.prototype.hasOwnProperty.call(states,key) ? states[key][zh ? 0 : 1] : key;
   const sections: Section[] = [
     {
       title: zh ? "阅读足迹" : "Reading history",

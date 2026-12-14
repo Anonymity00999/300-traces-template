@@ -1,3 +1,4 @@
+import { newRecordId } from "./record-id";
 import { type FormEvent, useMemo, useState } from "react";
 import { recordStandaloneActivity } from "./reader-activity";
 
@@ -24,7 +25,7 @@ function cleanRoom(value: string) {
 }
 
 function makeRoom() {
-  return crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+  return newRecordId().replace(/-/g, "").slice(0, 6).toUpperCase();
 }
 
 function roomReadPath(room: string) {
@@ -36,9 +37,15 @@ const slowDownNotice = "操作过于频繁，请在 10 分钟后再试。";
 const deliveryNotice = "暂时无法确认消息是否送达。请先查看聊天，再决定是否重发。";
 
 async function readRoom(room: string): Promise<RoomPayload> {
-  const response = await fetch(roomReadPath(room), { cache: "no-store", signal: AbortSignal.timeout(12000) });
-  if (!response.ok) throw new Error("watch_room_unavailable");
-  return response.json();
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(roomReadPath(room), { cache: "no-store", signal: controller.signal });
+    if (!response.ok) throw new Error("watch_room_unavailable");
+    return await response.json();
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 function timeLabel(value: string) {

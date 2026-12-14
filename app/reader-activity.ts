@@ -59,7 +59,7 @@ function time(value?: string) {
   return typeof value === "string" && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
 }
 function clean(entry: ReaderActivity): ReaderActivity | undefined {
-  if (!entry || typeof entry.kind !== "string" || !Object.hasOwn(ACTIVITY_LABELS, entry.kind)) return;
+  if (!entry || typeof entry.kind !== "string" || !Object.prototype.hasOwnProperty.call(ACTIVITY_LABELS, entry.kind)) return;
   const data: ReaderActivity = {kind:entry.kind};
   if (typeof entry.id === "string" && /^[\w.-]{1,128}$/.test(entry.id)) data.id = entry.id;
   if (typeof entry.receipt === "string" && /^[a-z0-9]{8}$/i.test(entry.receipt)) data.receipt = entry.receipt;

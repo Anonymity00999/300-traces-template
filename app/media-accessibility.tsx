@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { observeSize, scrollToBlock } from "./browser-support.ts";
 import { createPortal } from "react-dom";
 import { captionAt, captionTime, parseSubtitles } from "./caption-logic";
 import { MEDIA_ALTERNATIVES, mediaTextAssets, type AudioCaptionSource } from "./data/media-alternatives";
@@ -168,15 +169,35 @@ function useCaptionPosition(following: boolean) {
   const floating = following && reserved > 0;
   useEffect(() => {
     const slot = anchor.current;
-    if (!following || !slot || !("IntersectionObserver" in window)) {
+    if (!following || !slot) {
       setReserved(0);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      const height = entry.boundingClientRect.height;
-      const visible = entry.intersectionRect.height;
-      const viewport = entry.rootBounds?.height ?? window.innerHeight;
+    const update = (height: number, visible: number, viewport: number) => {
       setReserved(visible < Math.min(height * .98, viewport * .5) ? height : 0);
+    };
+    if (typeof IntersectionObserver !== "function") {
+      // Some embedded browsers omit observers. Read layout once per frame,
+      // only while following a playing recording.
+      let frame = 0;
+      const measure = () => {
+        frame = 0;
+        const rect = slot.getBoundingClientRect();
+        const viewport = window.innerHeight;
+        update(rect.height, Math.max(0, Math.min(rect.bottom, viewport) - Math.max(rect.top, 0)), viewport);
+      };
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+      measure();
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+      return () => {
+        window.removeEventListener("scroll", schedule);
+        window.removeEventListener("resize", schedule);
+        cancelAnimationFrame(frame);
+      };
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      update(entry.boundingClientRect.height, entry.intersectionRect.height, entry.rootBounds?.height ?? window.innerHeight);
     }, { threshold: [0, .25, .5, .75, .98, 1] });
     observer.observe(slot);
     return () => observer.disconnect();
@@ -192,16 +213,21 @@ function useCaptionPosition(following: boolean) {
       root.style.setProperty("--caption-inset", height ? `${height + bottom + 12}px` : "0px");
     };
     reserveSpace();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(reserveSpace) : undefined;
-    observer?.observe(box);
+    const stop = observeSize(box, reserveSpace);
+    // Without ResizeObserver the shared fallback watches window resizes.
+    // Cue changes may also resize a bilingual caption without a window event.
+    const changes = typeof ResizeObserver !== "function" && typeof MutationObserver === "function"
+      ? new MutationObserver(reserveSpace) : undefined;
+    changes?.observe(box, { childList: true, characterData: true, subtree: true });
     return () => {
-      observer?.disconnect();
+      stop();
+      changes?.disconnect();
       root.style.removeProperty("--caption-inset");
     };
   }, [floating]);
 
   function returnToPlayer() {
-    anchor.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    scrollToBlock(anchor.current, "center");
     anchor.current?.focus({ preventScroll: true });
   }
   return { anchor, panel, floating, reserved, returnToPlayer };

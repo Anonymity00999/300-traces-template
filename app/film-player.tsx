@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { observeVisibility } from "./browser-support.ts";
 import { coverSources } from "./reader-images";
 import { recordActivity } from "./reader-activity";
 import { useAccessibility, useModalDialog } from "./accessibility";
@@ -102,9 +103,11 @@ export function MediaEntrance({
   };
   useEffect(() => { syncFramePointer(); }, [syncFramePointer, frameState]);
   useEffect(() => {
-    if (!stage.current || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => { frameVisible.current = entry.isIntersecting; syncFramePointer(); });
-    observer.observe(stage.current); return () => observer.disconnect();
+    if (!stage.current) return;
+    return observeVisibility(stage.current, visible => {
+      frameVisible.current = visible;
+      syncFramePointer();
+    });
   }, [syncFramePointer]);
   const failDescription = useCallback(() => {
     if (!runtime.current.described) return;
@@ -304,7 +307,7 @@ export function MediaEntrance({
     </>
   );
   return <section className={`media-entrance ${cinemaMode ? "is-cinema" : ""} ${expanded ? "has-expanded-player" : ""}`}
-    data-cover={onCover} data-playing={playing || playPending ? "true" : "false"} aria-labelledby="media-entrance-heading">
+    data-cover={onCover} data-switch={Boolean(sourceUrl && switchTarget)} data-playing={playing || playPending ? "true" : "false"} aria-labelledby="media-entrance-heading">
     <OceanCover />
     <h1 className="sr-only" id="media-entrance-heading" tabIndex={-1}>
       {text.headingLead}{text.headingEmphasis}{text.headingTail}

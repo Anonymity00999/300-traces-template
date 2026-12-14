@@ -65,6 +65,8 @@ export default defineConfig({
     },
   ],
   build: {
+    // Preserve modern modules but lower syntax for system and in-app browsers.
+    target: ["chrome88", "edge88", "safari14", "ios14", "firefox89"],
     outDir: "dist",
     emptyOutDir: true,
     rollupOptions: {
@@ -86,7 +88,7 @@ export default defineConfig({
           // Bundle small shared helpers together. Separate HTML entries keep
           // the full archive out of the watch room and invitation library.
           if (id.endsWith("/src/mount-reader.tsx") ||
-              /\/app\/(accessibility(-logic)?|archive-service|contribution-(channel|logic)|record-id|receipt|page-copy|reader-(labels|storage|activity)|instruction-records|feedback-keys|project-contact|submission-queue)\.tsx?$/.test(id))
+              /\/app\/(accessibility(-logic)?|browser-support|archive-service|contribution-(channel|logic)|record-id|receipt|page-copy|reader-(labels|storage|activity)|instruction-records|feedback-keys|project-contact|submission-queue)\.tsx?$/.test(id))
             return "reader-common";
           // Keep both translation tables together, separate from the reader UI.
           if (id.endsWith("/app/data/excerpt-translations.ts") || id.endsWith("/app/data/title-translations.ts"))

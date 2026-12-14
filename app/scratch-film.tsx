@@ -166,7 +166,8 @@ function ScratchSurface({
     if (!armed || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Some embedded canvases dispatch events without implementing capture.
+    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* Continue on the surface. */ }
     pointer.current = { id: event.pointerId, point: point(event) };
     setKeyboardCursor(null);
   };
@@ -185,7 +186,7 @@ function ScratchSurface({
     if (pointer.current?.id !== event.pointerId) return;
     if (event.type === "pointerup") move(event);
     pointer.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     measure(true);

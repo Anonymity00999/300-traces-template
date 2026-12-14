@@ -180,9 +180,12 @@ function downloadTextFile(value: string, fileName: string, type: string) {
     const link = document.createElement("a");
     link.href = url;
     link.download = fileName;
-    link.click();
+    link.hidden = true;
+    document.body.appendChild(link);
+    try { link.click(); } finally { link.remove(); }
   } finally {
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    // A web view can hand the download off to a separate viewer asynchronously.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }
 }
 

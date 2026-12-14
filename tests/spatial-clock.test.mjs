@@ -46,7 +46,7 @@ test("the figure-eight SVG fallback is closed, finite and shares the clock centr
 test("clock motion has manual, reduced-motion, offscreen and context-loss guards", async () => {
   const source = await readFile(new URL("../app/held-water.tsx", import.meta.url), "utf8");
   assert.match(source, /1000\/30/);
-  assert.match(source, /motion\.matches \|\| pausedRef\.current/);
+  assert.match(source, /motion\?\.matches \|\| pausedRef\.current/);
   assert.match(source, /lost \|\| !visible \|\| document\.hidden/);
   assert.match(source, /webglcontextlost/);
   assert.match(source, /aria-pressed=\{paused\}/);
@@ -59,8 +59,8 @@ test("the glass defers WebGL until nearby and leaves the SVG in place until a su
   const source = await readFile(new URL("../app/held-water.tsx", import.meta.url), "utf8");
   const beforeRenderer = source.slice(0, source.indexOf("function startRenderer("));
   assert.doesNotMatch(beforeRenderer, /\.getContext\(|\.compileShader\(/);
-  assert.match(beforeRenderer, /typeof IntersectionObserver !== "function" \|\| typeof ResizeObserver !== "function"/);
-  assert.match(beforeRenderer, /new IntersectionObserver\(\(entries\) => \{[^}]*isIntersecting;\s*tryStart\(\);\s*\}, \{ rootMargin: "\d+px 0px"/);
+  assert.doesNotMatch(beforeRenderer, /typeof (IntersectionObserver|ResizeObserver) !== "function"/);
+  assert.match(beforeRenderer, /observeVisibility\(element, visible => \{\s*nearby = visible;\s*tryStart\(\);\s*\}, 64\)/);
   assert.match(beforeRenderer, /if \(!waiting \|\| !nearby \|\| document.hidden\) return;\s*stopWaiting\(\);\s*dispose = start\(\)/);
   assert.match(beforeRenderer, /return watchClockApproach\(element, \(\) => startRenderer\(element, surface\)\);\s*\}, \[\]\)/);
   assert.match(source, /context\.drawArrays\([^;]+;\s*element\.dataset\.renderer = "webgl"/);
@@ -69,14 +69,14 @@ test("the glass defers WebGL until nearby and leaves the SVG in place until a su
 
 test("the same glass survives scrolling and motion changes, with cleanup before and after startup", async () => {
   const source = await readFile(new URL("../app/held-water.tsx", import.meta.url), "utf8");
-  assert.match(source, /approach\.disconnect\(\);\s*document\.removeEventListener\("visibilitychange", tryStart\)/);
+  assert.match(source, /stopApproach\(\);\s*document\.removeEventListener\("visibilitychange", tryStart\)/);
   assert.match(source, /if \(waiting\) stopWaiting\(\);\s*dispose\?\.\(\)/);
   assert.match(source, /reduceMotionRef\.current = reducedMotion;\s*refreshMotion\.current\?\.\(\)/);
-  assert.match(source, /const still = \(\) => reduceMotionRef\.current \|\| motion\.matches \|\| pausedRef\.current/);
+  assert.match(source, /const still = \(\) => reduceMotionRef\.current \|\| motion\?\.matches \|\| pausedRef\.current/);
   assert.match(source, /const resize = \(\) => \{\s*if \(lost \|\| !visible \|\| document\.hidden\) return/);
   assert.match(source, /if \(surface\.width !== width\) surface\.width = width/);
   assert.match(source, /if \(surface\.height !== height\) surface\.height = height/);
-  assert.match(source, /observer\.disconnect\(\);sizeObserver\.disconnect\(\)/);
+  assert.match(source, /stopVisibility\(\);\s*stopSize\(\);[\s\S]*?stopMotion\(\)/);
   assert.match(source, /context\.deleteBuffer\(buffer\);context\.deleteProgram\(program\)/);
 });
 
@@ -175,7 +175,7 @@ test("scent uses the existing clock lifecycle and does not add a network or inpu
   const css=await readFile(new URL("../app/held-water.css",import.meta.url),"utf8");
   assert.doesNotMatch(svg,/fetch\(|https?:\/\/|requestAnimationFrame|setInterval|setTimeout|<image|<canvas/);
   assert.match(svg,/aria-hidden="true"/);
-  assert.match(component,/element\.dataset\.scent === "on" && !motion\.matches/);
+  assert.match(component,/element\.dataset\.scent === "on" && !motion\?\.matches/);
   assert.match(component,/data-scent="on"/);
   assert.doesNotMatch(component,/scent-toggle/);
   assert.match(css,/scent-field[^}]*pointer-events:none/);

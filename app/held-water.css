@@ -80,7 +80,7 @@ html[data-reading-size="larger"] .held-water .clock-contact-cue { font-size:18px
 .held-water .clock-contact-ring { position:absolute; inset:20% 12%; border:1px solid #39746b; border-radius:50%; opacity:0; pointer-events:none; }
 .held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:clock-contact-wave 1.5s ease-out both; }
 .held-water .clock-contact-response { position:absolute; top:100%; left:8%; right:8%; text-align:center; color:var(--muted); font:14px/1.6 var(--held-sans); pointer-events:none; }
-.held-water .spatial-clock-stage:has(.clock-contact-response) { margin-bottom:80px; }
+.held-water .spatial-clock-stage[data-contact-enabled="true"] { margin-bottom:80px; }
 html[data-reading-size="large"] .held-water .clock-contact-response { font-size:18px; }
 html[data-reading-size="larger"] .held-water .clock-contact-response { font-size:20px; }
 .held-water :is(.spatial-clock-pause,.spatial-clock-reset) { z-index:2; }
@@ -96,7 +96,7 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 @media (prefers-reduced-motion:no-preference) {
   .held-water .archive-title-field .title-copy { transition:opacity 1s ease; }
 }
-body:has(> .clock-names:not([hidden])) .archive-title-field .title-copy { opacity:0; }
+.held-water .archive-title-field.has-clock-names .title-copy { opacity:0; }
 .held-water .dock-clock-controls :is(.spatial-clock-pause,.spatial-clock-reset) { position:fixed; bottom:max(22px, env(safe-area-inset-bottom)); }
 .held-water .dock-clock-controls .spatial-clock-pause { right:76px; }
 .held-water .dock-clock-controls .spatial-clock-reset { right:24px; }
@@ -215,6 +215,9 @@ html[data-reading-motion="reduced"] .held-water :is(.spatial-clock-pause,.spatia
 .held-water .period-image-layer { margin-top:28px; padding:0; border:0; background:none; }
 .held-water .period-image-card { display:grid; grid-template-columns:minmax(0,1fr) 250px; align-items:stretch; gap:28px; padding:0; border:0; background:none; }
 .held-water .period-image-stack { position:relative; align-self:start; width:100%; min-height:0; aspect-ratio:4 / 3; overflow:hidden; background:#e3e3e1; border:1px solid #bfc0be6b; }
+@supports not (aspect-ratio:4 / 3) {
+  .held-water .period-image-stack::before { content:""; display:block; padding-top:75%; }
+}
 /* The frame owns the ratio. Keeping the replaced image out of grid sizing avoids
    a WebKit feedback loop between intrinsic image size, 100% height and ratio. */
 .held-water .period-image-stack > .period-image-primary { position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; overflow:hidden; aspect-ratio:auto; background:#e3e3e1; }

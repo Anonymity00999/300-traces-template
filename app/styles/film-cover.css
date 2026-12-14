@@ -71,6 +71,7 @@
   min-width: 210px;
   width: max-content;
   max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 100px);
   max-height: calc(100dvh - 100px);
   overflow: auto;
   padding: 12px;
@@ -166,12 +167,12 @@
 }
 @media (max-width: 600px) {
   /* First row: play and change platform. Second row: visit or continue reading. */
-  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"] .vimeo-preview:has(.film-switch) {
+  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"][data-switch="true"] .vimeo-preview {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 4px 8px;
   }
-  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"] .film-route-footer:has(.film-switch) {
+  html:not([data-reading-enabled="on"]) .held-water .media-entrance[data-cover="true"][data-switch="true"] .film-route-footer {
     display: contents;
   }
   .held-water .media-entrance[data-cover="true"] :is(.film-switch, .film-reading-link) {
@@ -227,7 +228,9 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 36px;
+  min-height: clamp(490px, min(78vh, 58vw), 920px);
   min-height: clamp(490px, min(78svh, 58vw), 920px);
+  padding: clamp(48px, 9vh, 100px) var(--film-edge) 40px;
   padding: clamp(48px, 9svh, 100px) var(--film-edge) 40px;
   background-color: #6b6d6c22;
   background-blend-mode: multiply;
@@ -394,8 +397,12 @@ html[data-reading-enabled="on"] .held-water .media-entrance[data-cover="true"] .
   }
   .held-water .media-entrance[data-cover="true"] {
     --film-edge: 24px;
+    min-height: clamp(422px, 61vh, 610px);
     min-height: clamp(422px, 61svh, 610px);
+    padding-top: clamp(40px, 6.1vh, 68px);
+    padding-bottom: 26px;
     padding-block: clamp(40px, 6.1svh, 68px) 26px;
+    margin-bottom: clamp(64px, 9vh, 90px);
     margin-bottom: clamp(64px, 9svh, 90px);
   }
   .held-water .media-entrance[data-cover="true"] .film-play-poster {

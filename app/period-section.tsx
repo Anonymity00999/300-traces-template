@@ -1,5 +1,7 @@
 "use client";
 
+import { observeVisibility, scrollImmediately } from "./browser-support.ts";
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import "./period-layout.css";
 import { readerPhotos } from "./reader-images";
@@ -126,27 +128,20 @@ function Photograph({ image, locale, t, onOpen, onSeen }: PhotoProps) {
   const [nearby, setNearby] = useState(() => !shouldWaitForPhoto());
   useEffect(() => {
     if (nearby || !element.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      setNearby(true);
-    }, { rootMargin: "320px 0px" });
-    observer.observe(element.current);
-    return () => observer.disconnect();
+    return observeVisibility(element.current, visible => {
+      if (visible) setNearby(true);
+    }, 320);
   }, [nearby]);
   // Only count a successfully loaded photograph once it reaches the viewport.
   // Opening the source remains a separate, explicit action.
   useEffect(() => {
     if (state !== "ready" || !element.current) return;
-    if (typeof IntersectionObserver === "undefined") return onSeen(image.id);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.target === element.current) {
-        observer.disconnect();
-        onSeen(image.id);
-      }
+    const stop = observeVisibility(element.current, visible => {
+      if (!visible) return;
+      stop();
+      onSeen(image.id);
     });
-    observer.observe(element.current);
-    return () => observer.disconnect();
+    return stop;
   }, [state, image.id, onSeen]);
   const title = caption(image, locale);
   const alt = (locale === "en" && image.altEn) || image.alt || image.caption;
@@ -227,7 +222,7 @@ function Images({ date, draw, locale, t, onOpen, onSelect, onRefresh }: ImagesPr
     previousTop.current = null;
     if (top === null || !refresh.current) return;
     const delta = refresh.current.getBoundingClientRect().top - top;
-    if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
+    if (Math.abs(delta) >= 1) scrollImmediately(behavior => window.scrollBy({ top: delta, behavior }));
   }, [draw.current?.id]);
 
   return (

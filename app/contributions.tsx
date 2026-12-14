@@ -116,7 +116,7 @@ function validProgress(item: ReviewProgress) {
     Number.isSafeInteger(item.revision) &&
     item.revision > 0 &&
     typeof item.status === "string" &&
-    Object.hasOwn(copy.zh.status, item.status)
+    Object.prototype.hasOwnProperty.call(copy.zh.status, item.status)
   );
 }
 

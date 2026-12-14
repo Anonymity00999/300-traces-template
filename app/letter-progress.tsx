@@ -76,7 +76,7 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
         response.status !== 200 ||
         data?.ok !== true ||
         data.code !== letter.code ||
-        !Object.hasOwn(labels.zh, data.status) ||
+        !Object.prototype.hasOwnProperty.call(labels.zh, data.status) ||
         !Number.isInteger(data.updates) ||
         !Number.isFinite(Date.parse(data.updatedAt)) ||
         (appending && data.updateId !== updateId.current)

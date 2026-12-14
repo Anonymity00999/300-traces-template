@@ -1,3 +1,4 @@
+import { listenMedia, mediaQuery, scrollToBlock } from "./browser-support.ts";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import "./accessibility.css";
@@ -17,10 +18,10 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<Preferences>(savedPreferences);
   const [systemMotion, setSystemMotion] = useState(() => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setSystemMotion(motion.matches);
-    change(); motion.addEventListener("change", change);
-    return () => motion.removeEventListener("change", change);
+    const motion = mediaQuery("(prefers-reduced-motion: reduce)");
+    const change = () => setSystemMotion(Boolean(motion?.matches));
+    change();
+    return listenMedia(motion, change);
   }, []);
   const reducedMotion = systemMotion || (preferences.enabled && preferences.reduceMotion);
   useEffect(() => {
@@ -107,7 +108,7 @@ export function AccessibilityControls({ locale }: { locale: "zh" | "en" }) {
     try { localStorage.setItem(KEY, JSON.stringify(ordinaryEntryPreferences({ ...preferences, ...next }))); setFeedback(reset ? "reset" : typeof next.enabled === "boolean" ? (next.enabled ? "enabled" : "disabled") : "saved"); }
     catch { setFeedback("session"); }
   }
-  function jump(id: string) { setOpen(false); requestAnimationFrame(() => { const target = document.getElementById(id); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: "start", behavior: "instant" }); }); }
+  function jump(id: string) { setOpen(false); requestAnimationFrame(() => { const target = document.getElementById(id); target?.focus({ preventScroll: true }); scrollToBlock(target, "start"); }); }
   const sections = [["media-entrance-heading", zh ? "影像" : "Film"], ["encounter-heading", zh ? "阅读" : "Reading"], ["period-heading", zh ? "日期与图片" : "Dates & images"], ["period-sound-heading", zh ? "声音与文字稿" : "Sound & transcripts"], ["scratch-film-title", zh ? "彩蛋" : "Surprise"]].filter(([id]) => typeof document !== "undefined" && document.getElementById(id));
   const changed = preferences.enabled || preferences.captions || preferences.textSize !== "standard" || preferences.reduceMotion;
   return <>
