@@ -245,10 +245,7 @@ export function RiverLayer({
   return (
     <section className="trace-river" aria-labelledby="trace-river-heading">
       <div className="section-heading">
-        <div>
-          <p className="eyebrow">{text.riverTitle}</p>
-          <h2 id="trace-river-heading">{text.riverHeading}</h2>
-        </div>
+        <h2 id="trace-river-heading">{text.riverHeading}</h2>
         <button
           className="river-pause"
           type="button"

@@ -37,7 +37,7 @@ async function isolate(context, origin, locale) {
       "/api/progress": { found: true, ids: [], readingTime: {} },
       "/api/contributions": { items: [] },
       "/api/community": { traces: [], guestbook: [], events: [], media: [] },
-      "/api/site-settings": { zh: { intro: "过期简介", progressScope: "" }, en: { intro: "Stale intro", progressScope: "Stale notice" } },
+      "/api/site-settings": { zh: { intro: "过期简介", progressScope: "", riverTitle: "旧河流副标" }, en: { intro: "Stale intro", progressScope: "Stale notice", riverTitle: "Old river label" } },
     };
     return route.fulfill({ json: mocks[url.pathname] || {} });
   });
@@ -312,6 +312,13 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       assert.ok(await reference.isVisible());
     }
     async function checkIntro(language) {
+      if (checkCurrent) {
+        const river = page.locator(".trace-river");
+        assert.equal(await river.locator(".eyebrow").count(), 0);
+        assert.equal(await river.locator("#trace-river-heading").textContent(), defaultPageCopy(language).riverHeading);
+        assert.equal(await river.locator(".river-pause").count(), 1);
+        assert.doesNotMatch(await river.innerText(), /旧河流副标|Old river label/);
+      }
       if (checkCurrent) {
         const notice = page.locator(".progress-section .progress-meta + .progress-scope");
         assert.equal(await notice.innerText(), defaultPageCopy(language).progressScope);

@@ -125,7 +125,6 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .held-water .trace-river { margin-bottom:76px; padding-top:32px; }
 .held-water .trace-river .section-heading { align-items:center; margin-bottom:23px; }
 .held-water .trace-river h2 { font-size:24px; }
-.held-water .trace-river .eyebrow { margin-bottom:9px; }
 .held-water .river-stage { min-height:140px; border:0; border-radius:0; background:linear-gradient(176deg,transparent 2%,#d6dedf63 42%,#e9eeee80 67%,transparent 98%); box-shadow:none; }
 .held-water .river-stage::before,.held-water .river-stage::after { display:none; }
 .held-water .river-glint { opacity:.14; animation-duration:28s; }
