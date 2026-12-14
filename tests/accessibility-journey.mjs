@@ -32,7 +32,7 @@ try {
     let vimeoRequests = 0;
     await page.route("https://player.vimeo.com/**", async (r) => {
       vimeoRequests++;
-      await checkLoading("Loading the film… This may take a moment.");
+      await checkLoading("Loading… This may take a little longer the first time.");
       return r.fulfill({
         status: 200,
         contentType: "text/html",
@@ -41,7 +41,7 @@ try {
     });
     const biliRequests = [];
     await page.route("https://player.bilibili.com/**", async (route) => {
-      await checkLoading("视频较长，加载中……");
+      await checkLoading("加载中……首次加载速度可能偏慢。");
       biliRequests.push(new URL(route.request().url()));
       return route.fulfill({ contentType: "text/html", body: "<title>Embedded film</title><main>Film</main>" });
     });

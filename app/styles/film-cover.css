@@ -202,6 +202,10 @@
   font: 450 max(14px, var(--reading-small-size, 0.9rem))/1.55 var(--held-sans);
   text-wrap: balance;
 }
+.film-loading:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .film-loading::before {
   content: "";
   flex: none;

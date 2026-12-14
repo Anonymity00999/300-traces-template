@@ -55,7 +55,9 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     assert.equal(t.submitTitle, zh ? "反馈" : "Feedback");
     assert.equal(t.secondaryTitle, zh ? "友情链接" : "Related links");
     assert.equal(t.periodSoundOpen, zh ? "穿梭" : "Open");
-    assert.equal(t.mediaLoading, zh ? "视频较长，加载中……" : "Loading the film… This may take a moment.");
+    assert.equal(t.mediaLoading, zh ? "加载中……首次加载速度可能偏慢。" : "Loading… This may take a little longer the first time.");
+    const oldMessage = zh ? "视频较长，加载中……" : "Loading the film… This may take a moment.";
+    assert.equal(resolvePageCopy(locale, { mediaLoading: oldMessage }).mediaLoading, t.mediaLoading);
     assert.equal(resolvePageCopy(locale, { mediaLoading: "Custom" }).mediaLoading, "Custom");
     for (const k of ["periodEventOpen", "periodImageOpen"])
       assert.equal(t[k], zh ? "穿梭" : "View source");

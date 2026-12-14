@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T04:45:52.404733+00:00",
+  "preparedAt": "2026-12-14T04:53:54.422289+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,7 +48,7 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T04:45:52.404733+00:00",
+    "checkedAt": "2026-12-14T04:53:54.422289+00:00",
     "tests": 241,
     "browserWidths": [
       320,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-8f2831aea677",
+    "releaseId": "global-8aaa3d02e086",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
