@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T02:56:46.504061+00:00",
-    "tests": 200,
+    "checkedAt": "2026-12-14T03:06:00.891976+00:00",
+    "tests": 206,
     "browserWidths": [
       320,
       390,
@@ -105,7 +105,8 @@
     "historyTransfer": "Pass-free local JSON backup. Preview and merge a backup or one of five original exports into the active reading pass. No transfer of contributions or original pass.",
     "riverHeading": "One heading and one pause control in each language. Retired the old label and its editable setting.",
     "relatedApp": "Restore App Store ID 6763101191 when old cloud settings still link to the adjacent Zhihu profile.",
-    "projectMaterials": "The reader links only to the template. Recording credits remain in separate project files."
+    "projectMaterials": "The reader links only to the template. Recording credits remain in separate project files.",
+    "originMonitor": "Optional independent domain and release integrity checks. Keep baselines and status outside the repository."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }
