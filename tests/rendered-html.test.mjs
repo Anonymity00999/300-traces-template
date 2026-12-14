@@ -172,6 +172,8 @@ test("public project materials are present without private credentials", async (
   const worker = await source("worker/index.ts");
 
   assert.match(page, /project-materials-section/);
+  assert.doesNotMatch(page, /音频许可|Audio licences|audio-licences\.txt/);
+  assert.doesNotMatch(materialsReadme, /Source and audio licences|section links to the repository and the audio licences/);
   assert.match(page, /https:\/\/github\.com\/Anonymity00999\/300-traces-template/);
   assert.doesNotMatch(
     page,

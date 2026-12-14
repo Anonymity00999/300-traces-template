@@ -1,18 +1,17 @@
 # 300 Traces / 300 条痕迹 · Project materials
 
-## Source and audio licences
+## Source code
 
 Anyone may download the [public website template on GitHub](https://github.com/Anonymity00999/300-traces-template).
 Choose **Code → Download ZIP** for the current source or select a specific
-commit to reproduce an earlier revision. The site’s **Project materials**
-section links to the repository and the audio licences. Each build generates
-the licence file at `/project-materials/audio-licences.txt` on the published site.
+commit to reproduce an earlier revision.
 
 For installation, updates and release checks, follow the
 [maintenance guide](https://github.com/Anonymity00999/300-traces-template/blob/main/MAINTENANCE.md).
 The [materials catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/materials/catalog.json)
 lists the public assets. Third-party works retain their individual rights and
-licence terms.
+licence terms. The [recording catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/period-audio.ts)
+includes credits, source links and details of adaptations.
 
 ## Scope
 
