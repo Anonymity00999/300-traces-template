@@ -17,6 +17,7 @@ type HeaderProps = {
   cancelRestore: () => void;
   ensurePass: () => Promise<boolean>;
   openDownloads: () => void;
+  historyTransfer: React.ReactNode;
   deliveryStatus?: "queued" | "sent" | "failed";
   showContribution: boolean;
   setShowContribution: (open: boolean) => void;
@@ -35,6 +36,7 @@ export function ReaderHeader({
   cancelRestore,
   ensurePass,
   openDownloads,
+  historyTransfer,
   deliveryStatus,
   feedbackTriggerRef,
   openFeedback,
@@ -304,6 +306,7 @@ export function ReaderHeader({
             >
               {passBusy === "copy" ? (zh ? "正在复制…" : "Copying…") : t.copy}
             </button>
+            <div inert={passBusy !== null}>{historyTransfer}</div>
             <hr />
             <label>
               {t.restoreLabel}

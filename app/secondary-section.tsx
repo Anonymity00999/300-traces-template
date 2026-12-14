@@ -9,6 +9,7 @@ import { traceSourceLabel } from "./reader-labels";
 type SecondaryProps = ReaderExportInput & {
   order: number;
   downloadRequest?: number;
+  historyTransfer?: React.ReactNode;
   triggerTimeGesture: (gesture: TimeGesture) => void;
   markContentRead: (kind: "link", id: string) => void;
 };
@@ -291,6 +292,7 @@ export function SecondarySection(props: SecondaryProps) {
                 </p>
               )}
             </div>
+            {props.historyTransfer}
           </section>
           <ProjectMaterials t={t} locale={locale} />
         </div>

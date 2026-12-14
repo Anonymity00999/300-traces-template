@@ -68,11 +68,11 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     ])
       assert.equal(t[k], "");
     assert.equal(t.progressScope, resolvePageCopy(locale).progressScope, "Old settings must not replace the retention notice");
-    assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起保存约一年/ : /in the cloud for about a year after your last sync/);
-    assert.match(t.progressScope, zh ? /尽早下载备份/ : /downloading a copy as soon as you can/);
+    assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起预计保留 30 天/ : /in the cloud for 30 days after your last sync/);
+    assert.match(t.progressScope, zh ? /尽早下载备份/ : /download a backup soon/);
     assert.doesNotMatch(t.progressScope, /计划|尚未生效|plan to|in effect yet/i);
-    assert.match(t.passportRetention, zh ? /最后一次同步.*约一年.*超过一年.*无法保证.*意外丢失/ : /about a year after your last sync.*can’t guarantee.*unexpected loss/);
-    assert.match(t.passportBackup, zh ? /尽早下载备份/ : /download a copy as soon as you can/);
+    assert.match(t.passportRetention, zh ? /预计保留 30 天.*最后一次同步.*仍有可能找回.*无法保证.*意外丢失/ : /30 days after your last sync.*may be available longer.*can’t guarantee.*To be safe/);
+    assert.match(t.passportBackup, zh ? /尽早下载备份/ : /download a backup now/);
     assert.match(t.passportIntro, zh ? /清除浏览器数据.*未同步/ : /clear your browser data.*hasn’t synced/);
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
     if (zh) {

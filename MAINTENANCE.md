@@ -156,7 +156,7 @@ node scripts/videos.mjs --vimeo '主片 Vimeo 地址' --dry-run
 1. Vercel 使用仓库根目录的 `vercel.json`，构建命令为 `npm run build:vercel`，输出到 `dist`。本机 `npm run start` 只提供静态预览。
 2. 自行部署时配置自己的私有 Blob。只在服务端设置 `BLOB_READ_WRITE_TOKEN` 与独立的 `ARCHIVE_ADMIN_KEY`。不将值写入 Git、浏览器变量或日志。公开入口可设置 `VITE_PUBLIC_ARCHIVE_URL`。同源部署让 `VITE_ARCHIVE_API_BASE` 保持空白。模板的分享图使用站内路径，正式对外分享前为两个 HTML 入口核对完整的封面网址。
 3. 正式发布后用无登录窗口复核首页、`/instruction-library`、`/watch-room`、`/review` 和 `/api/health`。管理页面可打开与具有审批权限是两件事。线上只读检查不能证明已完成真实写入。
-4. 阅读足迹分为浏览器本机记录和云端同步记录。云端足迹自最后一次同步起保存约一年，超过一年无法保证找回，建议读者尽早下载备份。中英文文案在 [progressScope](app/page-copy.ts) 同步维护。阅读凭证只能取回已同步的足迹。没有自动删除任务。启用清理前，先确定有效同步、历史记录、备份和旧设备重连的处理方式，再验证边界日期与恢复。
+4. 阅读足迹分为浏览器本机记录和云端同步记录。云端足迹自最后一次同步起预计保留 30 天，之后可能仍能找回，但无法保证。建议尽早[备份和导入足迹](docs/operations.md#套餐与保留期限)。中英文文案在 [progressScope](app/page-copy.ts) 同步维护。阅读凭证只能取回已同步的足迹。没有自动删除任务。启用清理前，先确定有效同步、历史记录、备份和旧设备重连的处理方式，再验证边界日期与恢复。
 
 ## 本地验收与回退
 

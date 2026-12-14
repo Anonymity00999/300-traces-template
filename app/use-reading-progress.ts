@@ -37,6 +37,17 @@ interface Progress {
   readingTime: OpeningTimes;
 }
 type Snapshot = { found: boolean; progress: Progress };
+const importedDraws = (key: string) => "trace-archive-import-draws-v1:" + key;
+
+// Passive rotations normally stay local. An explicit import can also restore
+// a timeline of previously displayed photos or articles, even without clicks.
+function missingDraws(current: Progress, saved?: Progress) {
+  const images = new Set(saved?.periodImageIds);
+  const articles = new Set(saved?.periodArticleIds);
+  return current.periodImageIds.some(id => !images.has(id)) ||
+    current.periodArticleIds.some(id => !articles.has(id));
+}
+
 function decode(input: { ids?: unknown; browsingData?: Partial<Progress>; readingTime?: unknown }): Progress {
   const data = input.browsingData;
   return {
@@ -222,6 +233,31 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     return () => window.removeEventListener("storage", reconcile);
   }, [passport, browsingData, readingTime, merge]);
 
+  // No file data enters the sync queue until the reader confirms the preview.
+  function importHistory(key: string, incoming: Progress) {
+    if (!key || key !== activePass.current || key !== localRead(PASSPORT_KEY)) return false;
+    const destination = progressKey(key);
+    const raw = localRead(destination);
+    const stored = raw ? scopedProgress(key, raw) : undefined;
+    if (raw && !stored) return false;
+    // A second tab may have recorded more activity since the preview opened.
+    const current = { ...browsingData, readingTime };
+    const next = mergeLocal(stored ?? current, mergeLocal(current, incoming));
+    for (const source of [current, incoming, stored]) {
+      if (source && (needsProgressSave(source, next) || missingDraws(source, next))) return false;
+    }
+    const { readingTime: times, ...data } = next;
+    const value = JSON.stringify({ userCode: key, browsingData: data, readingTime: times });
+    localWrite(destination, value);
+    if (localRead(destination) !== value) return false;
+    if (missingDraws(next, current)) localWrite(importedDraws(key), "yes");
+    merge(next);
+    setSyncState(navigator.onLine ? "syncing" : "waiting");
+    setRetry(i => i + 1);
+    trigger("restore");
+    return true;
+  }
+
   const confirmContributionPass = useCallback(
     (key: string) => {
       if (key && key === passport) setRegisteredPass(key);
@@ -281,8 +317,12 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   useEffect(() => {
     if (!passport || baseline?.key !== passport) return;
     const { snapshot } = baseline;
-    const dirty = needsProgressSave({ ...browsingData, readingTime }, snapshot?.progress);
+    const progress = { ...browsingData, readingTime };
+    const includeDraws = localRead(importedDraws(passport)) === "yes";
+    const dirty = needsProgressSave(progress, snapshot?.progress) ||
+      (includeDraws && missingDraws(progress, snapshot?.progress));
     if (!dirty && snapshot) {
+      if (includeDraws) localWrite(importedDraws(passport), "");
       failures.current = 0;
       setSyncState(snapshot.found || passport === registeredPass ? "synced" : "empty");
       return;
@@ -299,7 +339,8 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       void requestProgress(passport, payload)
         .then((saved) => {
           if (!active || current !== session.current) return;
-          if (dirty && needsProgressSave({ ...browsingData, readingTime }, saved.progress)) {
+          if (dirty && (needsProgressSave(progress, saved.progress) ||
+            (includeDraws && missingDraws(progress, saved.progress)))) {
             throw new Error("progress not acknowledged");
           }
           merge(saved.progress);
@@ -337,6 +378,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     cancelRestore,
     ensurePass,
     confirmContributionPass,
+    importHistory,
     scratchResetAt,
     resetScratch: () => setScratchResetAt(nextScratchTime(readingTime, scratchResetAt)),
     revealScratch: (id: string) => mark("film", id, false, nextScratchTime(readingTime, scratchResetAt)),

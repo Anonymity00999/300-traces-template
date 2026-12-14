@@ -1,3 +1,4 @@
+import { historyBackup } from "./history-import";
 import { archiveRequest } from "./archive-service";
 import type { Trace } from "./data/trace-types";
 import type { PeriodEvent } from "./data/period-events";
@@ -13,11 +14,7 @@ import {
   type ExportFormat,
   type OpeningTimes,
 } from "./participant-data";
-import {
-  approvedAudio,
-  approvedImages,
-  readableKey,
-} from "./reader-catalog";
+import { approvedAudio, approvedImages, readableKey } from "./reader-catalog";
 import { localRead, localSubmissionHistory, PASSPORT_KEY } from "./reader-storage";
 import { traceId, traceIsRead } from "./reading-logic";
 
@@ -30,6 +27,7 @@ export type ReaderExportInput = {
   readSet: ReadonlySet<string>;
   readIds: readonly string[];
   readingTime: OpeningTimes;
+  scratchResetAt?: string;
   periodImageReadIds: readonly string[];
   periodArticleReadIds: readonly string[];
   relatedLinks: readonly RelatedLink[];
@@ -167,14 +165,40 @@ function downloadTextFile(value: string, fileName: string, type: string) {
   }
 }
 
+export function downloadHistoryBackup(input: ReaderExportInput) {
+  const name = `300-traces-history-${new Date().toISOString().slice(0, 10)}.json`;
+  downloadTextFile(JSON.stringify(historyBackup(input)), name, "application/json;charset=utf-8");
+}
+
 export async function downloadPersonalData(input: ReaderExportInput, format: ExportFormat) {
   const userCode = input.passport || localRead(PASSPORT_KEY) || "";
   const { witnesses, remoteComplete } = await collectWitnesses(userCode);
   const materials = encounteredMaterials(input, window.location.href);
   const payload = personalExport(userCode, materials, input.readingTime, witnesses);
+  // Keep the original four categories and all readable formats. JSON can
+  // additionally distinguish actively opened photos from timeline draws.
+  const images = new Set(input.periodImageReadIds);
+  const archive =
+    format === "json"
+      ? {
+          ...payload,
+          browsingData: [
+            ...payload.browsingData.map((item) => {
+              if (item.kind === "image" && typeof item.id === "string")
+                return { ...item, opened: input.readSet.has(readableKey("image", item.id)), seen: true };
+              if (item.kind === "film" && input.scratchResetAt)
+                return { ...item, scratchResetAt: input.scratchResetAt };
+              return item;
+            }),
+            ...approvedImages
+              .filter(({ id }) => !images.has(id) && input.readSet.has(readableKey("image", id)))
+              .map(({ id }) => ({ kind: "image", id, opened: true, seen: false })),
+          ],
+        }
+      : payload;
   const file = personalExportFile(
     format,
-    payload,
+    archive,
     input.locale,
     {
       total: input.readIds.length,

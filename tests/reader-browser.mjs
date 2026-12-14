@@ -309,7 +309,7 @@ async function checkReader(browser, locale, touch) {
       await passDialog.waitFor();
     };
     const restore = async (value) => {
-      await passDialog.locator("input").fill(value);
+      await passDialog.locator("input:not([type=file])").fill(value);
       await activate(passDialog.locator(".open-button"));
     };
     const checkRejected = async (value) => {

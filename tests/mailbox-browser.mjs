@@ -90,8 +90,8 @@ const pass = ".passport-dialog:not(.contribution-dialog)";
 const passKey = "trace-archive-passport-v1";
 const restore = async (page, value) => {
   await menu(page, "Reading pass");
-  await page.locator(pass + " input").fill(value);
-  await page.locator(pass + " input").press("Enter");
+  await page.locator(pass + " input:not([type=file])").fill(value);
+  await page.locator(pass + " input:not([type=file])").press("Enter");
   await page.locator(pass).waitFor({ state: "hidden" });
   assert.equal(await page.evaluate((k) => localStorage.getItem(k), passKey), value);
 };

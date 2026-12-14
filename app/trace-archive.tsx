@@ -1,4 +1,5 @@
 "use client";
+import { HistoryTransfer } from "./history-transfer";
 import { ContributionDialog } from "./contributions";
 import { useState, useEffect, useRef, useMemo, type CSSProperties } from "react";
 import { resolvePageCopy, type CopyLocale } from "./page-copy";
@@ -86,6 +87,7 @@ export function TraceArchive() {
     cancelRestore,
     ensurePass,
     confirmContributionPass,
+    importHistory,
     markTraceRead,
     markContentRead,
     scratchResetAt,
@@ -181,6 +183,13 @@ export function TraceArchive() {
   const [showContribution, setShowContribution] = useState(false);
   const [downloadRequest, setDownloadRequest] = useState(0);
   const labels = { locale, t };
+  const history = {
+    ...labels, passport, allTraces, readSet, readIds, readingTime, scratchResetAt,
+    periodImageReadIds, periodArticleReadIds, relatedLinks, publicEventEntries, filmUrl: film.sourceUrl,
+  };
+  const historyTransfer = (
+    <HistoryTransfer key={passport} input={history} apply={importHistory} syncState={syncState} />
+  );
 
   if (!allTraces.length)
     return (
@@ -228,6 +237,7 @@ export function TraceArchive() {
       >
         <ReaderHeader
           openDownloads={() => setDownloadRequest(n => n + 1)}
+          historyTransfer={historyTransfer}
           {...labels}
           {...feedback}
           {...{
@@ -309,21 +319,10 @@ export function TraceArchive() {
 
             <SecondarySection
               downloadRequest={downloadRequest}
-              {...labels}
-              filmUrl={film.sourceUrl}
-              {...{
-                passport,
-                allTraces,
-                readSet,
-                readIds,
-                readingTime,
-                periodImageReadIds,
-                periodArticleReadIds,
-                relatedLinks,
-                publicEventEntries,
-                triggerTimeGesture,
-                markContentRead,
-              }}
+              {...history}
+              historyTransfer={historyTransfer}
+              triggerTimeGesture={triggerTimeGesture}
+              markContentRead={markContentRead}
               order={contentOrderIndex("secondary")}
             />
           </div>

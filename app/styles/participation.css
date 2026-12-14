@@ -424,3 +424,38 @@ textarea {
   font-size: 12px;
   line-height: 1.55;
 }
+
+.history-transfer {
+  margin-top: 16px;
+  color: #285552;
+  font: 400 max(14px, var(--reading-small-size, .875rem))/1.65 var(--held-sans);
+  overflow-wrap: anywhere;
+}
+.history-transfer input[hidden] { display: none; }
+.history-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.history-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .44em;
+  padding: .45em .9em;
+  min-height: 44px;
+  max-width: 100%;
+  background: transparent;
+  border: 1px solid #798e89;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.history-tools button:disabled { opacity: .6; cursor: wait; }
+.history-tools .history-confirm, .history-tools button:enabled:hover {
+  background: #285552;
+  border-color: #285552;
+  color: white;
+}
+.history-transfer :focus-visible { outline: 2px solid #285552; outline-offset: 3px; }
+.history-preview { margin: 14px 0; padding: 12px 14px; background: #e1ebe6; color: #203e3c; }
+.history-preview > span { display: block; margin: .35em 0; }
+.history-preview .history-tools, .history-result { margin-top: 10px; }
+.history-result[data-kind="error"] { color: #84371b; }
