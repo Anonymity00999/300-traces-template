@@ -83,15 +83,27 @@ html[data-reading-size="larger"] .held-water .clock-contact-cue { font-size:18px
 .held-water .spatial-clock-stage:has(.clock-contact-response) { margin-bottom:80px; }
 html[data-reading-size="large"] .held-water .clock-contact-response { font-size:18px; }
 html[data-reading-size="larger"] .held-water .clock-contact-response { font-size:20px; }
-.held-water .spatial-clock-pause { z-index:2; }
+.held-water :is(.spatial-clock-pause,.spatial-clock-reset) { z-index:2; }
 @keyframes clock-contact-wave { from { opacity:.65; transform:scale(.5); } to { opacity:0; transform:scale(1.1); } }
 html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; }
 .held-water [data-clock-paused="true"][data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; }
 @media (prefers-reduced-motion:reduce) { .held-water [data-contact="active"] .clock-contact-ring { opacity:.65; animation:none; } }
 @media (forced-colors:active) { .held-water .spatial-clock-contact:focus-visible { outline-color:Highlight; } .held-water .clock-contact-ring { border-color:ButtonText; } }
-.held-water .spatial-clock-pause { position:absolute; right:17%; bottom:5%; width:44px; height:44px; display:grid; place-items:center; border:1px solid #a899803d; border-radius:50%; background:transparent; color:#776d60; font-size:14px; }
-.held-water .spatial-clock-pause:hover { background:#ddd0bc40; }
-.held-water .spatial-clock-stage:has([data-renderer="fallback"]) .spatial-clock-pause { display:none; }
+.clock-ripples { position:absolute; inset:22% 14%; transform:rotate(-21deg) scaleY(.69); pointer-events:none; }
+.clock-ripples i { position:absolute; inset:0; opacity:0; border-radius:50%; border:1px solid #fcf3ce; box-shadow:0 3px 6px #244a51ac, inset 0 2px 5px #568888; }
+.clock-names { position:fixed; inset:0; width:100vw; height:100vh; z-index:14; pointer-events:none; }
+.clock-names[hidden] { display:none; }
+body:has(> .clock-names:not([hidden])) .archive-title-field .title-copy { opacity:0; transition:opacity 1s ease; }
+.held-water .dock-clock-controls :is(.spatial-clock-pause,.spatial-clock-reset) { position:fixed; bottom:max(22px, env(safe-area-inset-bottom)); }
+.held-water .dock-clock-controls .spatial-clock-pause { right:76px; }
+.held-water .dock-clock-controls .spatial-clock-reset { right:24px; }
+.held-water [data-clock-paused="true"] .memory-vortex.is-active { animation-play-state:paused; }
+.held-water .spatial-clock-pause, .held-water .spatial-clock-reset { position:absolute; right:max(66px, 17%); bottom:5%; width:44px; height:44px; display:grid; place-items:center; border:1px solid #a899803d; border-radius:50%; background:transparent; color:#776d60; font-size:14px; }
+.held-water .spatial-clock-reset { right:max(14px, calc(17% - 52px)); }
+.held-water .spatial-clock-reset span { width:10px; height:10px; border:1.5px solid currentColor; border-radius:1px; }
+.held-water :is(.spatial-clock-pause,.spatial-clock-reset):hover { background:#ddd0bc40; }
+.held-water .spatial-clock-stage:has(.spatial-glass:not([data-fountain])) :is(.spatial-clock-pause,.spatial-clock-reset),
+html[data-reading-motion="reduced"] .held-water :is(.spatial-clock-pause,.spatial-clock-reset) { display:none; }
 /* Visual scent study: one local plume, behind the clock, never over the reader. */
 .held-water .scent-field { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.56; transition:opacity 1.8s ease; }
 .held-water .scent-drift { transform:translate3d(var(--scent-x,0px),var(--scent-y,-7px),0); opacity:var(--scent-presence,.68); }
@@ -510,7 +522,7 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
 @media (prefers-reduced-motion:reduce) {
   .held-water .scent-field,.held-water .memory-vortex { display:none; }
   .held-water .spatial-depth-lines { transition:none; }
-  .held-water .spatial-clock-pause { display:none; }
+  .clock-names, .held-water :is(.spatial-clock-pause,.spatial-clock-reset) { display:none; }
   .held-water .trace-card-body,.held-water-startup .startup-gradient::before { animation:none; }
   .held-water .river-name-track { animation:none; transform:none; }
   .held-water .river-stage { overflow-x:auto; border-radius:2px; }
@@ -535,12 +547,12 @@ html.is-cinema .held-water .archive-title-field { opacity:.15; }
   border-radius: 50%;
   background: radial-gradient(ellipse, #d5ccb166, transparent 69%);
 }
-.held-water :is(.spatial-clock-pause, .river-pause) {
+.held-water :is(.spatial-clock-pause, .spatial-clock-reset, .river-pause) {
   color: #464e4b;
   border-color: #626f6a66;
   background: #f8f6f033;
 }
-.held-water :is(.river-pause, .spatial-clock-pause, .river-stage):focus-visible {
+.held-water :is(.river-pause, .spatial-clock-pause, .spatial-clock-reset, .river-stage):focus-visible {
   outline: 2px solid #39746b;
   outline-offset: 4px;
 }

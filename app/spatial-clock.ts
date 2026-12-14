@@ -33,11 +33,11 @@ export function clockViewportFit(width: number, height: number) {
 }
 
 /** SVG uses the neutral pose; optional motion values support projection checks. */
-export function projectClockPoint(qx: number, qy: number, turnX = 0, turnY = 0, breath = 0): [number, number] {
+export function projectClockPoint(qx: number, qy: number, turnX = 0, turnY = 0, breath = 0, rippleDepth = 0): [number, number] {
   const waist = .50 + .55 * Math.sin(Math.abs(qy) * Math.PI);
   let x = qx * 1.30 * waist + .09 * qy * qy;
   let y = qy * 1.48 + .07 * Math.sin(qx * 2);
-  let z = .38 * Math.sin(qy * 3.4 + breath) + .22 * qx * qy;
+  let z = .38 * Math.sin(qy * 3.4 + breath) + .22 * qx * qy + rippleDepth;
   const a = -.18 + turnY, b = -.47 + turnX, c = -.24;
   [y, z] = [y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
   [x, z] = [x * Math.cos(b) + z * Math.sin(b), -x * Math.sin(b) + z * Math.cos(b)];

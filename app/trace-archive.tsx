@@ -272,7 +272,7 @@ export function TraceArchive() {
                 <h2 className="archive-name">{locale === "zh" ? "300条痕迹" : "300 Traces"}</h2>
                 <p className="intro-copy">{t.intro}</p>
               </div>
-              <SpatialGlass locale={locale} />
+              <SpatialGlass locale={locale} authors={riverAuthors} />
             </div>
           </section>
           <RiverLayer text={t} locale={locale} authors={riverAuthors} depth={depth} />

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T02:56:46.504061+00:00",
+  "preparedAt": "2026-12-14T03:18:08.368250+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T03:06:00.891976+00:00",
-    "tests": 206,
+    "checkedAt": "2026-12-14T03:18:08.368250+00:00",
+    "tests": 210,
     "browserWidths": [
       320,
       390,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-4d1d174aafc7",
+    "releaseId": "global-bd9c7b2583fc",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -106,7 +106,8 @@
     "riverHeading": "One heading and one pause control in each language. Retired the old label and its editable setting.",
     "relatedApp": "Restore App Store ID 6763101191 when old cloud settings still link to the adjacent Zhihu profile.",
     "projectMaterials": "The reader links only to the template. Recording credits remain in separate project files.",
-    "originMonitor": "Optional independent domain and release integrity checks. Keep baselines and status outside the repository."
+    "originMonitor": "Optional independent domain and release integrity checks. Keep baselines and status outside the repository.",
+    "clockFountain": "After a short hover, names emerge from the moving clock. Pause freezes the effect and the square restores the clock."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }
