@@ -285,6 +285,12 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
         assert.equal(await page.locator("#scratch-films + figure.love-passage").count(), 1);
         const quote = passage.locator("blockquote");
         assert.ok(await quote.isVisible());
+        const ending = quote.locator(".love-closing");
+        assert.equal(
+          await ending.evaluate(el => getComputedStyle(el).fontSize),
+          await quote.locator("p").first().evaluate(el => getComputedStyle(el).fontSize),
+          `Closing line matches the passage at ${width}px`,
+        );
         assert.equal(
           (await quote.textContent()).replace(/\s/g, ""),
           "爱是恒久忍耐，又有恩慈；爱是不嫉妒；爱是不自夸，不张狂，不做害羞的事，不求自己的益处，不轻易发怒，不计算人的恶，不喜欢不义，只喜欢真理；凡事包容，凡事相信，凡事盼望，凡事忍耐。爱是永不止息。",
