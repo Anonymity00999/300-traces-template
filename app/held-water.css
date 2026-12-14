@@ -93,7 +93,10 @@ html[data-reading-motion="reduced"] .held-water [data-contact="active"] .clock-c
 .clock-ripples i { position:absolute; inset:0; opacity:0; border-radius:50%; border:1px solid #fcf3ce; box-shadow:0 3px 6px #244a51ac, inset 0 2px 5px #568888; }
 .clock-names { position:fixed; inset:0; width:100vw; height:100vh; z-index:14; pointer-events:none; }
 .clock-names[hidden] { display:none; }
-body:has(> .clock-names:not([hidden])) .archive-title-field .title-copy { opacity:0; transition:opacity 1s ease; }
+@media (prefers-reduced-motion:no-preference) {
+  .held-water .archive-title-field .title-copy { transition:opacity 1s ease; }
+}
+body:has(> .clock-names:not([hidden])) .archive-title-field .title-copy { opacity:0; }
 .held-water .dock-clock-controls :is(.spatial-clock-pause,.spatial-clock-reset) { position:fixed; bottom:max(22px, env(safe-area-inset-bottom)); }
 .held-water .dock-clock-controls .spatial-clock-pause { right:76px; }
 .held-water .dock-clock-controls .spatial-clock-reset { right:24px; }

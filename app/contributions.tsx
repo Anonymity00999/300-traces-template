@@ -2,11 +2,13 @@ import { receiptCode, newRecordId } from "./record-id";
 import { ReceiptMark, ReceiptDetails } from "./receipt";
 import { localSubmissionHistory } from "./reader-storage";
 import { recordActivity } from "./reader-activity";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { archiveRequest } from "./archive-service";
 import { useModalDialog } from "./accessibility";
 import {
   CONTRIBUTION_DATES,
+  publicationPath,
+  visibleContribution,
   contributionName,
   contributionTitle,
   type ContributionInput,
@@ -14,9 +16,11 @@ import {
 } from "./contribution-logic";
 import "./contributions.css";
 
+export type ContributionMode = "story" | "film";
 type Draft = ContributionInput & { id: string };
 type Receipt = { id: string; createdAt: string; duplicate?: boolean };
 type ReviewProgress = Receipt & {
+  kind?: "film";
   date: string;
   revision: number;
   status: "pending" | "approved" | "not-used" | "unconfirmed";
@@ -25,6 +29,12 @@ import { CHANNEL } from "./contribution-channel";
 const copy = {
   zh: {
     title: "投稿",
+    story: "三月见闻",
+    film: "一起看的电影",
+    filmTitle: "电影名",
+    filmNote: "散场后，还记得什么？（选填）",
+    filmHint: "审核后，片名、感想和昵称会出现在观影区。请别留下票号或联系方式。",
+    filmThanks: "谢谢你留下这场电影的记忆。",
     close: "关闭投稿",
     url: "外部链接",
     date: "属于哪一天",
@@ -54,6 +64,13 @@ const copy = {
   },
   en: {
     title: "Contribute",
+    story: "A moment in March",
+    film: "A film we watched together",
+    filmTitle: "Film title",
+    filmNote: "What stayed with you after the film? (optional)",
+    filmHint:
+      "Once approved, your film title, note and nickname will appear in the film section. Please leave out ticket numbers and contact details.",
+    filmThanks: "Thank you for sharing a memory of this film.",
     close: "Close contribution form",
     url: "Link to a public webpage",
     date: "Which day does this relate to?",
@@ -78,7 +95,7 @@ const copy = {
       unconfirmed: "Awaiting confirmation",
     },
     visit: "View in archive",
-    another: "Submit another link",
+    another: "Contribute again",
     failed: "We couldn’t confirm whether your contribution went through. Please try again.",
     invalid_url: "Enter the full URL of a public webpage.",
     invalid_date: "Choose a day from 16 to 22 March.",
@@ -95,7 +112,7 @@ function validProgress(item: ReviewProgress) {
     /^[a-f0-9-]{20,80}$/i.test(item.id) &&
     typeof item.createdAt === "string" &&
     Number.isFinite(Date.parse(item.createdAt)) &&
-    CONTRIBUTION_DATES.includes(item.date) &&
+    (item.kind === "film" ? item.date === "" : CONTRIBUTION_DATES.includes(item.date)) &&
     Number.isSafeInteger(item.revision) &&
     item.revision > 0 &&
     typeof item.status === "string" &&
@@ -152,10 +169,15 @@ function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en";
       for (const item of result.items as ReviewProgress[]) {
         states.set(item.id, item.status);
         if (previous.current.get(item.id) === item.status) continue;
-        recordActivity({
-          kind: "contribution-status", id: item.id,
-          receipt: receiptCode(item.id), status: item.status,
-        }, participantKey);
+        recordActivity(
+          {
+            kind: "contribution-status",
+            id: item.id,
+            receipt: receiptCode(item.id),
+            status: item.status,
+          },
+          participantKey,
+        );
       }
       previous.current = states;
       setItems(result.items);
@@ -191,11 +213,7 @@ function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en";
               <li key={item.id} data-state={item.status}>
                 <strong>{t.status[item.status]}</strong>
                 {item.status === "approved" && (
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={`/?day=${item.date}&publication=${item.id}-${item.revision}#week-contributions`}
-                  >
+                  <a target="_blank" rel="noopener noreferrer" href={publicationPath(item)}>
                     {t.visit} ↗
                   </a>
                 )}
@@ -227,12 +245,7 @@ export function useContributions() {
         );
         if (!response.ok) return;
         const data = await response.json();
-        if (live && Array.isArray(data.items))
-          setItems(
-            data.items.filter(
-              (item: PublicContribution) => item?.id && item?.url && CONTRIBUTION_DATES.includes(item.date),
-            ),
-          );
+        if (live && Array.isArray(data.items)) setItems(data.items.filter(visibleContribution));
       } catch {
         /* Static archive and the last verified contributions stay usable. */
       }
@@ -258,6 +271,7 @@ export function useContributions() {
 }
 
 export function ContributionDialog({
+  initialMode = "story",
   locale,
   date,
   participantKey,
@@ -268,32 +282,51 @@ export function ContributionDialog({
   date: string;
   participantKey: string;
   onClose: () => void;
+  initialMode?: ContributionMode;
   onSubmitted: (draft: Draft, receipt: Receipt) => void;
 }) {
-  const t = copy[locale],
-    key = `trace-archive-contribution-draft:${participantKey}`;
-  const blank = useCallback(
-    (): Draft => ({
+  const t = copy[locale];
+  // Preserve the original draft key. Switching topics must not publish or erase the other draft.
+  const draftKey = (mode: ContributionMode) =>
+    `trace-archive-contribution-draft:${participantKey}${mode === "film" ? ":film" : ""}`;
+  function blank(mode: ContributionMode): Draft {
+    return {
       id: newRecordId(),
-      date,
-      url: "",
-      name: "",
-      title: "",
-      excerpt: "",
       participantKey,
-    }),
-    [date, participantKey],
-  );
-  const [draft, setDraft] = useState<Draft>(() => {
+      title: "",
+      name: "",
+      excerpt: "",
+      url: "",
+      ...(mode === "film" ? { kind: "film", date: "" } : { date }),
+    };
+  }
+  function readDraft(mode: ContributionMode): Draft {
+    const fresh = blank(mode);
     try {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      if (saved && saved.id && typeof saved.url === "string" && CONTRIBUTION_DATES.includes(saved.date))
-        return { ...blank(), ...saved, participantKey };
+      const saved = JSON.parse(localStorage.getItem(draftKey(mode)) || "null");
+      if (
+        saved?.id &&
+        saved.kind === fresh.kind &&
+        typeof saved.url === "string" &&
+        (mode === "film" ? !saved.url && !saved.date : CONTRIBUTION_DATES.includes(saved.date))
+      )
+        return { ...fresh, ...saved, participantKey };
     } catch {
       /* Start with the selected day. */
     }
-    return blank();
-  });
+    return fresh;
+  }
+  const [draft, setDraft] = useState(() => readDraft(initialMode));
+  const film = draft.kind === "film";
+  const mode = film ? "film" : "story";
+  const key = draftKey(mode);
+  const drafts = useRef<Partial<Record<ContributionMode, Draft>>>({});
+  function switchTo(next: ContributionMode) {
+    if (next === mode || submitting.current) return;
+    drafts.current[mode] = draft;
+    setError("");
+    setDraft(drafts.current[next] ?? readDraft(next));
+  }
   const [busy, setBusy] = useState(false),
     [sent, setSent] = useState<Receipt | null>(null),
     [error, setError] = useState("");
@@ -351,16 +384,23 @@ export function ContributionDialog({
       )
         throw new Error(result.code || "failed");
       onSubmitted(submitted, result);
-      recordActivity({
-        kind: "contribution", id: result.id, at: result.createdAt,
-        receipt: receiptCode(result.id), status: "pending",
-      }, participantKey);
+      recordActivity(
+        {
+          kind: "contribution",
+          id: result.id,
+          at: result.createdAt,
+          receipt: receiptCode(result.id),
+          status: "pending",
+        },
+        participantKey,
+      );
       try {
         if (JSON.parse(localStorage.getItem(key) || "null")?.id === submitted.id)
           localStorage.removeItem(key);
       } catch {
         /* A later draft must not be erased by an earlier reply. */
       }
+      delete drafts.current[mode];
       if (alive.current) setSent(result);
     } catch (reason) {
       if (alive.current) {
@@ -407,7 +447,7 @@ export function ContributionDialog({
           <div className="contribution-receipt">
             <p ref={receiptRef} role="status" tabIndex={-1}>
               <ReceiptMark />
-              <strong>{t.thanks(Number(draft.date.slice(-2)))}</strong>
+              <strong>{film ? t.filmThanks : t.thanks(Number(draft.date.slice(-2)))}</strong>
               {sent.duplicate ? t.received : t.sent}
               <ReceiptDetails code={receiptCode(sent.id)} receivedAt={sent.createdAt} locale={locale} />
             </p>
@@ -415,9 +455,11 @@ export function ContributionDialog({
               className="read-button"
               type="button"
               onClick={() => {
-                setDraft(blank());
+                setDraft(blank(mode));
                 setSent(null);
-                requestAnimationFrame(() => document.getElementById("contribution-url")?.focus());
+                requestAnimationFrame(() =>
+                  document.getElementById(film ? "contribution-heading" : "contribution-url")?.focus(),
+                );
               }}
             >
               {t.another}
@@ -429,44 +471,72 @@ export function ContributionDialog({
           </div>
         ) : (
           <form onSubmit={submit} aria-busy={busy}>
-            <label htmlFor="contribution-url">{t.url}</label>
-            <input
-              id="contribution-url"
-              name="url"
-              type="url"
-              inputMode="url"
-              autoComplete="url"
-              maxLength={2048}
-              required
-              value={draft.url}
-              onChange={(event) => update("url", event.target.value)}
-              aria-describedby={error ? "contribution-error" : undefined}
-              disabled={busy}
-            />
-            <label htmlFor="contribution-date">{t.date}</label>
-            <select
-              id="contribution-date"
-              value={draft.date}
-              onChange={(event) => update("date", event.target.value)}
-              disabled={busy}
+            <div
+              id="contribution-kind"
+              role="group"
+              aria-label={locale === "zh" ? "投稿类型" : "Contribution type"}
             >
-              {CONTRIBUTION_DATES.map((day) => (
-                <option key={day} value={day}>
-                  {locale === "zh"
-                    ? `2026年3月${Number(day.slice(-2))}日`
-                    : `${Number(day.slice(-2))} March 2026`}
-                </option>
+              {(["story", "film"] as const).map((value) => (
+                <button
+                  key={value}
+                  value={value}
+                  type="button"
+                  disabled={busy}
+                  aria-pressed={mode === value}
+                  onClick={() => switchTo(value)}
+                >
+                  {t[value]}
+                </button>
               ))}
-            </select>
-            <label htmlFor="contribution-heading">{t.heading}</label>
+            </div>
+            {film ? (
+              <p className="film-note-hint" id="film-note-hint">
+                {t.filmHint}
+              </p>
+            ) : (
+              <>
+                <label htmlFor="contribution-url">{t.url}</label>
+                <input
+                  id="contribution-url"
+                  name="url"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="url"
+                  maxLength={2048}
+                  required
+                  value={draft.url}
+                  onChange={(event) => update("url", event.target.value)}
+                  aria-describedby={error ? "contribution-error" : undefined}
+                  disabled={busy}
+                />
+                <label htmlFor="contribution-date">{t.date}</label>
+                <select
+                  id="contribution-date"
+                  value={draft.date}
+                  onChange={(event) => update("date", event.target.value)}
+                  disabled={busy}
+                >
+                  {CONTRIBUTION_DATES.map((day) => (
+                    <option key={day} value={day}>
+                      {locale === "zh"
+                        ? `2026年3月${Number(day.slice(-2))}日`
+                        : `${Number(day.slice(-2))} March 2026`}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+            <label htmlFor="contribution-heading">{film ? t.filmTitle : t.heading}</label>
             <input
               id="contribution-heading"
+              required={film}
+              aria-describedby={film ? "film-note-hint" : undefined}
               maxLength={160}
               value={draft.title}
               onChange={(event) => update("title", event.target.value)}
               disabled={busy}
             />
-            <label htmlFor="contribution-story">{t.excerpt}</label>
+            <label htmlFor="contribution-story">{film ? t.filmNote : t.excerpt}</label>
             <textarea
               id="contribution-story"
               rows={3}

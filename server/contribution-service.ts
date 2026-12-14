@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CONTRIBUTION_DATES, contributionInput, ContributionError, type ContributionInput, type PublicContribution } from "../app/contribution-logic.js";
+import { contributionInput, publicationPath, ContributionError, type ContributionInput, type PublicContribution } from "../app/contribution-logic.js";
 
 export type StoredContribution = ContributionInput & { schema: 1; recordKind: "event"; id: string; revision: number; status: "pending" | "approved" | "not-used"; createdAt: string; updatedAt: string; lastActionId?: string; titleEn?: string; excerptEn?: string };
 type Version<T> = { value: T; etag: string };
@@ -25,7 +25,7 @@ function newestFirst(a: RecentSubmission, b: RecentSubmission) {
 }
 function recordPath(id: string) { if (!/^[a-f0-9-]{20,80}$/i.test(id)) throw new ContributionError(400, "invalid_id"); return `${PREFIX}${id}.json`; }
 export function publicContribution(record: StoredContribution): PublicContribution {
-  return { id: record.id, revision: record.revision, date: record.date, url: record.url, title: record.title, excerpt: record.excerpt, name: record.name, createdAt: record.createdAt, ...(record.titleEn ? { titleEn: record.titleEn } : {}), ...(record.excerptEn ? { excerptEn: record.excerptEn } : {}) };
+  return { ...(record.kind ? { kind: record.kind } : {}), id: record.id, revision: record.revision, date: record.date, url: record.url, title: record.title, excerpt: record.excerpt, name: record.name, createdAt: record.createdAt, ...(record.titleEn ? { titleEn: record.titleEn } : {}), ...(record.excerptEn ? { excerptEn: record.excerptEn } : {}) };
 }
 function reviewConfirmed(record: StoredContribution, published?: PublicationIndex) {
   if (record.status === "pending") return true;
@@ -63,7 +63,7 @@ export function createContributionService(store: ContributionStore, now = () => 
     if (latest?.value.revision !== record.revision) throw new ContributionError(409, "review_conflict");
     const entry = visible.value.entries[record.id];
     if (!entry || entry.revision !== record.revision || JSON.stringify(entry.item) !== JSON.stringify(record.status === "approved" ? publicContribution(record) : null)) throw new ContributionError(503, "publication_unconfirmed");
-    return { confirmed: true, publicPath: record.status === "approved" ? `/?day=${record.date}&publication=${record.id}-${record.revision}#week-contributions` : null };
+    return { confirmed: true, publicPath: record.status === "approved" ? publicationPath(record) : null };
   }
   return {
     // This private index is a bounded set of pointers, never the source of a review decision.
@@ -98,6 +98,7 @@ export function createContributionService(store: ContributionStore, now = () => 
       const published = records.some(record => record.status !== "pending")
         ? (await store.read<PublicationIndex>(INDEX))?.value : undefined;
       return records.map(record => ({
+        ...(record.kind ? { kind: record.kind } : {}),
         id: record.id, createdAt: record.createdAt, date: record.date,
         status: reviewConfirmed(record, published) ? record.status : "unconfirmed",
         revision: record.revision,
@@ -110,7 +111,7 @@ export function createContributionService(store: ContributionStore, now = () => 
       const previous = await store.read<StoredContribution>(path);
       if (previous || !await store.create(path, record)) {
         const existing = previous || await store.read<StoredContribution>(path);
-        if (!existing || existing.value.participantKey !== fields.participantKey || ["date", "url", "title", "excerpt", "name"].some(key => existing.value[key as keyof ContributionInput] !== fields[key as keyof ContributionInput])) throw new ContributionError(409, "submission_conflict");
+        if (!existing || existing.value.participantKey !== fields.participantKey || ["kind", "date", "url", "title", "excerpt", "name"].some(key => existing.value[key as keyof ContributionInput] !== fields[key as keyof ContributionInput])) throw new ContributionError(409, "submission_conflict");
         return { id, createdAt: existing.value.createdAt, accepted: true, duplicate: true };
       }
       return { id, createdAt, accepted: true, duplicate: false };
@@ -138,10 +139,10 @@ export function createContributionService(store: ContributionStore, now = () => 
       let record = current.value;
       if (record.lastActionId !== actionId) {
         if (record.revision !== input.expectedRevision) throw new ContributionError(409, "review_conflict");
-        const fields = action === "approve" ? contributionInput({ ...record, ...input, participantKey: record.participantKey }) : record;
+        const fields = action === "approve" ? contributionInput({ ...record, ...input, kind: record.kind, participantKey: record.participantKey }) : record;
         const titleEn = typeof input.titleEn === "string" ? input.titleEn.trim() : record.titleEn;
         const excerptEn = typeof input.excerptEn === "string" ? input.excerptEn.trim() : record.excerptEn;
-        if ((titleEn?.length || 0) > 160 || (excerptEn?.length || 0) > 500 || !CONTRIBUTION_DATES.includes(fields.date)) throw new ContributionError(400, "invalid_fields");
+        if ((titleEn?.length || 0) > 160 || (excerptEn?.length || 0) > 500) throw new ContributionError(400, "invalid_fields");
         record = { ...record, ...fields, titleEn, excerptEn, revision: record.revision + 1, status: action === "approve" ? "approved" : "not-used", lastActionId: actionId, updatedAt: now() };
         if (!await store.replace(path, record, current.etag)) throw new ContributionError(409, "review_conflict");
       } else if ((action === "approve") !== (record.status === "approved")) throw new ContributionError(409, "review_conflict");

@@ -266,6 +266,52 @@ try {
   await assertFits(reader);
   await capture(reader, "contribution-progress");
 
+  // Use the actual HTTP handlers and moderation screen. No private ticket,
+  // chat message or feedback may double as a public screening note.
+  await reader.keyboard.press("Escape");
+  await menu(reader, "指令");
+  await reader.locator(".share-film").click();
+  const dialog = reader.locator(".contribution-dialog");
+  assert.equal(await dialog.locator("#contribution-kind [aria-pressed=true]").getAttribute("value"), "film");
+  const title = "After the Tide";
+  await dialog.locator("#contribution-heading").fill(title);
+  await dialog.locator("#contribution-kind button[value=story]").click();
+  await dialog.locator("#contribution-url").fill("https://example.org/unfinished");
+  await dialog.locator("#contribution-kind button[value=film]").click();
+  assert.equal(await dialog.locator("#contribution-heading").inputValue(), title);
+  await dialog.locator("button[type=submit]").click();
+  await dialog.locator(".contribution-receipt bdi").waitFor();
+  await reader.keyboard.press("Escape");
+  await home(reader);
+  await menu(reader, "投稿");
+  assert.equal(await dialog.locator("#contribution-url").inputValue(), "https://example.org/unfinished");
+  await reader.keyboard.press("Escape");
+  assert.equal(await reader.locator("#film-notes").count(), 0);
+  await manager.goto(origin + "/review/index.html");
+  await unlock(key);
+  const card = manager.locator(".review-card").filter({ hasText: title });
+  await card.waitFor();
+  assert.equal(await card.locator("select,input[type=url]").count(), 0);
+  await card.locator("button[type=submit]").click();
+  await manager.locator(".review-notice:not(:empty)").waitFor();
+  await manager.locator(".review-filters button").nth(1).click();
+  const url = await card.locator(".review-actions a").getAttribute("href");
+  assert.match(url, /#film-notes$/);
+  await reader.goto(origin + url);
+  await reader.locator("#film-notes h3").waitFor();
+  assert.equal(await reader.locator("#film-notes h3").innerText(), title);
+  assert.equal(await reader.locator("#village-contributions").count(), 0);
+  assert.ok(!(await reader.locator("#film-notes").innerText()).includes(msg));
+  await card.locator(".review-actions button[type=button]").click();
+  await card.waitFor({ state: "detached" });
+  await home(reader);
+  await menu(reader, "投稿");
+  await reader.locator(".contribution-progress summary").click();
+  await reader.locator('.contribution-progress [data-state="not-used"]').waitFor();
+  assert.equal(await reader.locator("#film-notes").count(), 0);
+  await reader.keyboard.press("Escape");
+  console.log("PASS: film draft isolation, moderation, publication, withdrawal, private receipt");
+
   // If confirmation arrives after switching passes, credit only the original sender.
   const delayed = await tab(390, "en");
   await home(delayed);

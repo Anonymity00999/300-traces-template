@@ -140,3 +140,41 @@ test("an interrupted private receipt write leaves a retryable original with no d
     [id],
   );
 });
+
+test("film note needs only a title, stays private until approved and disappears on withdrawal", async () => {
+  const key = randomUUID(), id = randomUUID();
+  const input = { participantKey: key, kind: "film", title: "  Ocean  ", name: "R", excerpt: "The lights came on." };
+  const mine = async () => (await check(key)).payload.items.find(item => item.id === id);
+  const visible = async () => (await service.publicList()).items.find(item => item.id === id);
+  assert.equal((await post(input, id)).code, 201);
+  assert.equal((await post(input, id)).payload.duplicate, true);
+  assert.equal((await submit(key, id)).code, 409);
+  assert.equal((await mine()).kind, "film");
+  assert.equal((await mine()).status, "pending");
+  assert.equal(await visible(), undefined);
+  const result = await service.review({
+    id, action: "approve", actionId: randomUUID(), expectedRevision: 1, titleEn: "At sea",
+  });
+  assert.equal(result.publicPath, "/?publication=" + id + "-2#film-notes");
+  const published = await visible();
+  assert.equal(published.title, "Ocean");
+  assert.equal(published.titleEn, "At sea");
+  assert.equal(published.kind, "film");
+  assert.equal(published.url, "");
+  assert.equal(published.date, "");
+  assert.ok(!JSON.stringify(published).includes(key));
+  assert.equal((await mine()).status, "approved");
+  assert.equal((await service.indexedRecords(key)).find(row => row.id === id).title, "Ocean");
+  assert.deepEqual(await service.indexedRecords(randomUUID()), []);
+  await service.review({id, action: "decline", actionId: randomUUID(), expectedRevision: 2});
+  assert.equal((await mine()).status, "not-used");
+  assert.equal(await visible(), undefined);
+});
+
+test("a film note cannot silently convert a story, or publish a blank title or stray link", async () => {
+  const base = { kind: "film", title: "Film" };
+  for (const change of [{ title: "  " }, { title: "Z".repeat(161) }, { url: story.url }, { date: story.date }, { kind: "other" }]) {
+    const r = await post({ ...base, ...change, participantKey: randomUUID() }, randomUUID());
+    assert.equal(r.code, 400);
+  }
+});

@@ -1,7 +1,7 @@
 import { recordActivity } from "./reader-activity";
 "use client";
 import { HistoryTransfer } from "./history-transfer";
-import { ContributionDialog } from "./contributions";
+import { ContributionDialog, type ContributionMode } from "./contributions";
 import { useState, useEffect, useRef, useMemo, type CSSProperties } from "react";
 import { resolvePageCopy, type CopyLocale } from "./page-copy";
 import { IS_MAINLAND_BUILD } from "./archive-service";
@@ -25,6 +25,7 @@ import { useFeedback } from "./use-feedback";
 import { ReaderHeader } from "./reader-header";
 import { PeriodSection, INITIAL_PERIOD_DATE } from "./period-section";
 import { EncounterSection } from "./encounter-section";
+import { AudienceSections } from "./audience-sections";
 import { SecondarySection } from "./secondary-section";
 import { ReadingSummary } from "./reading-summary";
 import "./held-water.css";
@@ -68,6 +69,7 @@ export function TraceArchive() {
     riverAuthors,
     publicEventEntries,
     contributions,
+    filmNotes,
     contributionIds,
     atmosphere,
     siteSettings,
@@ -184,7 +186,7 @@ export function TraceArchive() {
     triggerTimeGesture,
   });
   const openedScratchFilm = revealedScratchFilm(readSet, readingTime, scratchResetAt);
-  const [showContribution, setShowContribution] = useState(false);
+  const [contributionMode, openContribution] = useState<ContributionMode | null>(null);
   const [downloadRequest, setDownloadRequest] = useState(0);
   const labels = { locale, t };
   const history = {
@@ -205,13 +207,14 @@ export function TraceArchive() {
   return (
     <>
       <SkipLinks locale={locale} />
-      {showContribution && (
+      {contributionMode && (
         <ContributionDialog
+          initialMode={contributionMode}
           key={passport}
           locale={locale}
           date={periodDate}
           participantKey={passport}
-          onClose={() => setShowContribution(false)}
+          onClose={() => openContribution(null)}
           onSubmitted={(draft, receipt) => {
             confirmContributionPass(draft.participantKey ?? "");
             rememberLocalSubmission(
@@ -252,8 +255,8 @@ export function TraceArchive() {
             restorePass,
             ensurePass,
             cancelRestore,
-            showContribution,
-            setShowContribution,
+            showContribution: Boolean(contributionMode),
+            openContribution,
           }}
         />
         <div className="archive-content" id="top">
@@ -319,11 +322,19 @@ export function TraceArchive() {
               text={t}
               date={periodDate}
               dateLabel={formatPeriodDate(periodDate, locale)}
-              order={contentOrderIndex("secondary") - 0.5}
+              order={contentOrderIndex("secondary")}
               onRead={(id) => markContentRead("audio", id)}
               onGesture={() => triggerTimeGesture("sound")}
             />
 
+            <AudienceSections
+              locale={locale}
+              stories={contributions}
+              films={filmNotes}
+              order={contentOrderIndex("secondary")}
+              onOpen={id => markContentRead("event", id)}
+              onContribute={openContribution}
+            />
             <SecondarySection
               downloadRequest={downloadRequest}
               {...history}

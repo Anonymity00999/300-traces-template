@@ -6,6 +6,7 @@ import {
   contributionName,
   contributionTitle,
   contributionSourceHost,
+  publicationPath,
   type PublicContribution,
 } from "./contribution-logic";
 import { notifyContributionsUpdated } from "./contribution-channel";
@@ -185,7 +186,7 @@ export function ContributionReview() {
         !publicResponse.ok ||
         (action === "approve"
           ? !visible ||
-            ["revision", "date", "url", "title", "excerpt", "name", "titleEn", "excerptEn"].some(
+            ["revision", "kind", "date", "url", "title", "excerpt", "name", "titleEn", "excerptEn"].some(
               (field) => visible[field] !== result.item[field],
             )
           : visible)
@@ -357,9 +358,13 @@ export function ContributionReview() {
                 <h2>{contributionTitle(item, locale)}</h2>
                 <span>{contributionName(item.name, locale)}</span>
               </div>
-              <a href={item.url} target="_blank" rel="noreferrer" className="review-source">
-                {zh ? "穿梭" : "Traverse"} ↗ <span>{contributionSourceHost(item.url)}</span>
-              </a>
+              {item.kind === "film" ? (
+                <p className="review-source">{zh ? "观影区 · 观影来稿" : "Film notes"}</p>
+              ) : (
+                <a href={item.url} target="_blank" rel="noreferrer" className="review-source">
+                  {zh ? "穿梭" : "Traverse"} ↗ <span>{contributionSourceHost(item.url)}</span>
+                </a>
+              )}
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -368,20 +373,22 @@ export function ContributionReview() {
                 aria-busy={busy === item.id}
               >
                 <div className="review-fields">
-                  <label>
-                    {zh ? "日期" : "Date"}
-                    <select
-                      value={item.date}
-                      onChange={(event) => edit(item.id, "date", event.target.value)}
-                      disabled={Boolean(busy)}
-                    >
-                      {CONTRIBUTION_DATES.map((date) => (
-                        <option key={date} value={date}>
-                          {date}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  {item.kind !== "film" && (
+                    <label>
+                      {zh ? "日期" : "Date"}
+                      <select
+                        value={item.date}
+                        onChange={(event) => edit(item.id, "date", event.target.value)}
+                        disabled={Boolean(busy)}
+                      >
+                        {CONTRIBUTION_DATES.map((date) => (
+                          <option key={date} value={date}>
+                            {date}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <label>
                     {zh ? "昵称（选填，公开显示）" : "Nickname (optional, public)"}
                     <input
@@ -391,20 +398,29 @@ export function ContributionReview() {
                       disabled={Boolean(busy)}
                     />
                   </label>
-                  <label className="review-wide">
-                    {zh ? "外部链接" : "External link"}
-                    <input
-                      type="url"
-                      required
-                      maxLength={2048}
-                      value={item.url}
-                      onChange={(event) => edit(item.id, "url", event.target.value)}
-                      disabled={Boolean(busy)}
-                    />
-                  </label>
+                  {item.kind !== "film" && (
+                    <label className="review-wide">
+                      {zh ? "外部链接" : "External link"}
+                      <input
+                        type="url"
+                        required
+                        maxLength={2048}
+                        value={item.url}
+                        onChange={(event) => edit(item.id, "url", event.target.value)}
+                        disabled={Boolean(busy)}
+                      />
+                    </label>
+                  )}
                   <label>
-                    {zh ? "标题（选填）" : "Title (optional)"}
+                    {item.kind === "film"
+                      ? zh
+                        ? "电影名"
+                        : "Film title"
+                      : zh
+                        ? "标题（选填）"
+                        : "Title (optional)"}
                     <input
+                      required={item.kind === "film"}
                       maxLength={160}
                       value={item.title}
                       onChange={(event) => edit(item.id, "title", event.target.value)}
@@ -464,14 +480,7 @@ export function ContributionReview() {
                     {zh ? "不收录 / 撤回" : "Withhold / withdraw"}
                   </button>
                   {(links[item.id] || (item.status === "approved" && item.confirmed)) && (
-                    <a
-                      target="_blank"
-                      rel="noreferrer"
-                      href={
-                        links[item.id] ||
-                        `/?day=${item.date}&publication=${item.id}-${item.revision}#week-contributions`
-                      }
-                    >
+                    <a target="_blank" rel="noreferrer" href={links[item.id] || publicationPath(item)}>
                       {zh ? "查看前台" : "View public page"} ↗
                     </a>
                   )}

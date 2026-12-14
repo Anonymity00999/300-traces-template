@@ -404,7 +404,8 @@ export function SpatialGlass({ locale, authors }: { locale: "zh" | "en"; authors
         fountain.paint(age, authorsRef.current, {
           w: window.innerWidth, h: window.innerHeight, origin, hands: moment, turn: currentX,
         }, [pauseRect, resetRect].map(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 })));
-        if (wasHidden && !overlay.hidden) recordActivity({ kind: "clock-open" });
+        if (overlay.hidden) scope.classList.remove("dock-clock-controls");
+        else if (wasHidden) recordActivity({ kind: "clock-open" });
       }
       if (moving) frame = requestAnimationFrame(draw);
     };

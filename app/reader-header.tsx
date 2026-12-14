@@ -1,3 +1,4 @@
+import type { ContributionMode } from "./contributions";
 import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
@@ -21,7 +22,7 @@ type HeaderProps = {
   historyTransfer: React.ReactNode;
   deliveryStatus?: "queued" | "sent" | "failed";
   showContribution: boolean;
-  setShowContribution: (open: boolean) => void;
+  openContribution: (mode: ContributionMode) => void;
   feedbackTriggerRef: RefObject<HTMLButtonElement | null>;
   openFeedback: () => void;
   showWitnessForm: boolean;
@@ -43,7 +44,7 @@ export function ReaderHeader({
   openFeedback,
   showWitnessForm,
   showContribution,
-  setShowContribution,
+  openContribution,
 }: HeaderProps) {
   const [showPassport, setShowPassport] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -234,7 +235,7 @@ export function ReaderHeader({
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={showContribution}
-                onClick={() => setShowContribution(true)}
+                onClick={() => openContribution("story")}
               >
                 {locale === "zh" ? "投稿" : "Contribute"}
               </button>
@@ -402,6 +403,10 @@ export function ReaderHeader({
             </button>
             <h2 id="instruction-title">{zh ? "指令" : "Instruction"}</h2>
             <p className="film-invitation">{t.filmInvitation}</p>
+            <button className="quiet-dialog-button share-film" type="button"
+              onClick={() => { setShowInstruction(false); openContribution("film"); }}>
+              {zh ? "留下我们一起看的电影" : "Share the film you watched together"}
+            </button>
             <a className="quiet-dialog-button" href="/instruction-library" onClick={() => recordActivity({ kind: "instructions-open" })}>
               {locale === "zh" ? "前往指令库" : "Open the instruction library"}
             </a>

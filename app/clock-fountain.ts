@@ -18,23 +18,37 @@ export function clockDwell() {
   let hold: Point | null = null;
   let since = Infinity;
   let released = false;
+  let pointerInside = false;
+  let waitForExit = false;
   return {
     aim(x: number, y: number, time: number) {
-      if (released || (!hold && since !== Infinity)) return;
+      pointerInside = true;
+      if (released || waitForExit || (!hold && since !== Infinity)) return;
       if (hold && Math.hypot(x - hold.x, y - hold.y) <= 6) return;
       hold = { x, y };
       since = time;
     },
     touch(time: number) {
       if (released) return;
+      waitForExit = false;
       hold = null;
       since = time;
     },
     leave() {
+      pointerInside = false;
+      waitForExit = false;
       if (hold && !released) since = Infinity;
       hold = null;
     },
-    reset() { hold = null; since = Infinity; released = false; },
+    // Pointer jitter at the end must not start an unrequested third lap.
+    // A fresh entry or an explicit tap/keyboard activation can replay it.
+    reset(finished = false) {
+      waitForExit = finished && pointerInside;
+      pointerInside = false;
+      hold = null;
+      since = Infinity;
+      released = false;
+    },
     age(time: number) {
       const age = time - since - 3;
       if (age >= 0) released = true;
@@ -88,28 +102,60 @@ export function flight(scene: Scene, index: number, progress: number) {
   };
 }
 
+// Shuffle once per performance, not once per name. Repeating that same order
+// keeps each person's two appearances a full lap apart, even across the seam.
+// Capturing both the roster and tempo once prevents a rotation or a refresh
+// from skipping names or showing the same one twice in a single lap.
+export function fountainScore(authors: readonly string[], width: number, draw = Math.random) {
+  const names = [...new Set(authors.map(name => name.trim().normalize()).filter(Boolean))];
+  if (!names.length) return null;
+  for (let i = names.length - 1; i > 0; i--) {
+    const j = Math.floor(draw() * (i + 1));
+    [names[i], names[j]] = [names[j], names[i]];
+  }
+  const interval = width < 620 ? .164 : .108;
+  // No flight lasts six seconds, even with just one name in a new archive.
+  const lap = Math.max(6, names.length * interval + .9);
+  const cues = [0, lap].flatMap(start =>
+    names.map((label, i) => ({ label, at: start + i * interval })),
+  );
+  return { cues, end: cues[cues.length - 1].at + 6.5 };
+}
+
 export function createNameFountain(canvas: HTMLCanvasElement) {
   let ctx: CanvasRenderingContext2D | null = null;
   const dwell = clockDwell();
-  function clear() {
-    dwell.reset();
+  let score: ReturnType<typeof fountainScore> = null;
+  let started = 0;
+  function clear(finished = false) {
+    score = null;
+    dwell.reset(finished);
     if (canvas.width) canvas.width = canvas.height = 0;
     canvas.hidden = true;
   }
-  function paint(age: number, authors: readonly string[], scene: Scene, controls: Point[]) {
-    if (age < 0 || !authors.length) return;
+  function paint(elapsed: number, authors: readonly string[], scene: Scene, controls: Point[]) {
+    if (elapsed < 0) return;
     const { w, h, origin } = scene;
+    if (!score) {
+      if (!authors.length) return;
+      score = fountainScore(authors, w);
+      if (!score) return;
+      started = elapsed;
+    }
+    const age = elapsed - started;
+    if (age >= score.end) return clear(true);
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3200000 / (w * h)));
     const width = Math.round(w * ratio), height = Math.round(h * ratio);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     const c = ctx ??= canvas.getContext("2d");
-    if (!c) return;
+    if (!c) return clear(true);
     canvas.hidden = false;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.clearRect(0, 0, w, h);
     c.save();
-    const veil = ease(age / 1.65);
+    // Let the final names finish their paths as the sky gives way to glass.
+    const veil = ease(age / 1.65) * ease((score.end - age) / 2.8);
     const radius = Math.min(w * .68, h * .66, 495);
     const dusk = c.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
     dusk.addColorStop(0, "rgba(6,42,51,.24)");
@@ -133,15 +179,16 @@ export function createNameFountain(canvas: HTMLCanvasElement) {
       c.fill();
     }
     // Dim trails follow the velocity of the letters, not the mouse.
-    const interval = w < 620 ? .164 : .108;
-    const newest = Math.floor(age / interval);
     const visible = [];
-    for (let i = Math.max(0, newest - Math.ceil(6 / interval)); i <= newest; i++) {
-      const p = (age - i * interval) / (3.9 + random(i + 6) * 2);
+    for (let i = 0; i < score.cues.length; i++) {
+      const { at, label } = score.cues[i];
+      if (at > age) break;
+      if (age - at >= 6) continue;
+      const p = (age - at) / (3.9 + random(i + 6) * 2);
       if (p >= 1) continue;
       const point = flight(scene, i, p);
       if (point.x < -240 || point.x > w + 240 || point.y < -100 || point.y > h + 100) continue;
-      visible.push({ i, p, point });
+      visible.push({ i, p, point, label });
     }
     visible.sort((a, b) => a.point.z - b.point.z);
     c.lineCap = "round";
@@ -164,9 +211,8 @@ export function createNameFountain(canvas: HTMLCanvasElement) {
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.font = '500 32px "Baskerville", "Songti SC", "Noto Serif CJK SC", Georgia, serif';
-    for (const { i, point } of visible) {
+    for (const { i, point, label } of visible) {
       const { x, y, tilt, yaw, size, z, alpha } = point;
-      const label = authors[i % authors.length];
       const scale = size / 32;
       // Let nearby lettering gently occlude more distant names at crossings.
       let presence = 1;

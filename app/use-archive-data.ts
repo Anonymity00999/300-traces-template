@@ -42,7 +42,9 @@ function asTrace(item: CommunityTrace, index: number, sourceCount: number): Trac
   };
 }
 export function useArchiveData() {
-  const contributions = useContributions();
+  const published = useContributions();
+  const contributions = useMemo(() => published.filter(item => item.kind !== "film"), [published]);
+  const filmNotes = useMemo(() => published.filter(item => item.kind === "film"), [published]);
   const contributionIds = useMemo(() => new Set(contributions.map((item) => item.id)), [contributions]);
   const [community, setCommunity] = useState<CommunityTrace[]>(() =>
     Array.isArray(publicSnapshot.traces) ? (publicSnapshot.traces as CommunityTrace[]) : [],
@@ -181,6 +183,7 @@ export function useArchiveData() {
     riverAuthors,
     publicEventEntries,
     contributions,
+    filmNotes,
     contributionIds,
     atmosphere,
     siteSettings,
