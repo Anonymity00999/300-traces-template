@@ -1,23 +1,44 @@
 # 300 条痕迹 · 300 Traces
 
-关于 2026 年 3 月 16 日至 22 日的双语参与式阅读作品。现有 294 条痕迹，七天的图像、事件和声音，以及可选的匿名阅读进度与投稿功能。条目保留来源链接，部分仅有占位摘录。
+[直接打开作品](https://esthergather.cn/)　·　[下载整份模板](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip)　·　[一页指南 PDF](docs/300-traces-quick-start.pdf)　·　[English](README.en.md)
 
-**[维护指南](MAINTENANCE.md)** · [发布复核](docs/release-review.md) · [素材清单](materials/catalog.json) · [建构历程](docs/HISTORY_建构历程_阶段整理_2026-09-15.md) · [总体设计](docs/DESIGN_总体设计与可复用需求_2026-09-15.md)
+想先读一条？打开作品，往下滑到「遇见一条未读痕迹」。每点一次，就会换一张卡片。遇到想读完的句子，点「穿梭」去看原帖。
 
-## 本地运行
+这里收录了 2026 年 3 月 16 日至 22 日的 294 条阅读线索。有些只留下了标题和链接。你也可以选一天，看看当天的照片，听一段广播。
 
-使用 Node.js 24.x 和 npm。在仓库根目录执行以下命令。
+## 在自己的电脑上打开网站
 
-```sh
-npm ci
-node scripts/maintain.mjs
-npm run dev
-```
+只想阅读的话，上面的作品链接就够了。想改一改页面，跟着这六步走。
 
-修改视频先读 [主片与彩蛋配置](MAINTENANCE.md#换主片或两个彩蛋的链接)。修改后运行 `node scripts/maintain.mjs --refresh`，再运行 `npm run test:release`。完整浏览器验收需要 Google Chrome。只做内容、类型、单元与构建检查可用 `npm run release:check`。用 `npm run start` 预览已构建的静态页面。
+1. **下载并解压。** 点上方「下载整份模板」。解压 ZIP 后，打开能看到 `package.json` 的那层文件夹。
+2. **装好 [Node.js](https://nodejs.org/zh-cn/download)。** 选择 **24.x**，安装时保留 npm。已经装好这个版本就跳过。
+3. **在这个文件夹里打开终端。** 这是输入命令的窗口。
+   - **Mac**　打开「终端」，输入 `cd`，再打一个空格，把刚才的文件夹拖进窗口，按回车。
+   - **Windows**　在文件资源管理器里打开该文件夹，点地址栏，输入 `cmd`，按回车。
+4. **安装项目需要的工具。** 复制下面这一行，按回车。等它跑完，窗口可以再次输入命令时，再做下一步。
 
-## 独立部署
+   ```sh
+   npm ci
+   ```
 
-[使用自己的 Vercel 部署](https://vercel.com/new/clone?repository-url=https://github.com/Anonymity00999/300-traces-template)
+5. **启动网站。** 在同一个窗口运行下面这行。看到 `Local` 后保留窗口，复制旁边的网址到浏览器打开。
 
-模板默认使用同源接口。静态阅读无需数据库。云端记录、反馈和审核需要部署者自行配置私有 Blob 与服务端密钥，见 [部署与数据](MAINTENANCE.md#部署与数据)。仓库不包含参与者数据、原始 Word 或影片母版。第三方内容保留各自的来源和许可。
+   ```sh
+   npm run dev
+   ```
+
+6. **试着换一条痕迹。** 等海面出现，往下滑，点「遇见一条未读痕迹」。卡片换了，你的本地网站就跑起来了。
+
+**下次再打开**，在这个文件夹里打开终端，运行 `npm run dev` 就行。要停下来，在终端按 **Ctrl + C**。
+
+## 第一次试改，给左上角换个颜色
+
+用代码编辑器打开 [app/styles/film-cover.css](app/styles/film-cover.css)，找到 `#637f86`，改成 `#d16b46`，保存。回到浏览器，日期左边小圆圈的下半部会从蓝灰变成橙色。撤销这次编辑再保存，颜色就回来了。
+
+## 接下来想做什么？
+
+- [从「遇见」按钮开始读代码](MAINTENANCE.md#从一次点击读懂代码) · [改中英文](MAINTENANCE.md#修改中英文文字) · [换主片或彩蛋](MAINTENANCE.md#换主片或两个彩蛋的链接)
+- [发布自己的版本](MAINTENANCE.md#部署与数据) · [收信和审核投稿](docs/operations.md#怎样查看来信) · [启动时遇到问题](MAINTENANCE.md#启动时遇到问题)
+- [建构历程](docs/HISTORY_建构历程_阶段整理_2026-09-15.md) · [设计思路](docs/DESIGN_总体设计与可复用需求_2026-09-15.md) · [素材清单](materials/catalog.json)
+
+本地预览可以阅读、试改和保存本机足迹。要跨设备同步、收反馈或处理投稿，请先配置自己的私有存储。模板不含读者的私人记录、原始 Word 文件或影片母版。再次发布素材前，请逐项确认来源和使用许可。
