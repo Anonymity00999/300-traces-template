@@ -2,7 +2,7 @@
 
 关于 2026 年 3 月 16 日至 22 日的双语参与式阅读作品。现有 294 条痕迹，七天的图像、事件和声音，以及可选的匿名阅读进度与投稿功能。条目保留来源链接，部分仅有占位摘录。
 
-**[维护指南](MAINTENANCE.md)** · [素材清单](materials/catalog.json) · [建构历程](docs/HISTORY_建构历程_阶段整理_2026-09-15.md) · [总体设计](docs/DESIGN_总体设计与可复用需求_2026-09-15.md)
+**[维护指南](MAINTENANCE.md)** · [发布复核](docs/release-review.md) · [素材清单](materials/catalog.json) · [建构历程](docs/HISTORY_建构历程_阶段整理_2026-09-15.md) · [总体设计](docs/DESIGN_总体设计与可复用需求_2026-09-15.md)
 
 ## 本地运行
 

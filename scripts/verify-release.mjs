@@ -1,5 +1,5 @@
 import { checkBuild } from "./check-delivery.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { releaseIdentity } from "../build/release-files.ts";
@@ -26,3 +26,24 @@ console.log(
 );
 
 checkBuild(dist);
+
+// Sum file contents, not disk allocation blocks. Ignore filesystem metadata
+// on macOS and removable volumes. API functions are deployed separately.
+function sizeOf(folder) {
+  let files = 0, bytes = 0;
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.name === ".DS_Store" || entry.name.startsWith("._")) continue;
+    const file = resolve(folder, entry.name);
+    if (entry.isDirectory()) {
+      const child = sizeOf(file);
+      files += child.files;
+      bytes += child.bytes;
+    } else {
+      assert.ok(entry.isFile(), "Unexpected build entry: " + entry.name);
+      files++;
+      bytes += statSync(file).size;
+    }
+  }
+  return { files, bytes };
+}
+console.log("Static build contents", JSON.stringify(sizeOf(dist)));

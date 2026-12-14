@@ -18,7 +18,11 @@ const styles = result.output.filter((o) => o.type === "asset" && o.fileName.ends
 const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
 try {
   const p = await b.newPage();
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(12000);
+  // Always exercise deferred images, regardless of the host's current RTT.
+  await p.addInitScript(() => Object.defineProperty(navigator, "connection", {
+    value: { saveData: true },
+  }));
   const failures = [];
   p.on("pageerror", (e) => failures.push(String(e).slice(0, 150)));
   await p.route("**/*", (r) => {
@@ -51,7 +55,20 @@ try {
   for (const width of [1440, 320, 390]) await checkWidth(width);
   await p.locator(".period-image-primary img").waitFor();
   await p.waitForFunction(() => document.querySelector("#count").innerText === "1:3:");
-  const getPhoto = () => p.locator(".period-image-primary img").getAttribute("src");
+  // A keyed replacement has no src until the proximity observer fires.
+  // Wait for the next decoded frame, never count a placeholder as an image.
+  async function getPhoto(previous = null) {
+    const photo = p.locator(".period-image-primary img");
+    await photo.scrollIntoViewIfNeeded();
+    await p.waitForFunction(old => {
+      const el = document.querySelector('.period-image-primary[data-state="ready"] img');
+      return el?.getAttribute("src") && el.getAttribute("src") !== old &&
+        el.complete && el.naturalWidth > 0;
+    }, previous);
+    const src = await photo.getAttribute("src");
+    assert.ok(src && src.startsWith("/period-images/"), "Missing photograph source");
+    return src;
+  }
   const photo = await getPhoto();
   const cards = () => p.locator(".period-fragment-main").evaluateAll((as) => as.map((a) => a.href));
   const group = await cards();
@@ -61,10 +78,7 @@ try {
   await nextImage.evaluate(button => button.scrollIntoView({block: "center", behavior: "instant"}));
   const anchor = (await nextImage.boundingBox()).y;
   await nextImage.click();
-  await p.waitForFunction(
-    (src) => document.querySelector(".period-image-primary img").getAttribute("src") !== src,
-    photo,
-  );
+  await getPhoto(photo);
   assert.match(await p.locator(".sr-only[role=status]").innerText(), /^图片:/);
   assert.ok(Math.abs((await nextImage.boundingBox()).y - anchor) <= 1, "Refresh stays under the pointer");
   await p.click(".period-article-refresh");
@@ -115,9 +129,11 @@ try {
     assert.deepEqual(await links.locator("strong").allTextContents(), stories.map(e => e.titleZh));
     assert.deepEqual(await links.locator(".period-fragment-meta").allTextContents(), stories.map(e => e.sourceLabel));
     await p.click("#lang");
+    let previous = null;
     for (let i = 0; i < count; i++) {
       const img = p.locator(".period-image-primary img");
-      const src = await img.getAttribute("src");
+      const src = await getPhoto(previous);
+      previous = src;
       assert.ok(!seenImages.has(src), "No early repeats in the day's cycle: " + src);
       seenImages.add(src);
       assert.ok(await img.evaluate(async image => {

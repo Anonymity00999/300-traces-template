@@ -1,4 +1,5 @@
 import { checkProfile } from "./check-delivery.mjs";
+import { checkBaseline, checkImagePairs, checkTraffic, coverTiming, measurementVersion } from "./reader-measurement.mjs";
 // Local, manual benchmark for a static reader build. All API calls are simulated.
 // Node 24 and the Playwright dependency from npm ci are required.
 import { createServer } from "node:http";
@@ -67,11 +68,6 @@ const network = {
   connectionType: "cellular4g",
 };
 const base = opts.compare ? JSON.parse(await readFile(opts.compare, "utf8")) : null;
-if (base) {
-  assert.deepEqual(base.network, network, "Use the same network profile");
-  assert.deepEqual(base.profiles, profiles, "Use the same device profiles");
-  assert.equal(base.count, count, "Use the same number of runs");
-}
 const mime = {
   ".js": "text/javascript",
   ".css": "text/css",
@@ -149,6 +145,9 @@ const report = {
   label,
   release,
   dist: basename(root),
+  measurementVersion,
+  browser: opts.chromium ? "chromium" : "chrome",
+  saveData: Boolean(opts.metered),
   version,
   count,
   network,
@@ -156,7 +155,7 @@ const report = {
   measurements: [],
   summary: {},
   method:
-    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, " + network.latency + " ms latency, Save-Data " + (opts.metered ? "on" : "off") + ". Cold browser context per run, disabled cache and workers, Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. The decoded cover must be unobstructed for a paint. Photos use Element Timing or a visible loaded frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
+    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, " + network.latency + " ms latency, Save-Data " + (opts.metered ? "on" : "off") + ". Cold browser context per run, disabled cache and workers, Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. Cover time uses the later of the decoded unobstructed frame and any matching pre-scroll paint from Element Timing or LCP. Photos use Element Timing or a visible loaded frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
 };
 
 function monitor(seed) {
@@ -403,9 +402,12 @@ async function sample(profile, index) {
       (r) => r.type === "Image" || /\.(webp|avif|png|jpe?g|svg|ico)$/i.test(r.path),
     );
     const lcp = d.lcps.findLast((e) => e.t < d.scroll);
-    // Element Timing may fire behind the clock. Count only a decoded,
-    // unobstructed frame, using exactly the same test for older builds.
-    const coverTime = d.cover.frame;
+    const timing = coverTiming({
+      cover: d.cover,
+      metrics: { scroll: d.scroll },
+      render: d.elements,
+      lcps: d.lcps,
+    });
     const photoInfo = (p, trigger) => {
       const event = d.elements.find((e) => e.id === "photo" && e.url === p.url && e.t >= trigger - 1);
       const r = data.findLast((r) => r.path === short(p.url) && r.start <= p.frame + 1);
@@ -428,7 +430,7 @@ async function sample(profile, index) {
       fcp: round(d.fcp),
       lcp: round(lcp?.t),
       ready: round(d.ready),
-      coverVisible: round(coverTime),
+      coverVisible: timing.visible,
       firstPhotoRequested: first.requested,
       firstPhotoLoaded: first.loaded,
       scroll: round(d.scroll),
@@ -449,7 +451,7 @@ async function sample(profile, index) {
       cover: {
         path: short(d.cover.url),
         frame: round(d.cover.frame),
-        basis: "decoded unobstructed frame",
+        basis: timing.basis,
       },
       first,
       next,
@@ -468,9 +470,8 @@ async function sample(profile, index) {
         .filter((x) => x.api)
         .map((x) => x.method + " " + x.path),
     };
+    checkTraffic(result);
     if (
-      errors.length ||
-      responseErrors.length ||
       !metrics.fcp ||
       !metrics.lcp ||
       !Number.isFinite(first.requested) ||
@@ -592,6 +593,7 @@ const median = (list) => {
   return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 };
 try {
+  if (opts.compare) checkBaseline(base, report);
   for (let i = 0; i < count; i++)
     for (const profile of profiles) {
       const x = await sample(profile, i);
@@ -618,24 +620,20 @@ try {
     console.log("Median", device, JSON.stringify(summary));
   }
   if (base) {
-    if (base.version !== version) console.warn("Chrome version changed. Check the comparison separately.");
     report.comparedTo = { label: base.label, release: base.release, version: base.version };
     report.imagePairs = compareImages(base, report);
     report.drawsMatched = report.imagePairs.every((row) => row.first.sameSource && row.next.sameSource);
     report.coversMatched = report.imagePairs.every((row) => row.cover.sameSource);
     report.imagePairs.forEach(printPair);
-    if (!report.drawsMatched)
-      console.warn(
-        "Photo draw differs from baseline. Compare per-file bytes and names before attributing timing differences.",
-      );
+    checkImagePairs(report.imagePairs);
     report.delta = {};
     for (const { device } of profiles) {
-      const diff = Object.fromEntries(
-        Object.entries(report.summary[device]).map(([k, v]) => [
-          k,
-          +(v - base.summary[device][k]).toFixed(5),
-        ]),
-      );
+      const diff = {};
+      for (const [metric, value] of Object.entries(report.summary[device])) {
+        const previous = base.summary[device][metric];
+        assert.ok(Number.isFinite(previous) && Number.isFinite(value), "Invalid comparison metric " + metric);
+        diff[metric] = +(value - previous).toFixed(5);
+      }
       report.delta[device] = diff;
       console.log("Delta", device, JSON.stringify(diff));
     }

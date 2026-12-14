@@ -68,7 +68,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     ])
       assert.equal(t[k], "");
     assert.equal(t.progressScope, resolvePageCopy(locale).progressScope, "Old settings must not replace the retention notice");
-    assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起保存一年/ : /in the cloud for one year after your last sync/);
+    assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起保存约一年/ : /in the cloud for about a year after your last sync/);
     assert.match(t.progressScope, zh ? /尽早下载备份/ : /downloading a copy as soon as you can/);
     assert.doesNotMatch(t.progressScope, /计划|尚未生效|plan to|in effect yet/i);
     assert.match(t.passportRetention, zh ? /最后一次同步.*约一年.*超过一年.*无法保证.*意外丢失/ : /about a year after your last sync.*can’t guarantee.*unexpected loss/);

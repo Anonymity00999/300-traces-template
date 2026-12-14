@@ -16,6 +16,7 @@ const [serveFile] = server.listeners("request");
 const requests = new Map();
 let offline = false, revision = "current", writes = 0;
 let saved;
+let homepageMode = "normal";
 server.removeListener("request", serveFile);
 server.on("request", async (req, res) => {
   if (offline) return res.destroy();
@@ -44,6 +45,16 @@ server.on("request", async (req, res) => {
   }
   if (path.startsWith("/api/")) {
     return res.writeHead(200, { "Content-Type": "application/json" }).end('{"items":[],"traces":[],"events":[]}');
+  }
+  if (path === "/" && homepageMode !== "normal") {
+    const mode = homepageMode;
+    console.log("Local homepage test", mode);
+    const reply = () => res.writeHead(mode === "denied" ? 403 : 200,
+      { "Content-Type": "text/html" }).end("<title>network " + mode + "</title>");
+    if (mode === "denied") return reply();
+    const timer = setTimeout(reply, mode === "slow" ? 8000 : 2500);
+    res.once("close", () => clearTimeout(timer));
+    return;
   }
   if (path === "/" && revision === "next") {
     return res.writeHead(200, { "Content-Type": "text/html" }).end(index.replace("<head>", "<head><meta name=edition content=network>"));
@@ -128,6 +139,44 @@ try {
   assert.ok([...requests.values()].every(n => n === 1), "Offline setup duplicated a first-view request");
   console.log("Installed public assets:", initial.urls.length, "no repeat transfers");
   await first.close();
+  // Leave the server connected but stall HTML. The complete public edition
+  // should start without waiting for the eight-second network response.
+  homepageMode = "slow";
+  const revisit = await context.newPage();
+  const backup = await revisit.goto(origin + "/", { timeout: 6000, waitUntil: "commit" });
+  assert.ok(backup.fromServiceWorker());
+  assert.equal(backup.headers()["cache-control"], "no-store");
+  await revisit.locator(".archive-shell.is-ready").waitFor({ timeout: 6000 });
+  assert.equal(await revisit.evaluate(() => navigator.onLine), true);
+  console.log("PASS stalled revisit: cached shell in", await revisit.evaluate(() =>
+    Math.round(performance.getEntriesByType("navigation")[0].responseStart)), "ms");
+  homepageMode = "denied";
+  const refused = await revisit.goto(origin + "/");
+  assert.equal(refused.status(), 403, await refused.text().then(html => html.slice(0, 90)));
+  homepageMode = "query";
+  await revisit.goto(origin + "/?edition=example");
+  assert.equal(await revisit.title(), "network query");
+  homepageMode = "partial";
+  const key = initial.urls.find(url => url.includes("/assets/main-"));
+  await revisit.evaluate(async ({ cacheName, key }) => {
+    const cache = await caches.open(cacheName);
+    const response = await cache.match(key);
+    await cache.put("/partial-test-copy", response);
+    await cache.delete(key);
+  }, { cacheName: initial.names[0], key });
+  await revisit.goto(origin + "/");
+  assert.equal(await revisit.title(), "network partial");
+  await revisit.evaluate(async ({ cacheName, key }) => {
+    const cache = await caches.open(cacheName);
+    await cache.put(key, await cache.match("/partial-test-copy"));
+    await cache.delete("/partial-test-copy");
+  }, { cacheName: initial.names[0], key });
+  homepageMode = "refresh";
+  await revisit.reload();
+  assert.equal(await revisit.title(), "network refresh");
+  homepageMode = "normal";
+  await revisit.close();
+  console.log("PASS network refusal, query, partial cache and explicit refresh bypass the deadline");
   offline = true;
   await context.setOffline(true);
   const second = await open();
@@ -161,12 +210,14 @@ try {
     navigator.serviceWorker.controller.postMessage({ image: "/api/private" });
     navigator.serviceWorker.controller.postMessage({ image: "/review" });
   });
-  assert.deepEqual(await inventory(third), initial);
+  assert.deepEqual((await inventory(third)).names, initial.names);
+  assert.deepEqual((await inventory(third)).urls.sort(), initial.urls.sort());
   console.log("PASS offline reopen, bilingual archive, failed and partial writes, reconnection and merged progress");
 
   revision = "broken";
   assert.equal(await update(third), "redundant");
-  assert.deepEqual(await inventory(third), initial);
+  assert.deepEqual((await inventory(third)).names, initial.names);
+  assert.deepEqual((await inventory(third)).urls.sort(), initial.urls.sort());
   revision = "next";
   assert.equal(await update(third), "installed");
   await third.close();

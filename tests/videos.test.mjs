@@ -24,6 +24,14 @@ export const SCRATCH_FILMS: readonly ScratchFilm[] = [
 const id = "BV1xx411c7mD";
 const video = "https://www.bilibili.com/video/" + id;
 
+// macOS on exFAT may pair each file with an AppleDouble metadata file.
+// Ignore only the two known sidecars. Unexpected temporary files still fail.
+function assertOnlySources(data) {
+  const names = ["film-entrance.ts", "scratch-films.ts"];
+  const sidecars = new Set(names.map(name => "._" + name));
+  assert.deepEqual(fs.readdirSync(data).filter(name => !sidecars.has(name)).sort(), names);
+}
+
 // Run a copy in an isolated project, never the working website or its real links.
 function fixture(t) {
   const root = fs.mkdtempSync(join(tmpdir(), "video-fixture-"));
@@ -55,7 +63,7 @@ test("lists all six slots from any directory and previews without writing", t =>
   assert.equal(preview.stdout.split(video).length, 3);
   assert.match(preview.stdout, /→ https:\/\/vimeo\.com\/789\n/);
   assert.deepEqual(read(), [main, extras]);
-  assert.equal(fs.readdirSync(data).length, 2);
+  assertOnlySources(data);
 });
 
 test("changing or clearing a Vimeo source preserves the other film and both Bilibili parts", t => {
@@ -109,7 +117,7 @@ test("updates by ID, normalizes HTTPS addresses, and preserves unrelated bytes",
   const inodes = files.map(file => fs.statSync(file).ino);
   assert.equal(run("--main", video).status, 0);
   assert.deepEqual(files.map(file => fs.statSync(file).ino), inodes, "No-op must not replace files");
-  assert.equal(fs.readdirSync(data).length, 2);
+  assertOnlySources(data);
 });
 
 test("keeps three distinct part numbers when the film and extras share one BV", t => {

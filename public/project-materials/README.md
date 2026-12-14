@@ -1,56 +1,28 @@
-# 300 Traces / 300条痕迹 · Project materials
+# 300 Traces / 300 条痕迹 · Project materials
 
-Release: 2026-09-11
-Status: public-safe materials
+## Source and audio licences
 
-This folder is the shareable project layer. The website keeps this area to one
-download entry; the bundle contains a compact current source snapshot, the
-active public settings and data format, a short reuse guide, and a dated
-manifest. It is designed to recreate the present reading entrance quickly,
-without reconstructing its decisions from old working notes.
+Anyone may download the [public website template on GitHub](https://github.com/Anonymity00999/300-traces-template).
+Choose **Code → Download ZIP** for the current source or select a specific
+commit to reproduce an earlier revision. The site’s **Project materials**
+section links to the repository and the audio licences. Each build generates
+the licence file at `/project-materials/audio-licences.txt` on the published site.
 
-The intended use is practical: download the bundle, open it with GPT, update
-the JSON records and copy, then deploy a new reading entrance without
-rebuilding the interaction model from zero.
+For installation, updates and release checks, follow the
+[maintenance guide](https://github.com/Anonymity00999/300-traces-template/blob/main/MAINTENANCE.md).
+The [materials catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/materials/catalog.json)
+lists the public assets. Third-party works retain their individual rights and
+licence terms.
 
-## Privacy boundary
+## Scope
 
-- The public files do not contain an administrator password, a review key, a
-  reading pass, private review records, private contact details, or original
-  media uploads.
-- The source snapshot is an open archive. Anyone may download it directly.
-- The public release has no browser-based editing workspace. Changes begin in
-  this bundle's data, copy and settings files instead.
-- The package is a dated source snapshot, not a promise that every local
-  development file or private operational backup is public.
+These public-safe materials include the reader, public settings and archive
+records with links to the original posts. Some records have no excerpt.
+Private feedback, reading passes, server credentials and source Word documents
+stay outside the template. Deployers must configure their own private storage
+for synchronisation, submissions and feedback.
 
-## Bundle
+## Project history
 
-`300-traces-replication-kit-2026-09-11.zip` is the single project-materials
-download. It contains:
-
-- `START_HERE.md`: the shortest route from download to a working local site;
-- `GitHub模板发布清单_300条痕迹_2026-09-11.md`: the one-time, public-safe route
-  for turning this package into a GitHub template and adding a real Vercel
-  one-click deployment button;
-- `replication-kit-manifest-2026-09-11.json`: the exact included layers and
-  their replacement points;
-- `300条痕迹_创作与编写思路_阶段总结_2026-09-11.md`: the project's creative
-  path, authoring method and a short evaluation of its current direction;
-- `300条痕迹_完整项目历程_人类阅读版_阶段总结_2026-09-11.md` and
-  `300条痕迹_完整项目历程_AI交接版_阶段总结_2026-09-11.yaml`: the complete
-  project timeline, separated into a readable account and a structured handoff;
-- `300条痕迹_从零到现在_逐步完整历程_2026-09-11.md`: a detailed decision-by-
-  decision record, including trials that were later withdrawn;
-- `03_技术与指令档案_2026-09-11/`: the third project section: a plain-language
-  explanation of how AI implemented the site, a reconstructed user-instruction
-  index, a complete Git task log, a unified timeline/final evaluation, and a
-  structured technical handoff;
-- the current reader, page copy, settings, archive data and public media;
-- the provider-neutral API boundary and the mainland/static build settings;
-- the dated architecture, reuse guide and changelog for context when adapting
-  the project.
-
-The package keeps the reading archive, witness/feedback boundary and instruction
-library structure, but it contains no editing workspace, administrator key,
-review records, anonymous reading passes, contact details or original uploads.
+The [architecture notes](./architecture.md), [visual references](./art-direction-references.md)
+and [changelog](./changelog.md) document earlier stages of the project.

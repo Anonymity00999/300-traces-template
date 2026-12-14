@@ -30,13 +30,40 @@ self.addEventListener("activate", event => {
   })());
 });
 
-async function openReader(request) {
-  // Never mask authentication, redirects or intentional removals. Do not
-  // store a network response to a URL that could include a private query.
+// Only an ordinary revisit to the public, unparameterized home page may
+// time out. An explicit reload still asks for a fresh network response.
+const revisitWaitMs = 1800;
+
+async function completeEdition() {
+  const cache = await caches.open(name);
+  const keys = new Set((await cache.keys()).map(request => request.url));
+  return Object.keys(reader.assets).every(path => keys.has(new URL(path, self.location.origin).href));
+}
+
+async function openReader(request, plainHome) {
+  const useDeadline = plainHome && request.cache === "default" &&
+    !request.headers.has("Authorization");
+  const controller = useDeadline ? new AbortController() : null;
+  const online = controller ? fetch(request, { signal: controller.signal }) : fetch(request);
+  let timer;
   try {
-    const response = await fetch(request);
-    if (response.status < 500) return response;
-  } catch { /* An offline navigation can still read the static edition. */ }
+    const response = useDeadline ? await Promise.race([
+      online,
+      new Promise(resolve => {
+        timer = setTimeout(() => {
+          // If even one module went missing, keep waiting for the real page.
+          // The network can still win while the inventory check is pending.
+          completeEdition().then(complete => resolve(complete ? null : online), () => resolve(online));
+        }, revisitWaitMs);
+      }),
+    ]) : await online;
+    // Forward actual redirects, 4xx and successes. A late response is never
+    // inserted into the offline edition or used to replace the active page.
+    if (response && response.status < 500) return response;
+    // Release the socket before a later navigation requests the same URL.
+    if (!response) controller.abort();
+  } catch { /* Offline: use the public build embedded at installation. */ }
+  finally { clearTimeout(timer); }
   return new Response(reader.html, { headers: {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
@@ -52,7 +79,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate" && url.pathname === "/") {
-    event.respondWith(openReader(req));
+    event.respondWith(openReader(req, !url.search));
   } else if (!url.search && (Object.hasOwn(reader.assets, url.pathname) ||
       (req.destination === "image" && Object.hasOwn(reader.photos, url.pathname)))) {
     // Only bundled, content-addressed files. No APIs, remote sites, audio, video,

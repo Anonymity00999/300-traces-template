@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-13T22:39:48.561432+00:00",
+  "preparedAt": "2026-12-14T01:52:52.438543+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -12,7 +12,7 @@
     "packageManager": "npm",
     "lockfile": "package-lock.json",
     "install": "npm ci",
-    "check": "npm run release:check",
+    "check": "npm run test:release",
     "preview": "npm run start",
     "deploy": "Vercel import using vercel.json",
     "fullTest": "npm run test:release",
@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-13T22:39:48.561432+00:00",
-    "tests": 174,
+    "checkedAt": "2026-12-14T01:52:52.438543+00:00",
+    "tests": 181,
     "browserWidths": [
       320,
       390,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-f206bc81484a",
+    "releaseId": "global-94a86346f20c",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -84,7 +84,7 @@
     "audioCredits": "Sound cards list duration when known. Keep the footer free of credits and publish the generated licence file in project materials. Preserve all original speech and subtitle files.",
     "filmLoading": "Both film players show the loading message in the frame. Preserve custom settings and remove the status on ready, close or failure.",
     "entryAndScrolling": "Default to Chinese on a first visit, retain explicitly selected English, and keep the whole header visible on return from reading. Ended Vimeo playback releases the full-screen dialog. Pause keeps it open.",
-    "readingHistoryRetention": "Cloud history is kept for one year from the last sync. Recommend an early download. No automatic deletion or changes to existing records.",
+    "readingHistoryRetention": "About one year after the last sync. Encourage early export. No automatic deletion.",
     "weekNews": "22 dated events from 16 to 22 March. Superseded entries remain available to their readers on export.",
     "passAndInvitation": "Reading pass reminder opens the five-format selector. The bilingual menu invitation and pinned library entry share the same copy. The reading data and user-created instructions are unchanged.",
     "readerEnglish": "85 reviewed English excerpts, 2 Chinese originals and 207 entries without an excerpt. Both readers use the same stable source IDs.",
@@ -92,11 +92,14 @@
     "imageDelivery": "Keep the original crops and archive links. The browser preloads one matching cover and prepares one approved photograph. Missing derivatives retry the source image.",
     "readerRecovery": "Test API body timeouts, two offline tabs on the same pass, distinct passes, broken images and source fallback without sending any viewer records.",
     "calendarAndRiver": "Seven date palettes and distinct reading links shape the water. No names or counts are sent for this effect.",
-    "offline": "Test offline restart in two languages, failed updates, retries and merged progress. Only the static reader and bounded, previously loaded photographs may be retained.",
+    "offline": "On a normal repeat visit to the public root, check for a complete installed reader after 1.8 seconds without headers. Keep explicit reloads, parameterized visits and known refusal responses on the network path.",
     "delivery": "Revalidate the worker and reuse content-hashed scripts, CSS and responsive images. Constrained connections defer the photo until the gallery approaches.",
     "recoveryDrill": "Authenticated archive and isolated restore tested with synthetic data. Production backups are private operator actions.",
     "releaseChecks": "npm run test:release runs the performance budget, visual reference, keyboard and accessibility journeys, offline tests and restore drill.",
-    "opening": "Clock rendered with HTML, early responsive image, 1920 and 2880 desktop sources, independent routes. Cover measured after decoding and removal of the overlay. No raw visitor tracking."
+    "opening": "Clock rendered with HTML, early responsive image, 1920 and 2880 desktop sources, independent routes. Cover measured after decoding and removal of the overlay. No raw visitor tracking.",
+    "measurementVersion": 2,
+    "reviewedPublicAssets": 224,
+    "releaseReview": "docs/release-review.md"
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }
