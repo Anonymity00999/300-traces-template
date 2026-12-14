@@ -5,6 +5,11 @@ import { defaultPageCopy } from "./page-copy";
 import { AccessibilityControls } from "./accessibility";
 import { initialReaderLocale } from "./reader-labels";
 import { LOCALE_KEY, localRead, localWrite } from "./reader-storage";
+import { ReceiptMark } from "./receipt";
+
+const STEPS = ["ready", "started", "done"] as const;
+type Step = (typeof STEPS)[number];
+type Notice = { id: string; action: "added" | "removed" | "updated" | "completed"; saved: boolean };
 
 type InstructionEntry = {
   id: string;
@@ -12,6 +17,7 @@ type InstructionEntry = {
   instructionEn?: string;
   createdAt: string;
   fixed?: boolean;
+  step?: Step;
 };
 
 const STORAGE_KEY = "300-traces-instruction-library-v1";
@@ -34,8 +40,16 @@ const copy = {
     add: "加入指令库",
     remove: "移除",
     empty: "这里还没有指令。",
-    saved: "已经保存到这台设备。",
-    session: "已保留在本次页面。",
+    added: "已加入指令库，保存在此浏览器。",
+    removed: "已从指令库移除。",
+    updated: "进度已保存在此浏览器。",
+    completed: "完成了！进度已保存在此浏览器。",
+    session: "未能保存。更改仅在本次页面有效。",
+    view: "查看指令",
+    progress: "指令进度",
+    ready: "未开始",
+    started: "进行中",
+    done: "已完成",
     back: "回到阅读档案",
     toggle: "EN",
     fixed: "固定指令",
@@ -49,13 +63,27 @@ const copy = {
     add: "Add to library",
     remove: "Remove",
     empty: "No instructions yet.",
-    saved: "Saved on this device.",
-    session: "Changes will be lost if you leave or reload this page.",
+    added: "Added to your library in this browser.",
+    removed: "Removed from your library.",
+    updated: "Progress saved in this browser.",
+    completed: "Done! Progress saved in this browser.",
+    session: "Couldn’t save your changes. They’ll be lost when you leave or reload this page.",
+    view: "View instruction",
+    progress: "Progress",
+    ready: "Not started",
+    started: "In progress",
+    done: "Done",
     back: "Back to the archive",
     toggle: "中文",
     fixed: "Pinned instruction",
   },
 } as const;
+
+// Save only the progress of the pinned invitation. Its wording always comes from the site.
+const pinnedKey = (id: string) => `${STORAGE_KEY}:progress:${id}`;
+function validStep(value: unknown): Step {
+  return STEPS.find((step) => step === value) ?? "ready";
+}
 
 function validEntries(): InstructionEntry[] {
   try {
@@ -67,7 +95,8 @@ function validEntries(): InstructionEntry[] {
               typeof item.id === "string" &&
               typeof item.instruction === "string" &&
               typeof item.createdAt === "string" &&
-              !item.fixed,
+              !item.fixed &&
+              !SEED_ENTRIES.some((entry) => entry.id === item.id),
           ),
         )
       : [];
@@ -80,10 +109,17 @@ function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function saveEntries(entries: InstructionEntry[]) {
+function readLibrary() {
+  return [
+    ...SEED_ENTRIES.map((entry) => ({ ...entry, step: validStep(localRead(pinnedKey(entry.id))) })),
+    ...validEntries(),
+  ];
+}
+
+function saveEntries(entries: InstructionEntry[], pinned?: InstructionEntry) {
   try {
-    // The current invitation comes from the site, not the reader’s saved notes.
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter((entry) => !entry.fixed)));
+    if (pinned) window.localStorage.setItem(pinnedKey(pinned.id), validStep(pinned.step));
+    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.filter((entry) => !entry.fixed)));
     return true;
   } catch {
     return false;
@@ -92,9 +128,9 @@ function saveEntries(entries: InstructionEntry[]) {
 
 export function InstructionLibrary() {
   const [locale, setLocale] = useState(() => initialReaderLocale(localRead(LOCALE_KEY)));
-  const [entries, setEntries] = useState<InstructionEntry[]>([]);
+  const [entries, setEntries] = useState<InstructionEntry[]>(readLibrary);
   const [instruction, setInstruction] = useState("");
-  const [saveStatus, setSaveStatus] = useState<"saved" | "session" | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const contributeRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const text = copy[locale];
@@ -104,18 +140,46 @@ export function InstructionLibrary() {
   }, [locale, text.title]);
 
   useEffect(() => {
-    const stored = validEntries();
-    setEntries([...SEED_ENTRIES, ...stored]);
+    function refresh(event: StorageEvent) {
+      if (event.key === STORAGE_KEY) {
+        const notes = validEntries();
+        setEntries((current) => [...current.filter((item) => item.fixed), ...notes]);
+        setNotice(null);
+      } else if (SEED_ENTRIES.some((entry) => event.key === pinnedKey(entry.id))) {
+        setEntries((current) =>
+          current.map((item) =>
+            item.fixed && event.key === pinnedKey(item.id)
+              ? { ...item, step: validStep(event.newValue) }
+              : item,
+          ),
+        );
+        setNotice(null);
+      }
+    }
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
   }, []);
 
   function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = instruction.trim();
     if (!value) return;
-    const next = [...entries, { id: newId(), instruction: value, createdAt: new Date().toISOString() }];
+    const id = newId();
+    const next = [...entries, { id, instruction: value, createdAt: new Date().toISOString() }];
     setEntries(next);
-    setSaveStatus(saveEntries(next) ? "saved" : "session");
+    setNotice({ id, action: "added", saved: saveEntries(next) });
     setInstruction("");
+  }
+
+  function changeStep(entry: InstructionEntry, step: Step) {
+    const changed = { ...entry, step };
+    const next = entries.map((item) => (item.id === entry.id ? changed : item));
+    setEntries(next);
+    setNotice({
+      id: entry.id,
+      action: step === "done" ? "completed" : "updated",
+      saved: saveEntries(next, entry.fixed ? changed : undefined),
+    });
   }
 
   function remove(id: string) {
@@ -123,7 +187,7 @@ export function InstructionLibrary() {
     const index = entries.filter((entry) => !entry.fixed).findIndex((entry) => entry.id === id);
     const next = entries.filter((entry) => entry.id !== id);
     setEntries(next);
-    setSaveStatus(saveEntries(next) ? "saved" : "session");
+    setNotice({ id, action: "removed", saved: saveEntries(next) });
     requestAnimationFrame(() => {
       const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
         ".instruction-card-actions button",
@@ -136,6 +200,19 @@ export function InstructionLibrary() {
     const next = locale === "zh" ? "en" : "zh";
     setLocale(next);
     localWrite(LOCALE_KEY, next);
+  }
+
+  function feedback(visible: boolean) {
+    return (
+      <div role="status" aria-atomic="true">
+        {visible && notice && (
+          <span className="instruction-library-feedback" data-saved={notice.saved}>
+            {notice.saved && <ReceiptMark key={notice.id + notice.action} />}
+            {notice.saved ? text[notice.action] : text.session}
+          </span>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -174,7 +251,7 @@ export function InstructionLibrary() {
               value={instruction}
               onChange={(event) => {
                 setInstruction(event.target.value);
-                setSaveStatus(null);
+                setNotice(null);
               }}
               placeholder={text.instructionPlaceholder}
             />
@@ -183,20 +260,34 @@ export function InstructionLibrary() {
             <button className="open-button" type="submit">
               {text.add}
             </button>
-            {saveStatus && (
-              <span className="instruction-library-feedback" role="status" aria-live="polite">
-                {saveStatus === "saved" ? text.saved : text.session}
-              </span>
+            {feedback(notice?.action === "added")}
+            {notice?.action === "added" && (
+              <button
+                type="button"
+                className="instruction-view"
+                onClick={() => {
+                  const card = document.getElementById("instruction-" + notice.id);
+                  card?.focus({ preventScroll: true });
+                  card?.scrollIntoView({ block: "nearest" });
+                }}
+              >
+                {text.view} <span aria-hidden="true">↓</span>
+              </button>
             )}
           </div>
         </form>
       </details>
-      <section ref={listRef} className="instruction-library-list" aria-live="polite">
+      {feedback(notice?.action === "removed")}
+      <section ref={listRef} className="instruction-library-list">
         {entries.length ? (
           entries.map((entry) => (
             <article
               className={entry.fixed ? "instruction-card is-fixed" : "instruction-card"}
               key={entry.id}
+              id={"instruction-" + entry.id}
+              tabIndex={-1}
+              aria-labelledby={"instruction-text-" + entry.id}
+              data-step={validStep(entry.step)}
             >
               <div className="instruction-card-meta">
                 <span>
@@ -205,18 +296,42 @@ export function InstructionLibrary() {
                     : new Date(entry.createdAt).toLocaleString(locale === "zh" ? "zh-CN" : "en-AU")}
                 </span>
               </div>
-              <p>{locale === "en" ? entry.instructionEn || entry.instruction : entry.instruction}</p>
-              {!entry.fixed && (
-                <div className="instruction-card-actions">
-                  <button
-                    type="button"
-                    aria-label={`${text.remove}: ${entry.instruction.slice(0, 160)}`}
-                    onClick={() => remove(entry.id)}
-                  >
-                    {text.remove}
-                  </button>
+              <p id={"instruction-text-" + entry.id}>
+                {locale === "en" ? entry.instructionEn || entry.instruction : entry.instruction}
+              </p>
+              <div className="instruction-card-footer">
+                <div
+                  role="radiogroup"
+                  aria-label={text.progress}
+                  aria-describedby={"instruction-text-" + entry.id}
+                  className="instruction-steps"
+                >
+                  {STEPS.map((step) => (
+                    <label key={step}>
+                      <input
+                        type="radio"
+                        name={"instruction-progress-" + entry.id}
+                        value={step}
+                        checked={validStep(entry.step) === step}
+                        onChange={() => changeStep(entry, step)}
+                      />
+                      <span>{text[step]}</span>
+                    </label>
+                  ))}
                 </div>
-              )}
+                {!entry.fixed && (
+                  <div className="instruction-card-actions">
+                    <button
+                      type="button"
+                      aria-label={`${text.remove}: ${entry.instruction.slice(0, 160)}`}
+                      onClick={() => remove(entry.id)}
+                    >
+                      {text.remove}
+                    </button>
+                  </div>
+                )}
+              </div>
+              {feedback(notice?.id === entry.id && notice.action !== "added")}
             </article>
           ))
         ) : (

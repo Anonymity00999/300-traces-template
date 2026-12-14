@@ -198,7 +198,7 @@ test("the archive core is static before the first encounter", async () => {
   const index = await source("index.html");
   const mainlandIndex = await source("mainland.html");
   const page = (
-    await Promise.all([source("app/trace-archive.tsx"), source("app/use-feedback.tsx")])
+    await Promise.all([source("app/trace-archive.tsx"), source("app/use-feedback.tsx"), source("app/feedback-keys.ts")])
   ).join("\n");
   const traces = await source("app/data/traces.ts");
   const bridge = await source("app/cloudbase-bridge.ts");

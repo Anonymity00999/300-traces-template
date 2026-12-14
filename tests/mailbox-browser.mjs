@@ -126,6 +126,14 @@ try {
     await reader.evaluate(() => JSON.stringify(localStorage)),
     /visitor@example|海浪声让我/,
   );
+  const panel = reader.locator(".letter-progress");
+  await panel.locator("summary").first().click();
+  await panel.locator(".letter-key summary").click();
+  const lookup = await panel.locator("code").innerText();
+  assert.match(lookup, /^[a-f0-9]{32}$/);
+  await panel.locator(".letter-check").click();
+  await panel.locator('[data-state="received"]').waitFor();
+  await assertFits(reader);
   await reader.keyboard.press("Escape");
   assert.equal(entries("progress/").length, 0, "A feedback-only visit does not create a reading pass");
 
@@ -153,6 +161,34 @@ try {
   await manager.reload();
   await unlock(key);
   await manager.locator('.inbox-item[data-state="handled"]').waitFor();
+  await menu(other, "Feedback");
+  const remote = other.locator(".letter-progress");
+  await remote.locator("summary").click();
+  await remote.locator("input").fill(lookup);
+  await remote.locator(".letter-check").click();
+  await remote.locator('[data-state="handled"]').waitFor();
+  assert.ok(!(await remote.innerText()).includes(msg));
+  assert.ok(!(await other.evaluate(() => JSON.stringify(localStorage))).includes(lookup));
+  const update = "We went to the cinema together.";
+  await remote.locator("textarea").fill(update);
+  interrupt = true;
+  await remote.locator('button[type="submit"]').click();
+  await remote.locator('[role="alert"]').waitFor();
+  assert.equal(await remote.locator("textarea").inputValue(), update);
+  interrupt = false;
+  await remote.locator('button[type="submit"]').click();
+  await remote.locator('[data-state="received"]').waitFor();
+  assert.equal(await remote.locator("textarea").inputValue(), "");
+  assert.ok(await remote.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await assertFits(other);
+  await capture(other, "followup");
+  await other.keyboard.press("Escape");
+  await manager.reload();
+  await unlock(key);
+  await manager.locator('.inbox-item[data-state="received"]').waitFor();
+  assert.deepEqual(await item.locator(".inbox-message").allTextContents(), [msg, update]);
+  await manager.locator(".inbox-search input").fill(update);
+  assert.equal(await item.count(), 1);
   await manager.locator(".review-lock").click();
   assert.equal(await manager.locator("#review-key").inputValue(), "");
   assert.ok(!(await manager.locator("body").textContent()).includes(msg));
@@ -188,6 +224,14 @@ try {
   await other.locator("#contribution-url").fill("https://example.org/week");
   await other.locator(".contribution-dialog [type=submit]").click();
   await other.locator(".contribution-receipt bdi").waitFor();
+  const contributionCode = await other.locator(".contribution-receipt bdi").first().innerText();
+  await other.keyboard.press("Escape");
+  await menu(reader, "投稿");
+  await reader.locator(".contribution-progress summary").click();
+  await reader.locator('.contribution-progress [data-state="pending"]').waitFor();
+  assert.equal(await reader.locator(".contribution-progress bdi").innerText(), contributionCode);
+  await assertFits(reader);
+  await capture(reader, "contribution-progress");
   assert.deepEqual(errors, []);
   console.log(
     "PASS: private receipt, replay after lost response, authenticated inbox, lock, reading pass, contribution",

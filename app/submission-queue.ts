@@ -41,8 +41,8 @@ async function queueTransaction<T>(mode: IDBTransactionMode, run: (store: IDBObj
   }
 }
 
-export async function queueSubmission(path: string, body: SubmissionBody): Promise<QueuedSubmission> {
-  const record: QueuedSubmission = { id: newRecordId(), path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
+export async function queueSubmission(path: string, body: SubmissionBody, id = newRecordId()): Promise<QueuedSubmission> {
+  const record: QueuedSubmission = { id, path, body, createdAt: new Date().toISOString(), attempts: 0, status: "queued" };
   await updateSubmission(record);
   return record;
 }

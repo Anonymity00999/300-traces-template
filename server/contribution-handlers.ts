@@ -14,7 +14,8 @@ function limited(req: any, input: Record<string, unknown>) {
   for (const [key, value] of buckets) if (now - value.start > window) buckets.delete(key);
   const ip = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0];
   const pass = typeof input.participantKey === "string" && /^[A-Za-z0-9_-]{16,80}$/.test(input.participantKey) ? input.participantKey : ip;
-  for (const [value, maximum] of [[`pass:${pass}`, 6], [`network:${ip}`, 120]] as const) {
+  const receiving = input.action === "receipts";
+  for (const [value, maximum] of [[`${receiving ? "receipts" : "pass"}:${pass}`, receiving ? 12 : 6], [`network:${ip}`, 120]] as const) {
     const key = createHash("sha256").update(value).digest("hex"), bucket = buckets.get(key) || { start: now, count: 0 };
     if (bucket.count >= maximum || buckets.size > 10_000) return true;
     bucket.count++;buckets.set(key, bucket);
@@ -40,11 +41,20 @@ export async function contributionHandler(req: any, res: any) {
     if (JSON.stringify(input).length > 8000) return sendJson(res, 413, { ok: false, code: "invalid_fields" });
     if (input.website) return sendJson(res, 400, { ok: false, code: "unavailable" });
     if (limited(req, input)) { res.setHeader("retry-after", "600"); return sendJson(res, 429, { ok: false, code: "rate_limited" }); }
+    if (input.action === "receipts") {
+      res.setHeader("cache-control", "private, no-store");
+      if (typeof input.participantKey !== "string" || !validArchiveKey(input.participantKey))
+        return sendJson(res, 400, { ok: false, code: "invalid_pass" });
+      const items = await service.receipts(input.participantKey, input.localIds);
+      return sendJson(res, 200, { ok: true, items });
+    }
     const result = await service.submit(submissionId(req, input), input);
     // A contributor may have no opened articles yet. A retry of the same
     // submission also repairs a pass registration interrupted after storage.
     if (typeof input.participantKey === "string" && validArchiveKey(input.participantKey)) {
+      // Do not publish a lookup entry before the reading pass can be restored.
       await progress.save(input.participantKey, { ensurePass: true });
+      await service.rememberReceipt(input.participantKey, result);
     }
     return sendJson(res, result.duplicate ? 200 : 201, { ok: true, ...result });
   } catch (error) { return errorResponse(res, error); }

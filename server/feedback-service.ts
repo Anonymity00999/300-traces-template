@@ -13,6 +13,9 @@ export type Feedback = {
   createdAt: string;
   status: Status;
   revision?: number;
+  updatedAt?: string;
+  trackable?: boolean;
+  updates?: { id: string; createdAt: string; message: string }[];
 };
 
 const PREFIX = "feedback/";
@@ -37,6 +40,8 @@ function inboxItem(record: Feedback) {
     createdAt,
     status: isStatus(status) ? status : "received",
     revision: revision ?? 1,
+    updatedAt: record.updatedAt ?? createdAt,
+    updates: record.updates?.map(({ createdAt, message }) => ({ createdAt, message })),
   };
 }
 
@@ -60,7 +65,7 @@ async function loadPage(cursor: string | undefined) {
     );
     for (const item of batch) if (item) items.push(item);
   }
-  items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return { items, cursor: page.hasMore ? page.cursor : null };
 }
 
@@ -92,7 +97,7 @@ export async function feedbackInbox(req: any, res: any) {
       return sendJson(res, 409, { ok: false, code: "review_conflict" });
     if (current.status === status) return sendJson(res, 200, { ok: true, item: current });
     if (!entry.etag) throw new Error("missing_feedback_version");
-    const next = { ...entry.value, status, revision: current.revision + 1 };
+    const next = { ...entry.value, status, updatedAt: new Date().toISOString(), revision: current.revision + 1 };
     if (!(await contributionStore.replace(path, next, entry.etag)))
       return sendJson(res, 409, { ok: false, code: "review_conflict" });
     return sendJson(res, 200, { ok: true, item: inboxItem(next) });

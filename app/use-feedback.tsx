@@ -1,3 +1,5 @@
+import { queueLetter, isLetterKey, rememberLetter, type LetterKey } from "./feedback-keys";
+import { LetterProgress } from "./letter-progress";
 import { receiptCode } from "./record-id";
 import { ReceiptDetails, ReceiptMark, lastDelivery, saveDelivery, type Delivery } from "./receipt";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
@@ -7,7 +9,6 @@ import type { CopyLocale, PageCopy } from "./page-copy";
 import type { TimeGesture } from "./reader-clock";
 import {
   flushQueuedSubmissions,
-  queueSubmission,
   removeQueuedSubmission,
   retryableResponse,
   withSubmissionId,
@@ -47,16 +48,25 @@ async function sendRecord(record: QueuedSubmission) {
   ) {
     throw new Error("Feedback receipt missing");
   }
-  return { response, receivedAt: data.createdAt as string };
+  const letter =
+    data.trackable === true && isLetterKey(record.body.receiptKey)
+      ? { key: record.body.receiptKey, code: receiptCode(record.id), receivedAt: data.createdAt as string }
+      : undefined;
+  return { response, receivedAt: data.createdAt as string, letter };
 }
 
 function useDelivery() {
   const [latest, setLatest] = useState(lastDelivery);
+  const [recentKey, setRecentKey] = useState<LetterKey>();
   const retrying = useRef(false);
   const posting = useRef(false);
 
   const recordDelivery = useCallback(
-    (record: QueuedSubmission, state: Delivery["state"], receivedAt?: string) => {
+    (record: QueuedSubmission, state: Delivery["state"], receivedAt?: string, letter?: LetterKey) => {
+      if (letter) {
+        rememberLetter(letter);
+        setRecentKey(letter);
+      }
       const result = { code: receiptCode(record.id), queuedAt: record.createdAt, state, receivedAt };
       setLatest(saveDelivery(result));
       return result;
@@ -68,11 +78,16 @@ function useDelivery() {
   async function deliver(body: SubmissionBody) {
     posting.current = true;
     try {
-      const record = await queueSubmission(feedbackPath, body).catch(() => null);
+      const record = await queueLetter(feedbackPath, body).catch(() => null);
       if (!record) return null;
       const reply = await sendRecord(record).catch(() => null);
       if (!reply || retryableResponse(reply.response)) return recordDelivery(record, "queued");
-      const result = recordDelivery(record, reply.receivedAt ? "sent" : "failed", reply.receivedAt);
+      const result = recordDelivery(
+        record,
+        reply.receivedAt ? "sent" : "failed",
+        reply.receivedAt,
+        reply.letter,
+      );
       // Cleanup can safely retry with the same ID if the transaction was interrupted.
       await removeQueuedSubmission(record.id).catch(() => undefined);
       return result;
@@ -87,9 +102,9 @@ function useDelivery() {
       retrying.current = true;
       try {
         await flushQueuedSubmissions(async (record) => {
-          const { response, receivedAt } = await sendRecord(record);
+          const { response, receivedAt, letter } = await sendRecord(record);
           if (record.path === feedbackPath && !retryableResponse(response)) {
-            recordDelivery(record, receivedAt ? "sent" : "failed", receivedAt);
+            recordDelivery(record, receivedAt ? "sent" : "failed", receivedAt, letter);
           }
           return response;
         });
@@ -112,7 +127,7 @@ function useDelivery() {
       window.clearInterval(timer);
     };
   }, [recordDelivery]);
-  return { latest, deliver };
+  return { latest, deliver, recentKey };
 }
 
 function FeedbackRating({
@@ -311,6 +326,9 @@ function FeedbackDialog({
               <button ref={receiptButton} className="read-button" type="button" onClick={onClose}>
                 {zh ? "回到档案" : "Return to the archive"}
               </button>
+              {state === "sent" && delivery.recentKey && current?.code === delivery.recentKey.code && (
+                <LetterProgress locale={locale} justSent={delivery.recentKey} />
+              )}
             </div>
           </div>
         ) : (
@@ -320,7 +338,11 @@ function FeedbackDialog({
               <div className="delivery-history" role="status">
                 {latest.state === "sent" && latest.receivedAt ? (
                   <>
-                    <span>{zh ? "✓ 本机上次反馈已收到" : "✓ We received the last message you sent from this device."}</span>
+                    <span>
+                      {zh
+                        ? "✓ 本机上次反馈已收到"
+                        : "✓ We received the last message you sent from this device."}
+                    </span>
                     <ReceiptDetails code={latest.code} receivedAt={latest.receivedAt} locale={locale} />
                   </>
                 ) : latest.state === "queued" ? (
@@ -332,6 +354,7 @@ function FeedbackDialog({
                 )}
               </div>
             )}
+            {latest && <LetterProgress locale={locale} />}
             <form className="reference-form contribution-form" onSubmit={submit} aria-busy={sending}>
               {t.submitIntro && <p>{t.submitIntro}</p>}
               <FeedbackRating rating={rating} label={t.feedbackRating} locale={locale} onChange={setRating} />
@@ -350,6 +373,7 @@ function FeedbackDialog({
                 {sending ? t.sending : t.send}
               </button>
             </form>
+            {!latest && <LetterProgress locale={locale} />}
           </>
         )}
       </section>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { CONTRIBUTION_DATES, contributionInput, ContributionError, type ContributionInput, type PublicContribution } from "../app/contribution-logic.js";
 
 export type StoredContribution = ContributionInput & { schema: 1; recordKind: "event"; id: string; revision: number; status: "pending" | "approved" | "not-used"; createdAt: string; updatedAt: string; lastActionId?: string; titleEn?: string; excerptEn?: string };
@@ -10,11 +11,35 @@ export type ContributionStore = {
   list<T>(prefix: string): Promise<T[]>;
 };
 const PREFIX = "contributions/v1/records/", INDEX = "contributions/v1/public.json";
+type RecentSubmission = { id: string; createdAt: string };
+const MAX_RECENT = 5;
+function receiptPath(key: string) {
+  if (typeof key !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) throw new ContributionError(400, "invalid_pass");
+  return `contributions/v1/receipts/${createHash("sha256").update(key).digest("hex")}.json`;
+}
+function newestFirst(a: RecentSubmission, b: RecentSubmission) {
+  return b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+}
 function recordPath(id: string) { if (!/^[a-f0-9-]{20,80}$/i.test(id)) throw new ContributionError(400, "invalid_id"); return `${PREFIX}${id}.json`; }
 export function publicContribution(record: StoredContribution): PublicContribution {
   return { id: record.id, revision: record.revision, date: record.date, url: record.url, title: record.title, excerpt: record.excerpt, name: record.name, createdAt: record.createdAt, ...(record.titleEn ? { titleEn: record.titleEn } : {}), ...(record.excerptEn ? { excerptEn: record.excerptEn } : {}) };
 }
+function reviewConfirmed(record: StoredContribution, published?: PublicationIndex) {
+  if (record.status === "pending") return true;
+  const entry = published?.entries?.[record.id];
+  return Boolean(published?.schema === 1 && entry && entry.revision === record.revision &&
+    (record.status === "approved" ? JSON.stringify(entry.item) === JSON.stringify(publicContribution(record))
+      : record.status === "not-used" && entry.item === null));
+}
 export function createContributionService(store: ContributionStore, now = () => new Date().toISOString()) {
+  async function recent(key: string) {
+    const found = await store.read<RecentSubmission[]>(receiptPath(key));
+    if (found && (!found.etag || !Array.isArray(found.value) || found.value.length > MAX_RECENT ||
+      !found.value.every(item => typeof item?.id === "string" && /^[a-f0-9-]{20,80}$/i.test(item.id) &&
+        typeof item.createdAt === "string" && Number.isFinite(Date.parse(item.createdAt)))))
+      throw new ContributionError(503, "unavailable");
+    return found;
+  }
   async function index() {
     let found = await store.read<PublicationIndex>(INDEX);
     if (!found) { await store.create(INDEX, { schema: 1, entries: {} }); found = await store.read<PublicationIndex>(INDEX); }
@@ -38,6 +63,43 @@ export function createContributionService(store: ContributionStore, now = () => 
     return { confirmed: true, publicPath: record.status === "approved" ? `/?day=${record.date}&publication=${record.id}-${record.revision}#week-contributions` : null };
   }
   return {
+    // This private index is a bounded set of pointers, never the source of a review decision.
+    async rememberReceipt(key: string, { id, createdAt }: RecentSubmission) {
+      const path = receiptPath(key);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const current = await recent(key);
+        const old = current?.value ?? [];
+        if (old.some(item => item.id === id)) return;
+        const next = [...old, { id, createdAt }].sort(newestFirst).slice(0, MAX_RECENT);
+        if (!next.some(item => item.id === id)) return;
+        if (current ? await store.replace(path, next, current.etag) : await store.create(path, next)) return;
+      }
+      throw new ContributionError(503, "unavailable");
+    },
+    async receipts(key: string, localIds: unknown = []) {
+      // Older browsers already remember full submission IDs. A hint is never proof of ownership.
+      if (!Array.isArray(localIds) || localIds.length > MAX_RECENT ||
+          localIds.some(id => typeof id !== "string" || !/^[a-f0-9-]{20,80}$/i.test(id)))
+        throw new ContributionError(400, "invalid_id");
+      const saved = (await recent(key))?.value ?? [];
+      const ids = new Set([...saved.map(item => item.id), ...localIds]);
+      const matches = await Promise.all([...ids].map(async id => {
+        const record = (await store.read<StoredContribution>(recordPath(id)))?.value;
+        if (record?.participantKey !== key || record.id !== id || record.recordKind !== "event") {
+          if (saved.some(item => item.id === id)) throw new ContributionError(503, "unavailable");
+          return null;
+        }
+        return record;
+      }));
+      const records = matches.filter((item): item is StoredContribution => item !== null).sort(newestFirst).slice(0, MAX_RECENT);
+      const published = records.some(record => record.status !== "pending")
+        ? (await store.read<PublicationIndex>(INDEX))?.value : undefined;
+      return records.map(record => ({
+        id: record.id, createdAt: record.createdAt, date: record.date,
+        status: reviewConfirmed(record, published) ? record.status : "unconfirmed",
+        revision: record.revision,
+      }));
+    },
     async submit(id: string, input: Record<string, unknown>) {
       const path = recordPath(id), fields = contributionInput(input);
       const createdAt = now();
@@ -59,8 +121,7 @@ export function createContributionService(store: ContributionStore, now = () => 
     async reviewList() {
       const [records, published] = await Promise.all([store.list<StoredContribution>(PREFIX), store.read<PublicationIndex>(INDEX)]);
       return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(record => {
-        const entry = published?.value.entries?.[record.id];
-        const confirmed = record.status === "pending" || Boolean(entry && entry.revision === record.revision && (record.status === "approved" ? entry.item && JSON.stringify(entry.item) === JSON.stringify(publicContribution(record)) : !entry.item));
+        const confirmed = reviewConfirmed(record, published?.value);
         return { ...publicContribution(record), status: record.status, confirmed };
       });
     },
@@ -74,7 +135,7 @@ export function createContributionService(store: ContributionStore, now = () => 
       let record = current.value;
       if (record.lastActionId !== actionId) {
         if (record.revision !== input.expectedRevision) throw new ContributionError(409, "review_conflict");
-        const fields = action === "approve" ? contributionInput({ ...record, ...input }) : record;
+        const fields = action === "approve" ? contributionInput({ ...record, ...input, participantKey: record.participantKey }) : record;
         const titleEn = typeof input.titleEn === "string" ? input.titleEn.trim() : record.titleEn;
         const excerptEn = typeof input.excerptEn === "string" ? input.excerptEn.trim() : record.excerptEn;
         if ((titleEn?.length || 0) > 160 || (excerptEn?.length || 0) > 500 || !CONTRIBUTION_DATES.includes(fields.date)) throw new ContributionError(400, "invalid_fields");

@@ -54,6 +54,55 @@
   flex-basis: 100%;
   color: #294b52;
 }
+.contribution-receipt p strong {
+  display: block;
+  margin-bottom: .45rem;
+  font-size: 1.1em;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.contribution-progress {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: #345955;
+  font: .9rem/1.6 var(--archive-font-ui);
+  overflow-wrap: anywhere;
+}
+.contribution-progress summary,
+.contribution-progress .quiet-link,
+.contribution-progress a {
+  padding-block: .66rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: #245552;
+  font-size: inherit;
+}
+.contribution-progress summary {
+  margin-top: .6rem;
+}
+.contribution-progress[open] {
+  border-bottom: 1px solid var(--line);
+}
+.contribution-progress ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.contribution-progress li {
+  border-top: 1px solid var(--line);
+  padding: .9rem 0;
+}
+.contribution-progress [data-state="approved"] {
+  color: #1d5d4e;
+}
+.contribution-progress a {
+  display: inline-block;
+  margin-inline-start: 1em;
+  text-underline-offset: .2em;
+}
+.contribution-progress .delivery-details {
+  margin-bottom: 0;
+}
 .week-contributions {
   margin-top: 3rem;
   padding-top: 1.5rem;

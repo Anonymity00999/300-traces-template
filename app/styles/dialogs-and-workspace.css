@@ -576,3 +576,54 @@
   from { stroke-dashoffset: 32; }
   to { stroke-dashoffset: 0; }
 }
+
+.letter-progress {
+  margin-block: 16px 4px;
+  font: 14px/1.6 var(--archive-font-ui);
+  color: #27534f;
+  overflow-wrap: anywhere;
+}
+.letter-progress summary, .letter-progress button:not(.read-button) {
+  min-height: 42px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.letter-progress summary { font-weight: 600; }
+.letter-progress fieldset {
+  min-inline-size: 0;
+  border: 0;
+  border-inline-start: 2px solid #77948c;
+  padding: 2px 0 2px 14px;
+  margin: 0;
+}
+.letter-progress button:not(.read-button) {
+  padding-inline: 0;
+  margin-inline-end: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.letter-progress label, .letter-progress code, .letter-progress time { display: block; }
+.letter-progress code { margin-top: 6px; user-select: all; }
+.letter-progress :is(textarea, select, input) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  background: #ffffff8c;
+  color: #233d3c;
+  border: 1px solid #778987;
+  border-radius: 5px;
+  padding: 7px;
+  font-size: 16px;
+}
+.letter-progress .letter-state { display: block; margin-block: 8px; font-weight: 600; }
+.letter-progress time { font-weight: 400; font-variant-numeric: tabular-nums; }
+.letter-progress [role="alert"] { color: #87361e; display: block; }
+.letter-progress form { margin-top: 12px; }
+.letter-progress .read-button { margin-top: 10px; }

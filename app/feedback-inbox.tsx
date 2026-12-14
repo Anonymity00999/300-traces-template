@@ -12,6 +12,8 @@ type Letter = {
   createdAt: string;
   status: Status;
   revision: number;
+  updatedAt?: string;
+  updates?: { createdAt: string; message: string }[];
 };
 export type InboxPage = { items: Letter[]; cursor?: string | null };
 const endpoint = "/api/admin?feedback=1";
@@ -36,7 +38,9 @@ function combine(previous: Letter[], incoming: Letter[]) {
   for (const item of incoming) {
     if ((byId.get(item.id)?.revision ?? -1) <= item.revision) byId.set(item.id, item);
   }
-  return Array.from(byId.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return Array.from(byId.values()).sort((a, b) =>
+    (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt),
+  );
 }
 
 type InboxProps = {
@@ -66,7 +70,12 @@ export function FeedbackInbox({ reviewKey, zh, firstPage, onExpired }: InboxProp
     : { received: "Mark as unread", read: "Mark as read", handled: "Mark as handled" };
   const term = query.trim().toLowerCase();
   const matches = items.filter((item) =>
-    [receiptCode(item.id), item.message, item.contact].some((value) => value?.toLowerCase().includes(term)),
+    [
+      receiptCode(item.id),
+      item.message,
+      item.contact,
+      ...(item.updates ?? []).map((update) => update.message),
+    ].some((value) => value?.toLowerCase().includes(term)),
   );
   const filtered = matches.filter((item) => filter === "all" || item.status === filter);
 
@@ -217,6 +226,21 @@ export function FeedbackInbox({ reviewKey, zh, firstPage, onExpired }: InboxProp
               {item.message}
             </p>
           )}
+          {item.updates?.map((update, index) => (
+            <section key={index} className="inbox-update">
+              <p className="inbox-meta">
+                <strong>
+                  {zh ? "补充进度" : "Follow-up"} · {index + 1}
+                </strong>
+                <time dateTime={update.createdAt}>
+                  {new Date(update.createdAt).toLocaleString(zh ? "zh-CN" : "en-AU")}
+                </time>
+              </p>
+              <p className="inbox-message" dir="auto">
+                {update.message}
+              </p>
+            </section>
+          ))}
           {item.contact && (
             <details>
               <summary>{zh ? "联系方式" : "Contact details"}</summary>

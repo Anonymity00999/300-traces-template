@@ -73,7 +73,10 @@ test("failed or invalid submissions return no receipt and persist no letter", as
 test("only administrators can view or edit letters, and listing is paginated", async () => {
   for (let i = 0; i < 41; i++) await deliver(crypto.randomUUID());
   assert.equal((await inbox(undefined, {})).code, 401);
-  assert.equal((await update({ status: "handled" }, { "x-archive-admin-key": crypto.randomUUID() })).code, 401);
+  assert.equal(
+    (await update({ status: "handled" }, { "x-archive-admin-key": crypto.randomUUID() })).code,
+    401,
+  );
   assert.equal((await http(submit, "GET", {})).code, 405);
   assert.equal(fakeBlob.reads, 0);
   const first = (await inbox()).body;
@@ -106,4 +109,61 @@ test("legacy letters can be managed without overwriting their text or losing con
   assert.equal((await deliver(id)).body.createdAt, createdAt);
   assert.deepEqual((await inbox()).body.items[0], saved);
   assert.equal((await update({ id, status: "received", expectedRevision: 2 })).body.item.revision, 3);
+});
+
+test("private receipt permits status and append only, survives a lost acknowledgement and reopens the inbox", async () => {
+  const { feedbackKeyId } = await import("../server/feedback-progress.ts");
+  const receiptKey = crypto.randomUUID().replaceAll("-", "");
+  const id = feedbackKeyId(receiptKey);
+  const post = (body) => http(submit, "POST", {}, body);
+  const track = { action: "status", receiptKey };
+  assert.equal((await deliver(crypto.randomUUID(), { ...letter, receiptKey })).code, 400);
+  assert.equal((await post({ ...track, receiptKey: id.slice(-8) })).code, 400);
+  assert.equal((await post({ ...track, receiptKey: id })).code, 404);
+  assert.equal((await deliver(id, { ...letter, receiptKey })).body.trackable, true);
+  assert.ok(!fakeBlob.data.get("feedback/" + id + ".json").body.includes(receiptKey));
+  assert.equal((await post(track)).body.status, "received");
+  assert.equal((await update({ id, status: "read", expectedRevision: 1 })).code, 200);
+  assert.equal((await post(track)).body.status, "read");
+  assert.equal((await update({ id, status: "handled", expectedRevision: 2 })).code, 200);
+  assert.equal((await post(track)).body.status, "handled");
+
+  const follow = {
+    ...track,
+    action: "followUp",
+    message: "New milestone",
+    updateId: crypto.randomUUID().replaceAll("-", ""),
+  };
+  assert.equal((await post({ ...follow, message: "  " })).code, 400);
+  fakeBlob.fail = true;
+  assert.equal((await post(follow)).code, 503);
+  fakeBlob.fail = false;
+  assert.equal((await post(track)).body.status, "handled");
+  const { body: ack } = await post(follow);
+  assert.equal(ack.status, "received");
+  assert.equal(ack.updates, 1);
+  assert.equal(ack.updateId, follow.updateId);
+  assert.equal((await update({ id, status: "handled", expectedRevision: 3 })).code, 409);
+  assert.equal((await update({ id, status: "read", expectedRevision: 4 })).code, 200);
+  assert.equal((await post(follow)).body.status, "read");
+  assert.equal((await post({ ...follow, message: "different" })).code, 409);
+  const after = (await post(track)).body;
+  assert.equal(after.updates, 1);
+  assert.deepEqual(Object.keys(after).sort(), ["code", "createdAt", "ok", "status", "updatedAt", "updates"]);
+  const [only] = (await inbox()).body.items;
+  assert.equal(only.updates[0].message, follow.message);
+  assert.equal(only.message, letter.message);
+  assert.equal(only.rating, 4);
+  assert.equal(only.revision, 5);
+  assert.ok(!JSON.stringify(only).includes(receiptKey));
+  assert.equal(fakeBlob.data.size, 1);
+});
+
+test("older letters cannot be claimed by a new query key", async () => {
+  const { feedbackKeyId } = await import("../server/feedback-progress.ts");
+  const receiptKey = crypto.randomUUID().replaceAll("-", "");
+  const id = feedbackKeyId(receiptKey);
+  assert.equal((await deliver(id)).code, 201);
+  assert.equal((await deliver(id, { ...letter, receiptKey })).code, 409);
+  assert.equal((await http(submit, "POST", {}, { action: "status", receiptKey })).code, 404);
 });

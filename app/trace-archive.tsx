@@ -194,6 +194,7 @@ export function TraceArchive() {
       <SkipLinks locale={locale} />
       {showContribution && (
         <ContributionDialog
+          key={passport}
           locale={locale}
           date={periodDate}
           participantKey={passport}

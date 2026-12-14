@@ -1,5 +1,6 @@
 import { receiptCode, newRecordId } from "./record-id";
 import { ReceiptMark, ReceiptDetails } from "./receipt";
+import { localSubmissionHistory } from "./reader-storage";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { archiveRequest } from "./archive-service";
 import { useModalDialog } from "./accessibility";
@@ -13,7 +14,12 @@ import {
 import "./contributions.css";
 
 type Draft = ContributionInput & { id: string };
-type Receipt = { id: string; createdAt: string };
+type Receipt = { id: string; createdAt: string; duplicate?: boolean };
+type ReviewProgress = Receipt & {
+  date: string;
+  revision: number;
+  status: "pending" | "approved" | "not-used" | "unconfirmed";
+};
 import { CHANNEL } from "./contribution-channel";
 const copy = {
   zh: {
@@ -27,6 +33,16 @@ const copy = {
     send: "提交审核",
     sending: "正在提交…",
     sent: "投稿已收到，等待审核。",
+    received: "投稿已收到。",
+    thanks: (day: number) => `谢谢你与我们分享 3 月 ${day} 日的见闻。`,
+    progress: "查看投稿进度",
+    refreshing: "正在查询…",
+    refresh: "刷新进度",
+    empty: "这份阅读凭证下还没有可查的投稿。",
+    unavailable: "暂时查不到进度，请稍后再试。",
+    checkLater: "查询较频繁，请稍后再试。",
+    status: { pending: "等待审核", approved: "已收录", "not-used": "本次未收录", unconfirmed: "结果待确认" },
+    visit: "查看收录",
     another: "再投一条",
     failed: "尚未确认收到投稿，请重试。",
     invalid_url: "请填写可公开访问的完整网页链接。",
@@ -46,6 +62,21 @@ const copy = {
     send: "Submit for review",
     sending: "Submitting…",
     sent: "We’ve received your contribution. It’s awaiting review.",
+    received: "We’ve received your contribution.",
+    thanks: (day: number) => `Thank you for sharing a moment from ${day} March.`,
+    progress: "Check submission status",
+    refreshing: "Checking…",
+    refresh: "Refresh status",
+    empty: "No submissions found for this reading pass.",
+    unavailable: "We couldn’t check the status. Please try again later.",
+    checkLater: "Too many requests. Please try again later.",
+    status: {
+      pending: "Awaiting review",
+      approved: "Published",
+      "not-used": "Not selected this time",
+      unconfirmed: "Awaiting confirmation",
+    },
+    visit: "View in archive",
     another: "Submit another link",
     failed: "We couldn’t confirm whether your contribution went through. Please try again.",
     invalid_url: "Enter the full URL of a public webpage.",
@@ -55,6 +86,117 @@ const copy = {
     submission_conflict: "This contribution has changed. Edit it and try again.",
   },
 };
+
+function validProgress(item: ReviewProgress) {
+  return (
+    item &&
+    typeof item.id === "string" &&
+    /^[a-f0-9-]{20,80}$/i.test(item.id) &&
+    typeof item.createdAt === "string" &&
+    Number.isFinite(Date.parse(item.createdAt)) &&
+    CONTRIBUTION_DATES.includes(item.date) &&
+    Number.isSafeInteger(item.revision) &&
+    item.revision > 0 &&
+    typeof item.status === "string" &&
+    Object.hasOwn(copy.zh.status, item.status)
+  );
+}
+
+function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en"; participantKey: string }) {
+  const t = copy[locale];
+  const [items, setItems] = useState<ReviewProgress[]>([]);
+  const [state, setState] = useState<"idle" | "checking" | "ready" | "error" | "rate_limited">("idle");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  async function check() {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setState("checking");
+    setItems([]);
+    try {
+      const localIds = localSubmissionHistory()
+        .filter(
+          (item) =>
+            item.path === "/api/contributions" &&
+            item.userCode === participantKey &&
+            /^[a-f0-9-]{20,80}$/i.test(item.id),
+        )
+        .slice(-5)
+        .map((item) => item.id);
+      const response = await archiveRequest("/api/contributions", {
+        method: "POST",
+        signal: controller.signal,
+        cache: "no-store",
+        redirect: "error",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "receipts", participantKey, localIds }),
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 429) return setState("rate_limited");
+      const result = await response.json();
+      if (controller.signal.aborted) return;
+      if (
+        response.status !== 200 ||
+        result?.ok !== true ||
+        !Array.isArray(result.items) ||
+        result.items.length > 5 ||
+        !result.items.every(validProgress)
+      )
+        throw new Error("unconfirmed");
+      setItems(result.items);
+      setState("ready");
+    } catch {
+      if (!controller.signal.aborted) setState("error");
+    } finally {
+      if (request.current === controller) request.current = null;
+    }
+  }
+  return (
+    <details
+      className="contribution-progress"
+      onToggle={(event) => {
+        if (event.currentTarget.open) void check();
+        else {
+          request.current?.abort();
+          request.current = null;
+          setState("idle");
+          setItems([]);
+        }
+      }}
+    >
+      <summary>{t.progress}</summary>
+      <div role="status" aria-live="polite">
+        {state === "checking" && t.refreshing}
+        {state === "error" && t.unavailable}
+        {state === "rate_limited" && t.checkLater}
+        {state === "ready" && !items.length && t.empty}
+        {items.length > 0 && (
+          <ul>
+            {items.map((item) => (
+              <li key={item.id} data-state={item.status}>
+                <strong>{t.status[item.status]}</strong>
+                {item.status === "approved" && (
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={`/?day=${item.date}&publication=${item.id}-${item.revision}#week-contributions`}
+                  >
+                    {t.visit} ↗
+                  </a>
+                )}
+                <ReceiptDetails code={receiptCode(item.id)} receivedAt={item.createdAt} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <button type="button" className="quiet-link" disabled={state === "checking"} onClick={check}>
+        {t.refresh}
+      </button>
+    </details>
+  );
+}
 export function useContributions() {
   const [items, setItems] = useState<PublicContribution[]>([]);
   useEffect(() => {
@@ -186,7 +328,8 @@ export function ContributionDialog({
       });
       const result = await response.json();
       if (
-        !response.ok ||
+        (response.status !== 200 && response.status !== 201) ||
+        result.ok === false ||
         result.accepted !== true ||
         result.id !== submitted.id ||
         typeof result.createdAt !== "string" ||
@@ -204,7 +347,15 @@ export function ContributionDialog({
     } catch (reason) {
       if (alive.current) {
         const code = reason instanceof Error ? reason.message : "failed";
-        setError(t[code as keyof typeof t] || t.failed);
+        const message = t[code as keyof typeof t];
+        setError(
+          typeof message === "string" &&
+            ["invalid_url", "invalid_date", "invalid_fields", "rate_limited", "submission_conflict"].includes(
+              code,
+            )
+            ? message
+            : t.failed,
+        );
       }
     } finally {
       submitting.current = false;
@@ -231,11 +382,15 @@ export function ContributionDialog({
           ×
         </button>
         <h2 id="contribution-title">{t.title}</h2>
+        {!sent && (
+          <ContributionProgress key={participantKey} locale={locale} participantKey={participantKey} />
+        )}
         {sent ? (
           <div className="contribution-receipt">
             <p ref={receiptRef} role="status" tabIndex={-1}>
               <ReceiptMark />
-              {t.sent}
+              <strong>{t.thanks(Number(draft.date.slice(-2)))}</strong>
+              {sent.duplicate ? t.received : t.sent}
               <ReceiptDetails code={receiptCode(sent.id)} receivedAt={sent.createdAt} locale={locale} />
             </p>
             <button
@@ -252,6 +407,7 @@ export function ContributionDialog({
             <button className="quiet-link" type="button" onClick={onClose}>
               {locale === "zh" ? "收起" : "Close"}
             </button>
+            <ContributionProgress key={participantKey} locale={locale} participantKey={participantKey} />
           </div>
         ) : (
           <form onSubmit={submit} aria-busy={busy}>

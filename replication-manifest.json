@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T01:52:52.438543+00:00",
+  "preparedAt": "2026-12-14T02:18:18.780611+00:00",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -48,8 +48,8 @@
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
-    "checkedAt": "2026-12-14T01:52:52.438543+00:00",
-    "tests": 181,
+    "checkedAt": "2026-12-14T02:18:18.780611+00:00",
+    "tests": 188,
     "browserWidths": [
       320,
       390,
@@ -61,7 +61,7 @@
       "en"
     ],
     "archiveRecords": 294,
-    "releaseId": "global-94a86346f20c",
+    "releaseId": "global-b9158ca0dc75",
     "datasetHash": "20cdc9ffd1eed61700ad8b672eb521f128b9d85a693b23686992c98dc404068a",
     "publication": "56 images, 22 events, 37 sound entries, 31 configured for playback",
     "limitations": [
@@ -75,7 +75,7 @@
     "floatingCaptions": "One CC menu controls both visibility and language. A synchronized audio caption panel follows scrolling and returns inline. Closing captions preserves playback.",
     "closingPassage": "Restored the horizon, line grouping and closing reflection without the chapter reference. Reduced motion keeps the line still.",
     "englishInterface": "Reviewed reader-facing English, including archived titles. Custom settings and blank fields preserved when replacing old defaults.",
-    "feedbackInbox": "Private inbox, server receipts, offline replay and cross-device reading passes tested with isolated storage. Review at /review#feedback.",
+    "feedbackInbox": "Independent private status keys and append-only follow-ups tested across two browsers against local fixtures. The short receipt is for display only. Review at /review#feedback.",
     "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Chinese main film uses P1. Both scratch cards link to the original parts.",
     "personalExport": "Opt-in single-file downloads in TXT, HTML, CSV, Markdown or JSON. Tested keyboard navigation, local fallback and separation of reading passes.",
     "filmSourceLink": "Default to Bilibili in Chinese and Vimeo in English. One switch changes the active player, external link and reading exports without changing the language.",
@@ -99,7 +99,9 @@
     "opening": "Clock rendered with HTML, early responsive image, 1920 and 2880 desktop sources, independent routes. Cover measured after decoding and removal of the overlay. No raw visitor tracking.",
     "measurementVersion": 2,
     "reviewedPublicAssets": 224,
-    "releaseReview": "docs/release-review.md"
+    "releaseReview": "docs/release-review.md",
+    "contributionProgress": "On-demand checks for five recent contributions using a reading pass. Older records may need the original browser.",
+    "instructionProgress": "Local browser only, including pinned instructions. No automatic publication."
   },
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
 }

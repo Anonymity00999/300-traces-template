@@ -7,7 +7,8 @@
   padding: 28px 22px 80px;
   color: var(--ink);
 }
-.instruction-library-shell :is(a, button, summary, textarea):focus-visible {
+.instruction-library-shell :is(a, button, summary, textarea, .instruction-card):focus-visible,
+.instruction-steps label:has(:focus-visible) {
   outline: 2px solid var(--accent-dark);
   outline-offset: 3px;
 }
@@ -145,9 +146,30 @@
   margin-top: 0;
   font-size: var(--instruction-label);
 }
+.instruction-library-shell [role="status"]:empty {
+  position: absolute;
+}
 .instruction-library-feedback {
-  color: var(--accent-dark);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  color: #2b5953;
   font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
+}
+.instruction-library-feedback .delivery-mark {
+  width: 24px;
+  height: 24px;
+}
+.instruction-library-feedback[data-saved="false"] {
+  color: #8e402d;
+}
+.instruction-library-contribute + [role="status"]:not(:empty) {
+  margin-top: 16px;
+}
+.instruction-view {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
 }
 .instruction-library-list {
   gap: 16px;
@@ -179,7 +201,45 @@
 .instruction-card:lang(zh) p {
   line-height: 1.8;
 }
-.instruction-card-actions button {
+.instruction-card[data-step="done"] {
+  box-shadow: inset 3px 0 #31695f;
+}
+.instruction-card-footer,
+.instruction-steps,
+.instruction-steps label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.instruction-card-footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.instruction-steps label {
+  min-height: 44px;
+  padding-inline: 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--instruction-secondary);
+}
+.instruction-steps label:has(:checked) {
+  color: #264a44;
+  background: #e0ebe4;
+}
+.instruction-steps input {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: #31695f;
+  cursor: pointer;
+}
+.instruction-steps span {
+  font: 400 var(--instruction-label)/1.5 var(--archive-font-system);
+}
+.instruction-card-actions button,
+.instruction-view {
   min-height: 44px;
   min-width: 44px;
   border: 0;

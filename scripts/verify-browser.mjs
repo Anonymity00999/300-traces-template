@@ -20,6 +20,7 @@ try {
   await run("offline-reader-browser", [dist]);
   await run("water-light-browser", [dist]);
   await run("mailbox-browser", [dist]);
+  await run("instructions-browser", [dist]);
   await run("reader-browser", [], { READER_URL: origin });
   await run("accessibility-journey", [], { A11Y_URL: origin });
 } finally {

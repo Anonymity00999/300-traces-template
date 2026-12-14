@@ -156,7 +156,10 @@ test("a contribution-only pass is restorable even after retrying a partial first
   const restored = await createProgressService(store).read(key);
   assert.equal(restored.found, true);
   assert.deepEqual(restored.ids, []);
-  assert.equal(store.records.size, 2);
+  assert.equal(store.records.size, 3);
+  const receiptIndexes = [...store.records.keys()].filter(name => name.startsWith("contributions/v1/receipts/"));
+  assert.equal(receiptIndexes.length, 1);
+  assert.deepEqual(store.records.get(receiptIndexes[0]).value.map(item => item.id), [receipt.data.id]);
 });
 
 test("two first saves racing to create the same pass preserve both devices' footprints and dates", async () => {
