@@ -78,6 +78,7 @@ export function TraceArchive() {
   } = useArchiveData();
   const {
     passport,
+    localOpenings,
     readIds,
     readingTime,
     readSet,
@@ -287,6 +288,9 @@ export function TraceArchive() {
           </section>
           <RiverLayer text={t} locale={locale} authors={riverAuthors} depth={depth} />
           <ReadingSummary
+            key={"summary-" + passport}
+            localOpenings={localOpenings}
+            cinemaMode={cinemaMode}
             {...labels}
             {...{ allTraces, publicEventEntries, relatedLinks, readSet, syncState }}
           />

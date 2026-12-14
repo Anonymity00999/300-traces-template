@@ -24,6 +24,7 @@ import {
 import { readableKey, type ReadableKind } from "./reader-catalog";
 import { needsProgressSave, traceId, traceIsRead } from "./reading-logic";
 import type { Trace } from "./data/trace-types";
+import type { Category, LocalOpenings } from "./completion";
 import type { TimeGesture } from "./reader-clock";
 
 export type SyncState = "local" | "empty" | "syncing" | "synced" | "waiting";
@@ -116,6 +117,8 @@ function mergeLocal(stored: Progress, current: Progress): Progress {
 
 export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
   const [passport, setPassport] = useState("");
+  // Ephemeral, at most one key per category. Never sent to the progress API.
+  const [localOpenings, setLocalOpenings] = useState<LocalOpenings>({});
   const [readIds, setReadIds] = useState<string[]>([]);
   const [readingTime, setReadingTime] = useState<OpeningTimes>({});
   const [scratchResetAt, setScratchResetAt] = useState<string>();
@@ -138,6 +141,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     failures.current = 0;
     localWrite(PASSPORT_KEY, key);
     setPassport(key);
+    setLocalOpenings({});
     setReadIds(data.ids);
     setScratchResetAt(data.scratchResetAt);
     setPeriodImageReadIds(data.periodImageIds);
@@ -359,16 +363,19 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       window.clearTimeout(timer);
     };
   }, [passport, browsingData, readingTime, baseline, registeredPass, retry, merge]);
-  function mark(kind: ReadableKind, id: string, known = false, time = new Date().toISOString()) {
+  function mark(category: Category | "guestbook", id: string, known = false, time = new Date().toISOString()) {
+    const kind = category === "article" || category === "idea" || category === "answer" ? "trace" : category;
     const key = readableKey(kind, id);
     recordActivity({ kind: "opened", id: key, at: time }, passport);
     setReadingTime((times) => recordOpening(times, key, time));
     if (known || readSet.has(key)) return;
+    if (category !== "guestbook") setLocalOpenings(previous => ({ ...previous, [category]: key }));
     trigger("read");
     setReadIds((ids) => (ids.includes(key) ? ids : [...ids, key]));
   }
   return {
     passport,
+    localOpenings,
     readIds,
     readingTime,
     readSet,
@@ -393,7 +400,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
       recordActivity({ kind: "scratch-open", id }, passport);
       mark("film", id, false, nextScratchTime(readingTime, scratchResetAt));
     },
-    markTraceRead: (trace: Trace) => mark("trace", traceId(trace), traceIsRead(readSet, trace)),
+    markTraceRead: (trace: Trace) => mark(trace.type, traceId(trace), traceIsRead(readSet, trace)),
     markContentRead: (kind: Exclude<ReadableKind, "trace">, id: string) => mark(kind, id),
   };
 }
