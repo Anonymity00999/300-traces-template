@@ -80,8 +80,34 @@ type ArchiveArgs = [
   incompleteText?: string,
 ];
 
+export const mainFilmTitle = {
+  zh: "为三月的第三个星期作见证",
+  en: "Bearing witness to the third week of March",
+};
+
+// Keep submission and activity IDs for local merging only. The material IDs
+// are different: the history importer needs them to recognise opened items.
+function downloadData(data: ArchiveArgs[0]) {
+  const titles = new Map<string, string>();
+  const witnesses = data.witnesses.map(({ id, ...entry }) => {
+    if (id && entry.title) titles.set(id, entry.title);
+    return entry;
+  });
+  // Name an instruction step only when the reader still has the card.
+  for (const item of data.activities ?? []) {
+    if (item.kind === "instruction" && item.id && item.title) titles.set(item.id, item.title);
+  }
+  const activities = data.activities?.map(({ id, receipt: _receipt, ...entry }) => {
+    if (!id || entry.title || entry.detail) return entry;
+    if (entry.kind === "date" && /^\d{4}-\d{2}-\d{2}$/.test(id)) return { ...entry, detail: id };
+    if (["contribution", "contribution-status", "instruction-step"].includes(entry.kind) && titles.has(id))
+      return { ...entry, title: titles.get(id) };
+    return entry;
+  });
+  return { ...data, witnesses, ...(activities && { activities }) };
+}
+
 // A single, ordered description of the archive for the four readable formats.
-// The unmodified, privacy-filtered payload is also the JSON interchange format.
 function describeArchive(...[data, locale, counts, emptyText, incompleteText]: ArchiveArgs) {
   const zh = locale === "zh";
   const title = zh ? "300条痕迹 · 我的足迹与见证" : "300 Traces · My reading history and contributions";
@@ -103,12 +129,11 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     caption: zh ? "说明" : "Caption",
     reason: zh ? "添加理由" : "Reason",
     message: zh ? "留言" : "Message",
-    code: zh ? "阅读凭证" : "Reading pass",
+    code: zh ? "回执码" : "Receipt code",
     total: zh ? "总痕迹" : "Items opened",
     images: zh ? "按日期浏览的图片" : "Images shown in the timeline",
     articles: zh ? "按日期浏览的文章" : "Articles shown in the timeline",
     status: zh ? "状态" : "Status",
-    receipt: zh ? "回执号" : "Receipt",
     rating: zh ? "评分" : "Rating",
     count: zh ? "次数" : "Count",
     firstAt: zh ? "首次操作" : "First action",
@@ -173,12 +198,7 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
       note: data.browsingData.length ? "" : zh ? "还没有阅读足迹。" : "No reading history yet.",
       entries: data.browsingData.map((item) => {
         const kind = kindLabel(item.kind, kinds.trace);
-        const mainTitle =
-          item.kind === "film" && item.id === "main"
-            ? zh
-              ? "为三月的第三个星期作见证"
-              : "Bearing witness to the third week of March"
-            : "";
+        const mainTitle = item.kind === "film" && item.id === "main" ? mainFilmTitle[locale] : "";
         const title = zh ? item.titleZh || item.titleEn : item.titleEn || item.titleZh;
         const key = `${item.kind === "period-article" ? "trace" : item.kind}-${item.id}`;
         const times = data.readingTime[key];
@@ -208,8 +228,8 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     entries: data.activities.map(item => ({
       heading: item.action,
       fields: {
-        id: item.id, detail: item.title || item.detail, status: status(item.status),
-        receipt: item.receipt, rating: item.rating ? String(item.rating) + "/5" : undefined,
+        detail: item.title || item.detail, status: status(item.status),
+        rating: item.rating ? String(item.rating) + "/5" : undefined,
         count: item.count ? String(item.count) : undefined,
         firstAt: item.firstAt !== item.at ? item.firstAt : undefined, at: item.at,
       },
@@ -304,17 +324,18 @@ dt{color:#526661}dd{margin:0;white-space:pre-wrap}a{color:#285b58;text-underline
 </style></head><body><main><h1>${title}</h1>${body}</main></body></html>`;
 }
 
-export function personalExportMarkdown(...args: ArchiveArgs) {
-  return textArchive(describeArchive(...args), true);
+export function personalExportMarkdown(...[data, ...options]: ArchiveArgs) {
+  return textArchive(describeArchive(downloadData(data), ...options), true);
 }
 
 export function personalExportFile(
   format: ExportFormat,
-  ...args: Parameters<typeof personalExportMarkdown>
+  ...[data, ...options]: ArchiveArgs
 ): { content: string; mime: string } {
+  const visible = downloadData(data);
   if (format === "json")
-    return { content: JSON.stringify(args[0], null, 2), mime: "application/json;charset=utf-8" };
-  const archive = describeArchive(...args);
+    return { content: JSON.stringify(visible, null, 2), mime: "application/json;charset=utf-8" };
+  const archive = describeArchive(visible, ...options);
   switch (format) {
     case "txt":
       return { content: textArchive(archive, false), mime: "text/plain;charset=utf-8" };

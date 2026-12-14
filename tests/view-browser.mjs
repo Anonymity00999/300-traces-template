@@ -209,10 +209,10 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
     if (zh && checkCurrent) await checkGlass(page);
     const header = page.locator(".header-tools");
     const names = zh
-      ? ["EN", "阅读凭证", "指令", "投稿", "现场二维码", "反馈", "无障碍设置"]
+      ? ["EN", "回执码", "指令", "投稿", "现场二维码", "反馈", "无障碍设置"]
       : [
           "中文",
-          "Reading pass",
+          "Receipt code",
           "Instruction",
           "Contribute",
           "QR code",

@@ -134,7 +134,7 @@ try {
   assert.notEqual(a.key, b.key);
   assert.notEqual(a.ids[0], b.ids[0]);
   const original = cloud(a.key);
-  const sourcePanel = await transfer(source, "阅读凭证");
+  const sourcePanel = await transfer(source, "回执码");
   const backup = await download(source, sourcePanel.locator(".history-backup"));
   assert.ok(backup.name.endsWith(".json"));
   assert.equal(backup.buffer.includes(a.key), false);
@@ -142,7 +142,7 @@ try {
   await fits(source);
   await source.keyboard.press("Escape");
 
-  const panel = await transfer(target, "Reading pass");
+  const panel = await transfer(target, "Receipt code");
   const select = (file) => panel.locator('input[type="file"]').setInputFiles(file);
   const preview = panel.locator(".history-preview");
   const result = (kind) => panel.locator(`.history-result[data-kind="${kind}"]`);

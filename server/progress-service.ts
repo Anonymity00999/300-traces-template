@@ -83,12 +83,64 @@ function response(progress: Progress, found: boolean) {
   return { found, ids: progress.browsingData.ids, ...progress };
 }
 
+type LetterPointer = { id: string; createdAt: string };
+const MAX_LETTERS = 20;
+
+// Preserve only server-issued pointers. Never accept a list from a progress
+// payload, share private letter text here, or include the list in a sync reply.
+function letterPointer(item: unknown): LetterPointer {
+  if (!isRecord(item) || typeof item.id !== "string" || !/^[a-f0-9]{32}$/.test(item.id) ||
+      typeof item.createdAt !== "string" || !Number.isFinite(Date.parse(item.createdAt)))
+    throw new Error("invalid_progress_letter");
+  return { id: item.id, createdAt: item.createdAt };
+}
+
+function savedLetters(value: unknown): LetterPointer[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > MAX_LETTERS) throw new Error("invalid_progress_letters");
+  return value.map(letterPointer);
+}
+
+function addLetter(current: LetterPointer[], incoming?: LetterPointer) {
+  if (!incoming || current.some(item => item.id === incoming.id)) return current;
+  return [letterPointer(incoming), ...current]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+    .slice(0, MAX_LETTERS);
+}
+
 export function createProgressService(store: ProgressStore) {
   async function load(path: string, key: string) {
     const saved = await store.read<unknown>(path);
     if (saved === null) return null;
     if (!saved.etag) throw new Error("missing_progress_version");
-    return { progress: decodeSaved(saved.value, key), etag: saved.etag };
+    const progress = decodeSaved(saved.value, key);
+    return { progress, letters: isRecord(saved.value) ? saved.value.letters : undefined, etag: saved.etag };
+  }
+
+  // Reading, contribution registration and letter delivery share a single
+  // compare-and-swap. A concurrent write must preserve both kinds of history.
+  async function write(key: string, input: Record<string, unknown>, letter?: LetterPointer) {
+    const path = `progress/${key}.json`;
+    const incoming = normalize(input);
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const saved = await load(path, key);
+      // Only a deliberate pass registration may create an empty record.
+      if (!saved && input.ensurePass !== true &&
+        !ID_FIELDS.some(field => incoming.browsingData[field].length) &&
+        !Object.keys(incoming.readingTime).length) return response(normalize({}), false);
+      const next = saved ? merge(saved.progress, incoming) : incoming;
+      const prior = savedLetters(saved?.letters);
+      const letters = addLetter(prior, letter);
+      if (saved && JSON.stringify(saved.progress) === JSON.stringify(next) &&
+          JSON.stringify(prior) === JSON.stringify(letters)) return response(saved.progress, true);
+      const record = { userCode: key, ...next, ...(letters.length ? { letters } : {}) };
+      const written = saved
+        ? await store.replace(path, record, saved.etag)
+        : await store.create(path, record);
+      if (written) return response(next, true);
+      // Another device wrote first. Re-read its version before merging our changes again.
+    }
+    throw new Error("progress_conflict");
   }
 
   return {
@@ -96,29 +148,15 @@ export function createProgressService(store: ProgressStore) {
       const saved = await load(`progress/${key}.json`, key);
       return response(saved?.progress ?? normalize({}), saved !== null);
     },
-
-    async save(key: string, input: Record<string, unknown>) {
-      const path = `progress/${key}.json`;
-      const incoming = normalize(input);
-      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-        const saved = await load(path, key);
-        // Only a deliberate pass registration may create an empty record.
-        if (!saved && input.ensurePass !== true &&
-          !ID_FIELDS.some(field => incoming.browsingData[field].length) &&
-          !Object.keys(incoming.readingTime).length) return response(normalize({}), false);
-        const next = saved ? merge(saved.progress, incoming) : incoming;
-        // Merge preserves existing order. Replays and older snapshots need no write.
-        if (saved && JSON.stringify(saved.progress) === JSON.stringify(next)) {
-          return response(saved.progress, true);
-        }
-        const record = { userCode: key, ...next };
-        const written = saved
-          ? await store.replace(path, record, saved.etag)
-          : await store.create(path, record);
-        if (written) return response(next, true);
-        // Another device wrote first. Re-read its version before merging our changes again.
-      }
-      throw new Error("progress_conflict");
+    save(key: string, input: Record<string, unknown>) {
+      return write(key, input);
+    },
+    async letters(key: string) {
+      const saved = await load(`progress/${key}.json`, key);
+      return savedLetters(saved?.letters);
+    },
+    async rememberLetter(key: string, letter: LetterPointer) {
+      await write(key, { ensurePass: true }, letter);
     },
   };
 }

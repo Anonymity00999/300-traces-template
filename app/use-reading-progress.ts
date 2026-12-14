@@ -262,7 +262,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     return true;
   }
 
-  const confirmContributionPass = useCallback(
+  const confirmRegisteredPass = useCallback(
     (key: string) => {
       if (key && key === passport) setRegisteredPass(key);
     },
@@ -382,7 +382,7 @@ export function useReadingProgress(trigger: (gesture: TimeGesture) => void) {
     restorePass,
     cancelRestore,
     ensurePass,
-    confirmContributionPass,
+    confirmRegisteredPass,
     importHistory,
     scratchResetAt,
     resetScratch: () => {

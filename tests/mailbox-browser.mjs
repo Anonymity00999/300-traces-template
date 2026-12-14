@@ -92,7 +92,7 @@ const menu = async (page, name) => {
 const pass = ".passport-dialog:not(.contribution-dialog)";
 const passKey = "trace-archive-passport-v1";
 const restore = async (page, value) => {
-  await menu(page, "Reading pass");
+  await menu(page, "Receipt code");
   await page.locator(pass + " input:not([type=file])").fill(value);
   await page.locator(pass + " input:not([type=file])").press("Enter");
   await page.locator(pass).waitFor({ state: "hidden" });
@@ -114,23 +114,26 @@ try {
   const email = reader.locator(".feedback-mail a");
   assert.equal(await email.getAttribute("href"), "mailto:" + contact);
   assert.equal(await email.innerText(), contact);
-  assert.equal(await reader.locator(".letter-progress").count(), 0);
+  assert.equal(await reader.locator(".letter-progress[open]").count(), 0);
   const msg = "海浪声让我停下来，把那周读完了。";
   await send(reader, msg);
-  const mark = reader.locator(".feedback-received .delivery-details bdi");
-  const code = await mark.innerText();
-  assert.match(code, /^[A-Z0-9]{8}$/);
+  const mark = reader.locator(".feedback-received .delivery-details time");
+  await mark.waitFor();
+  const receivedAt = await mark.getAttribute("datetime");
+  const id = entries("feedback/")[0].slice("feedback/".length, -5);
+  const code = id.slice(-8).toUpperCase();
+  assert.equal(await reader.locator(".feedback-received bdi").count(), 0);
   assert.match(await reader.locator(".feedback-received h2").innerText(), /已收到反馈/);
-  assert.equal(await reader.locator(".letter-progress").count(), 0);
+  assert.equal(await reader.locator(".letter-progress[open]").count(), 0);
   assert.equal(await email.getAttribute("href"), "mailto:" + contact);
   assert.equal(guestRequests.length, 1);
-  const lookup = guestRequests[0].receiptKey;
-  assert.match(lookup, /^[a-f0-9]{32}$/);
-  assert.ok(
-    !JSON.stringify(guestRequests[0]).includes(
-      await reader.evaluate((k) => localStorage.getItem(k), passKey),
-    ),
-  );
+  const lookup = await reader.evaluate(k => localStorage.getItem(k), passKey);
+  assert.equal(guestRequests[0].participantKey, lookup);
+  assert.equal("receiptKey" in guestRequests[0], false);
+  assert.ok(!(await reader.locator(".feedback-dialog").innerHTML()).includes(lookup));
+  await reader.locator(".feedback-received .receipt-copy button").click();
+  await reader.locator(".receipt-copy").getByText(/已复制/).waitFor();
+  assert.equal(await reader.evaluate(() => navigator.clipboard.readText()), lookup);
   await assertFits(reader);
   await capture(reader, "receipt");
   await reader.keyboard.press("Escape");
@@ -138,7 +141,7 @@ try {
   await reader.locator(".archive-shell.is-ready").waitFor();
   assert.equal(await reader.locator(".delivery-badge").textContent(), "✓");
   await menu(reader, "反馈");
-  assert.equal(await reader.locator(".delivery-history bdi").textContent(), code);
+  assert.equal(await reader.locator(".delivery-history time").getAttribute("datetime"), receivedAt);
   assert.doesNotMatch(
     await reader.evaluate(() => JSON.stringify(localStorage)),
     /visitor@example|海浪声让我/,
@@ -149,11 +152,12 @@ try {
   assert.ok(!(await panel.innerHTML()).includes(lookup));
   await panel.locator("summary").click();
   await panel.locator('[data-state="received"]').waitFor();
-  assert.deepEqual(guestRequests.at(-1), { action: "status", receiptKey: lookup });
-  assert.match(await panel.innerText(), new RegExp(code));
+  assert.deepEqual(guestRequests.at(-2), { action: "letters", participantKey: lookup });
+  assert.deepEqual(guestRequests.at(-1), { action: "status", participantKey: lookup, id });
+  assert.ok(!(await panel.innerText()).includes(code));
   await assertFits(reader);
   await reader.keyboard.press("Escape");
-  assert.equal(entries("progress/").length, 0, "A feedback-only visit does not create a reading pass");
+  assert.equal(entries("progress/").length, 1, "Feedback also registers a code before any reading");
 
   const unlock = async (value) => {
     await manager.locator("#review-key").fill(value);
@@ -181,7 +185,10 @@ try {
   await manager.locator('.inbox-item[data-state="handled"]').waitFor();
   await menu(other, "Feedback");
   assert.equal(await other.locator(".feedback-mail a").getAttribute("href"), "mailto:" + contact);
-  assert.equal(await other.locator(".letter-progress,.delivery-history").count(), 0);
+  assert.equal(await other.locator(".delivery-history").count(), 0);
+  await other.locator(".letter-progress summary").click();
+  await other.getByText("No feedback yet for this receipt code.").waitFor();
+  assert.equal(await other.locator(".letter-state").count(), 0);
   assert.ok(!(await other.evaluate(() => JSON.stringify(localStorage))).includes(lookup));
   await other.keyboard.press("Escape");
   await menu(reader, "反馈");
@@ -226,27 +233,36 @@ try {
   interrupt = false;
   await other.evaluate(() => window.dispatchEvent(new Event("online")));
   await other.getByRole("heading", { name: "Feedback received" }).waitFor();
-  await other.locator(".feedback-received bdi").waitFor();
-  const otherCode = await other.locator(".feedback-received bdi").innerText();
-  assert.notEqual(otherCode, code);
+  await other.locator(".feedback-received time").waitFor();
+  const otherCode = await other.evaluate(k => localStorage.getItem(k), passKey);
+  assert.notEqual(otherCode, lookup);
   assert.equal(entries("feedback/").length, 2, "Retry must not duplicate the letter");
   await assertFits(other);
   await other.keyboard.press("Escape");
 
-  await menu(reader, "阅读凭证");
+  await menu(reader, "回执码");
   const codeA = await reader.locator(pass + " code").textContent();
-  await reader.locator(pass + " .read-button").click();
-  await reader.locator(pass + ' [role="status"]').waitFor();
+  await reader.locator(pass + " > .read-button").click();
+  await reader.locator(pass + ' > .dialog-feedback[role="status"]').waitFor();
   assert.equal(await reader.evaluate(() => navigator.clipboard.readText()), codeA);
   assert.ok(entries("progress/").includes("progress/" + codeA + ".json"));
   await reader.keyboard.press("Escape");
+  assert.equal(codeA, lookup);
   await restore(other, codeA);
   await menu(other, "Feedback");
-  assert.equal(
-    await other.locator(".delivery-history,.letter-progress").count(),
-    0,
-    "switching passes must not expose previous receipts, even on the same browser",
-  );
+  assert.equal(await other.locator(".delivery-history").count(), 0);
+  const restored = other.locator(".letter-progress");
+  await restored.locator("summary").click();
+  await restored.locator('[data-state="received"]').waitFor();
+  assert.deepEqual(guestRequests.at(-1), { action: "status", participantKey: lookup, id });
+  assert.ok(!(await restored.innerText()).includes(msg));
+  assert.ok(!(await restored.innerText()).includes("A second letter"));
+  await restored.locator("textarea").fill("Continuing on another device");
+  await restored.locator("button[type=submit]").click();
+  await restored.getByText(/Updates: 2/).waitFor();
+  assert.equal(guestRequests.at(-1).id, id);
+  assert.equal(guestRequests.at(-1).participantKey, lookup);
+  assert.equal(await restored.locator(".letter-link").count(), 0);
   await other.keyboard.press("Escape");
   const before = fakeBlob.version;
   await other.reload();
@@ -256,13 +272,16 @@ try {
   await menu(other, "Contribute");
   await other.locator("#contribution-url").fill("https://example.org/week");
   await other.locator(".contribution-dialog [type=submit]").click();
-  await other.locator(".contribution-receipt bdi").waitFor();
-  const contributionCode = await other.locator(".contribution-receipt bdi").first().innerText();
+  const stamp = await other.locator(".contribution-receipt time").first().getAttribute("datetime");
+  await other.locator(".contribution-receipt .receipt-copy button").click();
+  await other.locator(".receipt-copy").getByText(/Copied/).waitFor();
+  assert.equal(await other.evaluate(() => navigator.clipboard.readText()), lookup);
   await other.keyboard.press("Escape");
   await menu(reader, "投稿");
   await reader.locator(".contribution-progress summary").click();
   await reader.locator('.contribution-progress [data-state="pending"]').waitFor();
-  assert.equal(await reader.locator(".contribution-progress bdi").innerText(), contributionCode);
+  assert.equal(await reader.locator(".contribution-progress time").getAttribute("datetime"), stamp);
+  assert.equal(await reader.locator(".contribution-progress bdi").count(), 0);
   await assertFits(reader);
   await capture(reader, "contribution-progress");
 
@@ -280,7 +299,7 @@ try {
   await dialog.locator("#contribution-kind button[value=film]").click();
   assert.equal(await dialog.locator("#contribution-heading").inputValue(), title);
   await dialog.locator("button[type=submit]").click();
-  await dialog.locator(".contribution-receipt bdi").waitFor();
+  await dialog.locator(".contribution-receipt .receipt-copy").waitFor();
   await reader.keyboard.press("Escape");
   await home(reader);
   await menu(reader, "投稿");
@@ -326,12 +345,21 @@ try {
   interrupt = false;
   await delayed.evaluate(() => window.dispatchEvent(new Event("online")));
   await delayed.waitForFunction(
-    (owner) => !!localStorage.getItem("300-traces-letter-keys-v2:" + owner),
+    (owner) => JSON.parse(localStorage.getItem("300-traces-recent-feedback-v2:" + owner) || "null")?.state === "sent",
     original,
   );
   await menu(delayed, "Feedback");
-  assert.equal(await delayed.locator(".delivery-history,.letter-progress").count(), 0);
-  assert.ok(!JSON.stringify(guestRequests.at(-1)).includes(original));
+  assert.equal(await delayed.locator(".delivery-history,.letter-state").count(), 0);
+  assert.equal(guestRequests.at(-1).participantKey, original);
+  await delayed.keyboard.press("Escape");
+  await menu(delayed,"Receipt code");
+  await delayed.locator(pass+" .letter-progress summary").click();
+  await delayed.locator(pass+" .letter-state").waitFor();
+  assert.equal(guestRequests.at(-1).id, id);
+  await delayed.locator(pass+" .contribution-progress summary").click();
+  await delayed.locator(pass+" .contribution-progress time").first().waitFor();
+  assert.equal(await delayed.locator(pass+" code").textContent(), lookup);
+  await assertFits(delayed);
   await delayed.close();
   assert.deepEqual(errors, []);
   console.log(

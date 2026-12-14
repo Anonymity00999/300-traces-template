@@ -12,6 +12,7 @@ import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
+  mainFilmTitle,
   safeWitness,
   personalExport,
   personalExportFile,
@@ -205,14 +206,21 @@ export async function downloadPersonalData(input: ReaderExportInput, format: Exp
     (item.kind === "period-article" ? "trace" : item.kind) + "-" + item.id,
     "titleZh" in item ? (input.locale === "zh" ? item.titleZh : item.titleEn || item.titleZh) : "",
   ]));
+  titles.set("film-main", mainFilmTitle[input.locale]);
+  function activityTitle(kind: string, id?: string) {
+    if (!id) return;
+    if (kind.startsWith("film") || kind === "scratch-open" || (kind === "captions" && id === "main"))
+      return titles.get("film-" + id);
+    if (kind.startsWith("audio-") || kind === "captions") return titles.get("audio-" + id);
+    return titles.get(id);
+  }
   const activities = [
     ...ownActivities(userCode),
     ...instructionActivities(userCode, input.locale),
   ].map(item => ({
     ...item,
     action: ACTIVITY_LABELS[item.kind][input.locale === "zh" ? 0 : 1],
-    title: item.title || (item.id && (titles.get(item.id) ||
-      (item.kind.startsWith("audio-") ? titles.get("audio-" + item.id) : undefined))) || undefined,
+    title: item.title || activityTitle(item.kind, item.id) || undefined,
   })).sort((a,b) => (a.at || "").localeCompare(b.at || ""));
   const archive = {
     ...payload,

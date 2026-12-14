@@ -2,9 +2,8 @@ import { newRecordId } from "./record-id";
 import { localRead, localWrite, PASSPORT_KEY } from "./reader-storage";
 import { queueSubmission, type SubmissionBody } from "./submission-queue";
 
-// Keep a separate key per letter. A short display code and a reading pass
-// can neither recover the letter nor authorise a follow-up.
-export type LetterKey = { code: string; key: string; receivedAt: string; legacy?: boolean };
+// Only letters sent by previous releases may have a browser-local key.
+export type LetterKey = { code: string; key: string; receivedAt: string; legacy?: boolean; linkedId?: string };
 const legacyKeys = "300-traces-letter-keys-v1";
 const legacyOwner = "300-traces-letter-owner-v1";
 export const legacyDelivery = "300-traces-recent-feedback-v1";
@@ -29,12 +28,9 @@ export const isLetterKey = (key: unknown): key is string =>
   typeof key === "string" && /^[a-f0-9]{32}$/.test(key);
 
 export async function queueLetter(path: string, body: SubmissionBody, pass: string) {
-  // Older WebViews can still send an ordinary letter, with no lookup capability.
-  if (!crypto.subtle) return queueSubmission(path, body, undefined, pass);
-  const receiptKey = newRecordId().replace(/-/g, "");
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(receiptKey));
-  const id = Array.from(new Uint8Array(digest, 0, 16), (n) => n.toString(16).padStart(2, "0")).join("");
-  return queueSubmission(path, { ...body, receiptKey }, id, pass);
+  if (!pass) throw new Error("Receipt code unavailable");
+  const id = newRecordId().replace(/-/g, "");
+  return queueSubmission(path, { ...body, participantKey: pass }, id, pass);
 }
 
 function readLetters(name: string): LetterKey[] {
@@ -67,4 +63,27 @@ export function rememberLetter(letter: LetterKey, pass: string) {
     .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
     .slice(0, 20);
   localWrite(storage(pass), JSON.stringify(next));
+}
+
+// Retain the original proof for older browsers. Only mark a verified link on
+// its original pass after the server has acknowledged it.
+export function markLetterLinked(letter: LetterKey, pass: string, id: string) {
+  if (letter.legacy && !ownsLegacyLetters(pass)) return;
+  const name = letter.legacy ? legacyKeys : storage(pass);
+  const entries = readLetters(name);
+  if (entries.some(item => item.key === letter.key)) {
+    localWrite(name, JSON.stringify(entries.map(item => item.key === letter.key ? { ...item, linkedId: id } : item)));
+  }
+}
+
+// A lost response may leave a linked letter in both the local store and the
+// remote list. Match the complete original ID, never an eight-character suffix.
+export async function localLetterId(item: LetterKey): Promise<string | undefined> {
+  if (isLetterKey(item.linkedId)) return item.linkedId;
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.key));
+    return Array.from(new Uint8Array(digest, 0, 16), n => n.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return undefined;
+  }
 }

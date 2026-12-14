@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { archiveRequest } from "./archive-service";
-import { savedLetters, type LetterKey } from "./feedback-keys";
+import { isLetterKey, localLetterId, markLetterLinked, savedLetters, type LetterKey } from "./feedback-keys";
 import type { CopyLocale } from "./page-copy";
-import { newRecordId } from "./record-id";
+import { newRecordId, receiptCode } from "./record-id";
 import { recordActivity } from "./reader-activity";
 
 const labels = {
@@ -16,105 +16,134 @@ type Progress = {
   updatedAt: string;
 };
 
-// A lookup is always reader-initiated. Never poll the inbox in the background.
+type LinkedLetter = { id: string; code: string; receivedAt: string };
+type Letter = LinkedLetter | LetterKey;
+
+function fromPointer(value: unknown): LinkedLetter {
+  const item = value as { id?: unknown; createdAt?: unknown };
+  if (!isLetterKey(item?.id) || typeof item.createdAt !== "string" || !Number.isFinite(Date.parse(item.createdAt)))
+    throw Error("Invalid feedback record");
+  return { id: item.id, code: receiptCode(item.id), receivedAt: item.createdAt };
+}
+
+async function query(body: object, signal: AbortSignal) {
+  const response = await archiveRequest("/api/guestbook", {
+    method: "POST", cache: "no-store", redirect: "error", signal,
+    headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (signal.aborted || response.status !== 200 || data?.ok !== true)
+    throw Error(response.status === 422 && data?.code === "full" ? "full" : String(response.status));
+  return data;
+}
+
+// Reader-initiated only. Opening the menu or receiving an acknowledgement
+// must not poll the server or request the contents of private messages.
 export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: string }) {
   const zh = locale === "zh";
-  const [letters] = useState(() => savedLetters(pass));
+  const [letters, setLetters] = useState<Letter[]>([]);
   const [index, setIndex] = useState(0);
   const selected = letters[index];
   const [result, setResult] = useState<Progress>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const updateId = useRef("");
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
-  if (!selected) return null;
+  if (!pass) return null;
 
-  function clear() {
-    setResult(undefined);
-    setError("");
-    setNotice("");
-    updateId.current = "";
-  }
-
-  async function request(appending: boolean, letter: LetterKey = selected) {
+  async function request(action: "list" | "status" | "followUp" | "link", choice = index) {
     if (active.current) return;
-    setNotice("");
-    setError("");
     const controller = new AbortController();
+    const { signal } = controller;
     active.current = controller;
     setBusy(true);
-    if (appending && !updateId.current) updateId.current = newRecordId().replace(/-/g, "");
+    setNotice("");
+    setError("");
+    const appending = action === "followUp";
+    let letter: Letter | undefined = letters[choice];
     try {
-      const response = await archiveRequest("/api/guestbook", {
-        method: "POST",
-        cache: "no-store",
-        redirect: "error",
-        signal: controller.signal,
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          receiptKey: letter.key,
-          ...(appending
-            ? { action: "followUp", updateId: updateId.current, message: note.trim() }
-            : { action: "status" }),
-        }),
-      });
-      const data = await response.json();
-      if (controller.signal.aborted) return;
-      if (response.status === 404) {
+      if (action === "list") {
+        const saved = savedLetters(pass);
+        let remote: LinkedLetter[];
+        try {
+          const data = await query({ action: "letters", participantKey: pass }, signal);
+          if (!Array.isArray(data.items) || data.items.length > 20) throw Error("Invalid list");
+          remote = data.items.map(fromPointer);
+        } catch (error) {
+          // Old browser-local receipts can still work if the index is unavailable.
+          if (!saved.length || signal.aborted) throw error;
+          remote = [];
+          setNotice(zh ? "暂时只能查看本机旧信。" : "Only earlier messages on this device are available right now.");
+        }
+        const local = await Promise.all(saved.map(async item => {
+          if (remote.some(other => other.code === item.code)) {
+            const id = await localLetterId(item);
+            if (id && remote.some(other => other.id === id)) return;
+          }
+          // A linked letter can age out of the bounded server index.
+          if (isLetterKey(item.linkedId)) return { id: item.linkedId, code: item.code, receivedAt: item.receivedAt };
+          return item;
+        }));
+        if (signal.aborted) return;
+        const next: Letter[] = [...remote, ...local.filter((item): item is Letter => !!item)]
+          .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+        setLoaded(true);
+        setLetters(next);
+        setIndex(0);
         setResult(undefined);
-        setError(zh ? "暂时找不到这份回执。" : "We couldn’t find this receipt.");
+        letter = next[0];
+        if (!letter) return;
+      }
+      if (!letter) return;
+      if (action === "link" && "key" in letter) {
+        const linked = fromPointer(await query({ action: "linkLetter", participantKey: pass, receiptKey: letter.key }, signal));
+        if (linked.code !== letter.code || linked.receivedAt !== letter.receivedAt) throw Error("Unexpected letter");
+        markLetterLinked(letter, pass, linked.id);
+        setLetters(items => items.map((item, i) => i === choice ? linked : item));
+        setNotice(zh ? "已关联，换设备也能用同一个回执码查看进度。" : "Linked. You can now use your receipt code on another device.");
         return;
       }
-      if (response.status === 422 && data?.code === "full") {
-        setError(zh ? "这封信已满，请另发一封。" : "This thread is full. Please send a new message.");
-        return;
+      if (action === "status" && choice !== index) {
+        updateId.current = "";
+        setResult(undefined);
+        setIndex(choice);
       }
-      if (
-        response.status !== 200 ||
-        data?.ok !== true ||
-        data.code !== letter.code ||
-        !Object.prototype.hasOwnProperty.call(labels.zh, data.status) ||
-        !Number.isInteger(data.updates) ||
-        !Number.isFinite(Date.parse(data.updatedAt)) ||
-        (appending && data.updateId !== updateId.current)
-      )
-        throw Error();
+      if (appending && !updateId.current) updateId.current = newRecordId().replace(/-/g, "");
+      const data = await query({
+        ...("key" in letter ? { receiptKey: letter.key } : { participantKey: pass, id: letter.id }),
+        ...(appending ? { action: "followUp", updateId: updateId.current, message: note.trim() } : { action: "status" }),
+      }, signal);
+      if (data.code !== letter.code || !Object.prototype.hasOwnProperty.call(labels.zh, data.status) ||
+          !Number.isInteger(data.updates) || !Number.isFinite(Date.parse(data.updatedAt)) ||
+          (appending && data.updateId !== updateId.current)) throw Error("Invalid status");
       setResult(data);
-      if (!letter.legacy) {
-        recordActivity(
-          {
-            kind: appending ? "follow-up" : "feedback-status",
-            receipt: letter.code,
-            status: data.status,
-            ...(appending ? { at: data.updatedAt } : {}),
-          },
-          pass,
-        );
+      if (!("legacy" in letter && letter.legacy)) {
+        recordActivity({
+          kind: appending ? "follow-up" : "feedback-status",
+          receipt: letter.code, status: data.status, ...(appending ? { at: data.updatedAt } : {}),
+        }, pass);
       }
       if (appending) {
         setNote("");
         updateId.current = "";
-        setNotice(
-          zh ? "✓ 已收到你的补充，和原信放在一起了。" : "✓ Your update has been added to your message.",
-        );
+        setNotice(zh ? "✓ 已收到你的补充，和原信放在一起了。" : "✓ Your update has been added to your message.");
       }
-    } catch {
-      if (!controller.signal.aborted)
-        setError(
-          appending
-            ? zh
-              ? "还未确认收到，请保留这页并重试。"
-              : "Delivery unconfirmed. Keep this page open and try again."
-            : zh
-              ? "暂时查不到最新进度，请稍后重试。"
-              : "We couldn’t check the latest status. Try again later.",
-        );
+    } catch (reason) {
+      if (signal.aborted) return;
+      if (reason instanceof Error && reason.message === "full")
+        setError(zh ? "这封信已满，请另发一封。" : "This thread is full. Please send a new message.");
+      else if (appending)
+        setError(zh ? "还未确认收到，请保留这页并重试。" : "Delivery unconfirmed. Keep this page open and try again.");
+      else if (action === "link")
+        setError(zh ? "未能关联，仍可在本机查看。" : "Couldn’t link this message. You can still check it here.");
+      else setError(zh ? "暂时查不到最新进度，请稍后重试。" : "We couldn’t check the latest status. Try again later.");
     } finally {
       active.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }
 
@@ -122,46 +151,45 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
     <details
       className="letter-progress"
       onToggle={(event) => {
-        if (event.currentTarget.open && !result && !note) void request(false);
+        if (event.currentTarget.open && !note) void request("list");
       }}
     >
       <summary>{zh ? "查进度 · 补充反馈" : "Check status or send an update"}</summary>
       <fieldset disabled={busy} aria-busy={busy}>
         {letters.length > 1 && (
           <label>
-            {zh ? "选择回执" : "Choose a receipt"}
+            {zh ? "选择来信" : "Choose a message"}
             <select
               value={index}
               disabled={!!note}
               onChange={(event) => {
                 const next = event.currentTarget.selectedIndex;
                 if (!letters[next]) return;
-                clear();
-                setIndex(next);
-                void request(false, letters[next]);
+                void request("status", next);
               }}
             >
               {letters.map((item, i) => (
                 <option key={i} value={i}>
-                  {item.code} · {new Date(item.receivedAt).toLocaleDateString(zh ? "zh-CN" : "en-AU")}
+                  {i + 1} · {new Date(item.receivedAt).toLocaleString(zh ? "zh-CN" : "en-AU")}
                 </option>
               ))}
             </select>
           </label>
         )}
-        {(result || error) && (
-          <button type="button" className="letter-check" onClick={() => void request(false)}>
+        {(loaded || error) && (
+          <button type="button" className="letter-check" onClick={() => void request(selected ? "status" : "list")}>
             {zh ? "刷新进度" : "Refresh status"}
           </button>
         )}
         <div role="status">
+          {!busy && loaded && !selected && !error && (zh ? "这个回执码下还没有反馈。" : "No feedback yet for this receipt code.")}
           {busy
             ? zh
               ? "正在确认…"
               : "Checking…"
             : result && (
                 <span className="letter-state" data-state={result.status}>
-                  {result.code} · {labels[locale][result.status]} ·{" "}
+                  {labels[locale][result.status]} ·{" "}
                   {zh ? `补充 ${result.updates} 次` : `Updates: ${result.updates}`}
                   <time dateTime={result.updatedAt}>
                     {new Date(result.updatedAt).toLocaleString(zh ? "zh-CN" : "en-AU")}
@@ -170,11 +198,16 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
               )}
           {notice}
         </div>
+        {result && selected && "key" in selected && (
+          <button className="letter-link" type="button" onClick={() => void request("link")}>
+            {zh ? "关联到回执码" : "Link to my receipt code"}
+          </button>
+        )}
         {result && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (note.trim()) void request(true);
+              if (note.trim()) void request("followUp");
             }}
           >
             <label>

@@ -38,7 +38,11 @@ for (const extension of ["txt", "md", "csv", "html"]) {
   test(extension + " recovers only item references and opening dates from both readable exports", () => {
     for (const locale of ["zh", "en"]) {
       const content = archive(extension, locale);
-      for (const text of [content, "\uFEFF" + content.replace(/^\uFEFF/, "").replace(/\r?\n/g, "\r\n")]) {
+      const [label, oldLabel] = locale === "zh" ? ["回执码", "阅读凭证"] : ["Receipt code", "Reading pass"];
+      assert.ok(content.includes(label));
+      assert.ok(!content.includes(oldLabel));
+      const legacy = content.replace(label, oldLabel);
+      for (const text of [content, legacy, "\uFEFF" + content.replace(/^\uFEFF/, "").replace(/\r?\n/g, "\r\n")]) {
         assert.deepEqual(readHistoryText(text, extension), {
           browsingData,
           readingTime: times,

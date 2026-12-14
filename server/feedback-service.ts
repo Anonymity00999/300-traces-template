@@ -15,6 +15,8 @@ export type Feedback = {
   revision?: number;
   updatedAt?: string;
   trackable?: boolean;
+  passDigest?: string;
+  legacyLinked?: boolean;
   updates?: { id: string; createdAt: string; message: string }[];
 };
 

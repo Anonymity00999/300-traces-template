@@ -1,4 +1,6 @@
-import type { ContributionMode } from "./contributions";
+import { copyReceiptCode } from "./receipt";
+import { LetterProgress } from "./letter-progress";
+import { ContributionProgress, type ContributionMode } from "./contributions";
 import { recordActivity } from "./reader-activity";
 import { useRef, useState, useEffect } from "react";
 import type { CopyLocale as Locale, PageCopy } from "./page-copy";
@@ -131,15 +133,7 @@ export function ReaderHeader({
     setPassBusy("copy");
     setPassStatus(null);
     // Clipboard access needs the original gesture. Don't wait for the network first.
-    const copy = async () => {
-      try {
-        await navigator.clipboard.writeText(passport);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    const [copied, available] = await Promise.all([copy(), ensurePass()]);
+    const [copied, available] = await Promise.all([copyReceiptCode(passport), ensurePass()]);
     if (attempt !== passRequest.current) return;
     setPassBusy(null);
     if (copied) {
@@ -299,7 +293,7 @@ export function ReaderHeader({
               </button>
               {zh ? "。" : "."}
             </small>
-            <code>{passport}</code>
+            <code dir="ltr" translate="no">{passport}</code>
             <button
               className="read-button"
               type="button"
@@ -313,6 +307,7 @@ export function ReaderHeader({
             <label>
               {t.restoreLabel}
               <input
+                type="password"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -335,6 +330,10 @@ export function ReaderHeader({
                 {passStatus}
               </p>
             )}
+            <div className="receipt-progress" inert={passBusy !== null}>
+              <LetterProgress key={"letters-" + passport} locale={locale} pass={passport} />
+              <ContributionProgress key={"posts-" + passport} locale={locale} participantKey={passport} />
+            </div>
           </section>
         </div>
       )}

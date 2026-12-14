@@ -125,7 +125,11 @@ test("each format uses the same pass, contributions and opening dates without pr
       assert.ok(content.includes(value), format + " missing " + value);
     }
     assert.doesNotMatch(content, /PRIVATE_/);
-    if (format === "json") assert.deepEqual(JSON.parse(content), data);
+    if (format === "json") {
+      const { id, ...entry } = data.witnesses[0];
+      assert.equal(id, "w");
+      assert.deepEqual(JSON.parse(content), { ...data, witnesses: [entry] });
+    }
     else assert.doesNotMatch(content, /English title/);
     if (format === "txt") assert.doesNotMatch(content, /^(?:#+|-) /m);
     if (format === "md") assert.equal(content, personalExportMarkdown(...args));

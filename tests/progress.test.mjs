@@ -261,3 +261,53 @@ test("a failed write never reports a successful sync", async () => {
   await assert.rejects(progress.save(key, { ids: ["unsaved"] }), /storage offline/);
   assert.equal(store.records.size, 0);
 });
+
+test("concurrent progress, letters and pass registration merge without permitting client edits to the private list", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  const a = { id: "a".repeat(32), createdAt: first };
+  const b = { id: "b".repeat(32), createdAt: last };
+  await Promise.all([
+    progress.rememberLetter(key, { ...a, message: "private" }),
+    progress.save(key, { ids: ["one"], letters: [{ id: "d".repeat(32), createdAt: last }] }),
+    progress.rememberLetter(key, b),
+    progress.save(key, { ensurePass: true }),
+  ]);
+  assert.ok(store.conflicts);
+  assert.deepEqual((await progress.read(key)).ids, ["one"]);
+  assert.deepEqual(await progress.letters(key), [b, a]);
+  assert.deepEqual(store.records.get(path).value.letters, [b, a]);
+  assert.equal((await progress.save(key, { ids: ["two"], letters: [] })).letters, undefined);
+  assert.deepEqual((await progress.read(key)).ids, ["one", "two"]);
+  assert.deepEqual(await progress.letters(key), [b, a]);
+});
+
+test("the newest twenty server pointers survive old retries and never appear in sync replies", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  const items = Array.from({ length: 21 }, (_, i) => ({
+    id: String(i).padStart(32, "0"),
+    createdAt: new Date(Date.parse(first) + i * 1000).toISOString(),
+  }));
+  for (const item of items) await progress.rememberLetter(key, item);
+  const etag = store.records.get(path).etag;
+  await progress.rememberLetter(key, items[0]);
+  await progress.rememberLetter(key, items[10]);
+  assert.equal(store.records.get(path).etag, etag);
+  assert.deepEqual(await progress.letters(key), items.slice(1).reverse());
+  const snapshot = await progress.read(key);
+  assert.equal(snapshot.found, true);
+  assert.deepEqual(snapshot.ids, []);
+  assert.equal(snapshot.letters, undefined);
+});
+
+test("a damaged letter list does not hide readable history or allow overwriting the original", async () => {
+  const store = memoryStore();
+  const progress = createProgressService(store);
+  const old = { ids: ["kept"], letters: [{ id: "bad" }] };
+  await store.create(path, old);
+  assert.deepEqual((await progress.read(key)).ids, ["kept"]);
+  await assert.rejects(progress.letters(key), /invalid_progress_letter/);
+  await assert.rejects(progress.save(key, { ids: ["new"] }), /invalid_progress_letter/);
+  assert.deepEqual(store.records.get(path).value, old);
+});

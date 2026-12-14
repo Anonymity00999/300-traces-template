@@ -91,7 +91,7 @@ export function TraceArchive() {
     restorePass,
     cancelRestore,
     ensurePass,
-    confirmContributionPass,
+    confirmRegisteredPass,
     importHistory,
     markTraceRead,
     markContentRead,
@@ -178,6 +178,7 @@ export function TraceArchive() {
   const contentOrder = normalizeContentOrder(siteSettings.contentOrder);
   const contentOrderIndex = (id: ManagedContentId) => contentOrder.indexOf(id);
   const { feedbackDialog, ...feedback } = useFeedback({
+    confirmPass: confirmRegisteredPass,
     passport,
     locale,
     t,
@@ -215,7 +216,7 @@ export function TraceArchive() {
           participantKey={passport}
           onClose={() => openContribution(null)}
           onSubmitted={(draft, receipt) => {
-            confirmContributionPass(draft.participantKey ?? "");
+            confirmRegisteredPass(draft.participantKey ?? "");
             rememberLocalSubmission(
               "/api/contributions",
               receipt.id,

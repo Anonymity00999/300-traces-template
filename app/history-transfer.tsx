@@ -75,8 +75,8 @@ export function HistoryTransfer({
       setResult({
         kind: "backup",
         text: zh
-          ? "已开始下载足迹备份，不含阅读凭证和投稿。"
-          : "Download started. This backup excludes your reading pass and contributions.",
+          ? "已开始下载足迹备份，不含回执码和投稿。"
+          : "Download started. This backup excludes your receipt code and contributions.",
       });
     } catch (err) {
       const empty = err instanceof Error && err.message === "empty";
@@ -127,8 +127,8 @@ export function HistoryTransfer({
           : {
               kind: "error",
               text: zh
-                ? "没有导入。请核对当前凭证和浏览器存储后重试。"
-                : "Nothing imported. Check your current pass and browser storage, then try again.",
+                ? "没有导入。请核对当前回执码和浏览器存储后重试。"
+                : "Nothing imported. Check your current receipt code and browser storage, then try again.",
             },
       );
     }
@@ -194,8 +194,8 @@ export function HistoryTransfer({
           )}
           <span>
             {zh
-              ? "新足迹将与当前凭证下的记录合并，联网后同步。不会导入其他凭证或投稿。"
-              : "These entries will join your current history and sync when you’re online. Your pass won’t change. Contributions stay in the file."}
+              ? "新足迹将与当前回执码下的记录合并，联网后同步。不会导入其他回执码或投稿。"
+              : "These entries will join your current history and sync when you’re online. Your receipt code won’t change. Contributions stay in the file."}
           </span>
           <div className="history-tools">
             <button type="button" className="history-confirm" onClick={() => finish(true)}>

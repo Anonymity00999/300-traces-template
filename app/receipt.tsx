@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { CopyLocale } from "./page-copy";
 import { localRead, localWrite } from "./reader-storage";
 import { legacyDelivery, ownsLegacyLetters } from "./feedback-keys";
@@ -61,25 +62,39 @@ export function ReceiptMark({ pending = false }: { pending?: boolean }) {
   );
 }
 
-export function ReceiptDetails({
-  code,
-  receivedAt,
-  locale,
-}: {
-  code: string;
-  receivedAt: string;
-  locale: CopyLocale;
-}) {
-  const zh = locale === "zh";
-  const time = new Date(receivedAt);
+export function ReceiptDetails({ receivedAt, locale }: { receivedAt: string; locale: CopyLocale }) {
   return (
     <span className="delivery-details">
-      <span>
-        {zh ? "回执号" : "Receipt"} <bdi>{code}</bdi>
-      </span>
       <time dateTime={receivedAt}>
-        {time.toLocaleString(zh ? "zh-CN" : "en-AU", { dateStyle: "medium", timeStyle: "short" })}
+        {new Date(receivedAt).toLocaleString(locale === "zh" ? "zh-CN" : "en-AU", { dateStyle: "medium", timeStyle: "medium" })}
       </time>
     </span>
+  );
+}
+
+export async function copyReceiptCode(pass: string) {
+  try {
+    await navigator.clipboard.writeText(pass);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The full pass is private. Keep it out of receipt screenshots by default.
+export function ReceiptCopy({ pass, locale }: { pass: string; locale: CopyLocale }) {
+  const [result, setResult] = useState<"copied" | "manual">();
+  const zh = locale === "zh";
+  return (
+    <div className="receipt-copy">
+      <button type="button" className="quiet-link" disabled={!pass}
+        onClick={async () => setResult(await copyReceiptCode(pass) ? "copied" : "manual")}>
+        {zh ? "复制回执码" : "Copy receipt code"}
+      </button>
+      <span role="status" aria-live="polite">
+        {result === "copied" && (zh ? "已复制，请私下保存。" : "Copied. Keep it private.")}
+        {result === "manual" && <>{zh ? "请手动复制，私下保存。" : "Copy this code and keep it private."}<code dir="ltr" translate="no">{pass}</code></>}
+      </span>
+    </div>
   );
 }

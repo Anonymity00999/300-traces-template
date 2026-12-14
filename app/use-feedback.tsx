@@ -11,6 +11,7 @@ import { receiptCode } from "./record-id";
 import { CONTACT_EMAIL } from "./project-contact";
 import { recordActivity } from "./reader-activity";
 import {
+  ReceiptCopy,
   ReceiptDetails,
   ReceiptMark,
   deliveryStorage,
@@ -37,6 +38,7 @@ type FeedbackProps = {
   locale: CopyLocale;
   t: PageCopy;
   setNotice: (message: string) => void;
+  confirmPass: (pass: string) => void;
   triggerTimeGesture: (gesture: TimeGesture) => void;
 };
 
@@ -72,14 +74,16 @@ async function sendRecord(record: QueuedSubmission) {
   return { response, receivedAt: data.createdAt as string, letter };
 }
 
-function useDelivery(pass: string) {
+function useDelivery(pass: string, confirmPass: FeedbackProps["confirmPass"]) {
   const activePass = useRef(pass);
+  const confirm = useRef(confirmPass);
   const [latest, setLatest] = useState<Delivery | null>(null);
   useEffect(() => {
     activePass.current = pass;
+    confirm.current = confirmPass;
     retainLegacyLetters(pass);
     setLatest(pass ? lastDelivery(pass) : null);
-  }, [pass]);
+  }, [pass, confirmPass]);
   const retrying = useRef(false);
   const posting = useRef(false);
 
@@ -93,6 +97,7 @@ function useDelivery(pass: string) {
       const saved = saveDelivery(result, owner);
       if (owner === activePass.current || (!owner && ownsLegacyLetters(activePass.current))) setLatest(saved);
       if (state === "sent" && receivedAt && owner) {
+        if (owner === activePass.current && record.body.participantKey === owner) confirm.current(owner);
         recordActivity(
           {
             kind: "feedback",
@@ -359,7 +364,10 @@ function FeedbackDialog({
               <h2 id="feedback-dialog-title">{state === "sent" ? t.sent : t.queuedTitle}</h2>
               {state === "queued" && <p>{t.queued}</p>}
               {state === "sent" && current?.receivedAt && (
-                <ReceiptDetails code={current.code} receivedAt={current.receivedAt} locale={locale} />
+                <>
+                  <ReceiptDetails receivedAt={current.receivedAt} locale={locale} />
+                  <ReceiptCopy pass={delivery.pass} locale={locale} />
+                </>
               )}
               <button ref={receiptButton} className="read-button" type="button" onClick={onClose}>
                 {zh ? "回到档案" : "Return to the archive"}
@@ -378,7 +386,7 @@ function FeedbackDialog({
                         ? "✓ 本机上次反馈已收到"
                         : "✓ We received the last message you sent from this device."}
                     </span>
-                    <ReceiptDetails code={latest.code} receivedAt={latest.receivedAt} locale={locale} />
+                    <ReceiptDetails receivedAt={latest.receivedAt} locale={locale} />
                   </>
                 ) : latest.state === "queued" ? (
                   t.queuedTitle
@@ -404,7 +412,7 @@ function FeedbackDialog({
                     : t.error}
                 </p>
               )}
-              <button className="submit-button" type="submit" disabled={!rating || sending}>
+              <button className="submit-button" type="submit" disabled={!delivery.pass || !rating || sending}>
                 {sending ? t.sending : t.send}
               </button>
             </form>
@@ -421,7 +429,7 @@ function FeedbackDialog({
 export function useFeedback(props: FeedbackProps) {
   const [showWitnessForm, setOpen] = useState(false);
   const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
-  const delivery = useDelivery(props.passport);
+  const delivery = useDelivery(props.passport, props.confirmPass);
   function openFeedback() {
     props.triggerTimeGesture("offer");
     props.setNotice("");

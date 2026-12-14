@@ -327,7 +327,7 @@ async function checkReader(browser, locale, touch) {
       );
       assert.equal(await passDialog.locator("code").textContent(), previous.key);
       assert.equal(await page.locator(".notice").count(), 0, "Pass errors stay inside their dialog");
-      assert.match(await passDialog.locator("[role=status]").innerText(), locale === "zh" ? /核对凭证/ : /Check your pass/);
+      assert.match(await passDialog.locator(":scope > .dialog-feedback[role=status]").innerText(), locale === "zh" ? /核对回执码/ : /Check your receipt code/);
       await activate(passDialog.locator(".dialog-close"));
     };
     await checkRejected("short");
@@ -385,7 +385,7 @@ try {
     console.log("PASS direct link to daily news");
     for (let i = 0; i < 2; i++) {
       await page.locator(".reader-tools > summary").click();
-      await page.getByRole("button", { name: "阅读凭证", exact: true }).click();
+      await page.getByRole("button", { name: "回执码", exact: true }).click();
       await page.locator(".passport-backup").press("Enter");
       await page.waitForFunction(() => document.activeElement?.id === "participant-export-format");
       assert.equal(await page.locator("#participant-export-format option:enabled").count(), 5);

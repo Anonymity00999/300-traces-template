@@ -562,11 +562,23 @@
   font: 14px/1.6 var(--archive-font-ui);
   color: #385556;
 }
-.delivery-details bdi {
-  font-family: ui-monospace, monospace;
-  letter-spacing: .06em;
-  white-space: nowrap;
+.receipt-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: center;
+  font: 14px/1.6 var(--archive-font-ui);
+  color: #27534f;
+  margin: 0 0 8px;
 }
+.receipt-copy button.quiet-link { font: inherit; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: .23em; }
+.feedback-received .delivery-details { margin-bottom: 4px; }
+.feedback-received .read-button { min-height: 44px; font-size: 14px; }
+.receipt-copy code { display: block; user-select: all; overflow-wrap: anywhere; }
+.receipt-progress { border-top: 1px solid var(--line); margin-top: 18px; }
+.receipt-progress .letter-progress { margin-block: 4px; }
+.contribution-progress li > span:not(.delivery-details) { margin-inline-start: .7em; }
+.receipt-progress .contribution-progress summary { margin-top: 0; font-weight: 600; }
 .delivery-history {
   font: 14px/1.6 var(--archive-font-ui);
   color: #2b5953;

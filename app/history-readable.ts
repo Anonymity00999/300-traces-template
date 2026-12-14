@@ -9,7 +9,7 @@ const formats = [
   {
     title: "300条痕迹 · 我的足迹与见证",
     sections: ["阅读足迹", "我遇见过的内容", "我留下的见证"],
-    pass: "阅读凭证",
+    pass: ["回执码", "阅读凭证"],
     fields: ["类型", "编号", "首次打开", "最近打开"],
     kinds: ["痕迹", "日期文章", "图片", "事件", "声音", "影像", "链接"],
     unknown: "未知",
@@ -18,7 +18,7 @@ const formats = [
   {
     title: "300 Traces · My reading history and contributions",
     sections: ["Reading history", "What I’ve explored", "My contributions"],
-    pass: "Reading pass",
+    pass: ["Receipt code", "Reading pass"],
     fields: ["Type", "ID", "First opened", "Last opened"],
     kinds: ["Trace", "Article by date", "Image", "Event", "Sound", "Film", "Link"],
     unknown: "Unknown",
@@ -37,6 +37,13 @@ function after(text: string, prefix: string) {
   return text.slice(prefix.length);
 }
 
+// Older exports use the reading-pass label for the same value.
+function readCode(text: string, format: Format, label: (name: string) => string) {
+  const prefix = format.pass.map(label).find(value => text.startsWith(value));
+  check(prefix);
+  return text.slice(prefix.length);
+}
+
 // Handle quotes and embedded newlines without splitting on lines or commas.
 // The archive writer always quotes every field, including empty ones.
 function csv(text: string, format: Format, add: Add) {
@@ -51,7 +58,7 @@ function csv(text: string, format: Format, add: Add) {
     }
   }
   const headers = row();
-  const pass = headers.indexOf(format.pass);
+  const pass = headers.findIndex(name => format.pass.includes(name));
   check(pass >= 7 && format.fields.every((key, i) => headers[i + 3] === key));
   const summary = row();
   const [first, items, witnesses] = format.sections;
@@ -77,7 +84,7 @@ function plain(text: string, format: Format, add: Add, markdown: boolean) {
   const from = body.indexOf(header);
   const until = (body + "\n\n").indexOf("\n\n" + section + witnesses + "\n\n", from + header.length);
   check(from > 0 && until > from);
-  const code = after(body.slice(0, from).split("\n", 1)[0], label + format.pass + ": ");
+  const code = readCode(body.slice(0, from).split("\n", 1)[0], format, name => label + name + ": ");
   const blocks = body.slice(from + header.length, until).split("\n\n", 10002);
   check(blocks.length <= 10000);
   let found = false;
@@ -109,7 +116,7 @@ function html(text: string, format: Format, add: Add) {
   // Parse only the material block, never user text from later sections.
   check(sections.length >= 3 && sections[2].startsWith(witnesses + "</h2>"));
   const pair = (label: string) => "<dt>" + label + "</dt><dd>";
-  const code = after(sections[0].split("</dd>", 1)[0], pair(format.pass));
+  const code = readCode(sections[0].split("</dd>", 1)[0], format, pair);
   const content = after(sections[1], items + "</h2>");
   if (content === "<p>还没有阅读足迹。</p>" || content === "<p>No reading history yet.</p>") return code;
   const entries = content.split("\n<article>", 2002);

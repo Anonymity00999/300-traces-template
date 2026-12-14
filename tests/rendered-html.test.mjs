@@ -95,7 +95,9 @@ test("old settings cannot reintroduce editorial notes or replace delivery and sy
     const t = resolvePageCopy(locale, { ...settings[locale], ...stale });
     for (const key of removed) assert.equal(t[key], undefined, key);
     for (const key of protectedKeys) assert.equal(t[key], resolvePageCopy(locale)[key], key);
-    assert.equal(t.device, locale === "zh" ? "阅读凭证" : "Reading pass");
+    assert.equal(t.device, locale === "zh" ? "回执码" : "Receipt code");
+    assert.equal(t.passportTitle, locale === "zh" ? "你的回执码" : "Your receipt code");
+    assert.match(t.passportIntro, locale === "zh" ? /足迹.*投稿.*反馈/ : /history.*submissions.*feedback/);
     assert.notEqual(t.sent, t.queuedTitle);
     if (locale === "en") {
       const en = resolvePageCopy("en", { ...settings.en, qr: "On-site QR", periodSoundPlay: "Play sound" });
@@ -377,7 +379,9 @@ test("personal exports stay scoped to an anonymous reading pass", async () => {
   assert.doesNotMatch(endpoint, /dataUrl/);
   assert.match(references, /participantKey/);
   assert.match(events, /participantKey/);
-  assert.doesNotMatch(guestbook, /participantKey/);
+  assert.match(guestbook, /passDigest: feedbackOwner\(pass\)/);
+  const privateRecord = guestbook.slice(guestbook.indexOf("const record: Feedback"), guestbook.indexOf("await contributionStore.create"));
+  assert.doesNotMatch(privateRecord, /participantKey|receiptKey/);
   assert.match(media, /participantKey/);
   assert.doesNotMatch(archive, /participantKey.*PublicCommunityIndex/);
 });

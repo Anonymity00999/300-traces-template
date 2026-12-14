@@ -207,7 +207,7 @@ export function FeedbackInbox({ reviewKey, zh, firstPage, onExpired }: InboxProp
         <article key={item.id} className="review-card inbox-item" data-state={item.status}>
           <div className="review-card-heading">
             <h2>
-              {zh ? "回执" : "Receipt"} <bdi>{receiptCode(item.id)}</bdi>
+              {zh ? "来信编号" : "Message ID"} <bdi>{receiptCode(item.id)}</bdi>
             </h2>
             <time dateTime={item.createdAt}>
               {new Date(item.createdAt).toLocaleString(zh ? "zh-CN" : "en-AU")}

@@ -7,7 +7,7 @@ export type QueuedSubmission = {
   body: SubmissionBody;
   createdAt: string;
   attempts: number;
-  // Keep retry ownership in IndexedDB, never in the POST body.
+  // Keep the original owner of an offline retry even if the active pass changes.
   feedbackOwner?: string;
   status: "queued" | "sending" | "retry_wait" | "failed_permanent";
 };

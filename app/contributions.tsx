@@ -1,5 +1,5 @@
 import { receiptCode, newRecordId } from "./record-id";
-import { ReceiptMark, ReceiptDetails } from "./receipt";
+import { ReceiptMark, ReceiptDetails, ReceiptCopy } from "./receipt";
 import { localSubmissionHistory } from "./reader-storage";
 import { recordActivity } from "./reader-activity";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -49,7 +49,7 @@ const copy = {
     progress: "查看投稿进度",
     refreshing: "正在查询…",
     refresh: "刷新进度",
-    empty: "这份阅读凭证下还没有可查的投稿。",
+    empty: "这个回执码下还没有投稿。",
     unavailable: "暂时查不到进度，请稍后再试。",
     checkLater: "查询较频繁，请稍后再试。",
     status: { pending: "等待审核", approved: "已收录", "not-used": "本次未收录", unconfirmed: "结果待确认" },
@@ -85,7 +85,7 @@ const copy = {
     progress: "Check submission status",
     refreshing: "Checking…",
     refresh: "Refresh status",
-    empty: "No submissions found for this reading pass.",
+    empty: "No submissions found for this receipt code.",
     unavailable: "We couldn’t check the status. Please try again later.",
     checkLater: "Too many requests. Please try again later.",
     status: {
@@ -120,7 +120,7 @@ function validProgress(item: ReviewProgress) {
   );
 }
 
-function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en"; participantKey: string }) {
+export function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en"; participantKey: string }) {
   const t = copy[locale];
   const [items, setItems] = useState<ReviewProgress[]>([]);
   const [state, setState] = useState<"idle" | "checking" | "ready" | "error" | "rate_limited">("idle");
@@ -217,7 +217,8 @@ function ContributionProgress({ locale, participantKey }: { locale: "zh" | "en";
                     {t.visit} ↗
                   </a>
                 )}
-                <ReceiptDetails code={receiptCode(item.id)} receivedAt={item.createdAt} locale={locale} />
+                <span>{item.kind === "film" ? t.film : t.story}</span>
+                <ReceiptDetails receivedAt={item.createdAt} locale={locale} />
               </li>
             ))}
           </ul>
@@ -449,8 +450,9 @@ export function ContributionDialog({
               <ReceiptMark />
               <strong>{film ? t.filmThanks : t.thanks(Number(draft.date.slice(-2)))}</strong>
               {sent.duplicate ? t.received : t.sent}
-              <ReceiptDetails code={receiptCode(sent.id)} receivedAt={sent.createdAt} locale={locale} />
+              <ReceiptDetails receivedAt={sent.createdAt} locale={locale} />
             </p>
+            <ReceiptCopy pass={participantKey} locale={locale} />
             <button
               className="read-button"
               type="button"
