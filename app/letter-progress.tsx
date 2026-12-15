@@ -52,10 +52,11 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
   const [notice, setNotice] = useState("");
   const updateId = useRef("");
   const active = useRef<AbortController | null>(null);
+  const triedLink = useRef(new Set<string>());
   useEffect(() => () => active.current?.abort(), []);
   if (!pass) return null;
 
-  async function request(action: "list" | "status" | "followUp" | "link", choice = index) {
+  async function request(action: "list" | "status" | "followUp", choice = index) {
     if (active.current) return;
     const controller = new AbortController();
     const { signal } = controller;
@@ -99,14 +100,6 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
         if (!letter) return;
       }
       if (!letter) return;
-      if (action === "link" && "key" in letter) {
-        const linked = fromPointer(await query({ action: "linkLetter", participantKey: pass, receiptKey: letter.key }, signal));
-        if (linked.code !== letter.code || linked.receivedAt !== letter.receivedAt) throw Error("Unexpected letter");
-        markLetterLinked(letter, pass, linked.id);
-        setLetters(items => items.map((item, i) => i === choice ? linked : item));
-        setNotice(zh ? "已关联，换设备也能用同一个回执码查看进度。" : "Linked. You can now use your receipt code on another device.");
-        return;
-      }
       if (action === "status" && choice !== index) {
         updateId.current = "";
         setResult(undefined);
@@ -121,6 +114,25 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
           !Number.isInteger(data.updates) || !Number.isFinite(Date.parse(data.updatedAt)) ||
           (appending && data.updateId !== updateId.current)) throw Error("Invalid status");
       setResult(data);
+      // Only after a requested view confirms the old letter. Never pair an
+      // older browser-only letter, and never use a short display code as proof.
+      if (!appending && "key" in letter && !letter.legacy && !triedLink.current.has(letter.key)) {
+        const original = letter;
+        triedLink.current.add(original.key);
+        try {
+          const id = await localLetterId(original);
+          if (id && !signal.aborted && savedLetters(pass).some(item => !item.legacy && item.key === original.key)) {
+            const linked = fromPointer(await query({ action: "linkLetter", participantKey: pass, receiptKey: original.key }, signal));
+            if (linked.id === id && linked.code === original.code && linked.receivedAt === original.receivedAt) {
+              markLetterLinked(original, pass, linked.id);
+              setLetters(items => items.map(item => "key" in item && item.key === original.key ? linked : item));
+            }
+          }
+        } catch {
+          // Failure must not hide the valid local status or block a follow-up.
+        }
+      }
+      if (signal.aborted) return;
       if (!("legacy" in letter && letter.legacy)) {
         recordActivity({
           kind: appending ? "follow-up" : "feedback-status",
@@ -138,8 +150,6 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
         setError(zh ? "这封信已满，请另发一封。" : "This thread is full. Please send a new message.");
       else if (appending)
         setError(zh ? "还未确认收到，请保留这页并重试。" : "Delivery unconfirmed. Keep this page open and try again.");
-      else if (action === "link")
-        setError(zh ? "未能关联，仍可在本机查看。" : "Couldn’t link this message. You can still check it here.");
       else setError(zh ? "暂时查不到最新进度，请稍后重试。" : "We couldn’t check the latest status. Try again later.");
     } finally {
       active.current = null;
@@ -198,11 +208,6 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
               )}
           {notice}
         </div>
-        {result && selected && "key" in selected && (
-          <button className="letter-link" type="button" onClick={() => void request("link")}>
-            {zh ? "关联到回执码" : "Link to my receipt code"}
-          </button>
-        )}
         {result && (
           <form
             onSubmit={(e) => {

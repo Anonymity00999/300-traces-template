@@ -75,7 +75,7 @@
     "floatingCaptions": "One CC menu controls both visibility and language. A synchronized audio caption panel follows scrolling and returns inline. Closing captions preserves playback.",
     "closingPassage": "The last line inherits the size of the preceding passage. The Chinese text, line breaks, colour and reflected light are unchanged.",
     "englishInterface": "Reviewed reader-facing English, including archived titles. Custom settings and blank fields preserved when replacing old defaults.",
-    "feedbackInbox": "One receipt code covers synced reading history, submissions and new feedback. Link an older letter from the original browser. Review at /review#feedback.",
+    "feedbackInbox": "One receipt code covers synced reading history, submissions and new feedback. New submissions link automatically; a verified recent local letter can link after its status is checked. Older browser-only letters remain on their original device. Review at /review#feedback.",
     "bilibiliParts": "One Bilibili video with separate P1, P2 and P3 links. Chinese main film uses P1. Both scratch cards link to the original parts.",
     "personalExport": "Opt-in single-file downloads in TXT, HTML, CSV, Markdown or JSON. Tested keyboard navigation, local fallback and separation of reading passes.",
     "filmSourceLink": "Default to Bilibili in Chinese and Vimeo in English. One switch changes the active player, external link and reading exports without changing the language.",
@@ -108,7 +108,7 @@
     "projectMaterials": "The reader links only to the template. Recording credits remain in separate project files.",
     "originMonitor": "Optional independent domain and release integrity checks. Keep baselines and status outside the repository.",
     "clockFountain": "After a short hover, names emerge from the moving clock. Pause freezes the effect and the square restores the clock.",
-    "participation": "Receipt follow-up, direct email, personal downloads, optional older submissions and manual screening room refresh.",
+    "participation": "Receipt follow-up, direct email, personal downloads, downloads from the personal index without a manual legacy scan and manual screening room refresh.",
     "audience": "Two complete rounds of public names, a natural stop and separate approved contribution and film sections.",
     "clockInteraction": "Three consecutive taps on the clock for touch, hover for mouse and two complete rounds.",
     "browserCompatibility": "Cross-browser compatibility for mobile and desktop readers."

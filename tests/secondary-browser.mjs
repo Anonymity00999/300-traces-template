@@ -99,7 +99,7 @@ try {
     await receipt.waitFor();
     assert.equal(await p.locator("#notice").textContent(), "");
     assert.equal(exportRequests.length, exportOffline ? 2 : 1);
-    assert.deepEqual(exportRequests.at(-1), exportOffline ? { key: pass, includeEarlier: true } : { key: pass });
+    assert.deepEqual(exportRequests.at(-1), { key: pass });
     assert(d.suggestedFilename().endsWith("." + extension));
     const text = fs.readFileSync(await d.path(), "utf8");
     assert.equal(downloads.length, previous + 1);
@@ -134,7 +134,7 @@ try {
         "source",
       ]);
   }
-  await p.locator(".include-earlier input").check();
+  assert.equal(await p.locator(".include-earlier").count(), 0);
   exportOffline = true;
   const offline = await download("txt");
   assert(!offline.includes("投稿测试"));
