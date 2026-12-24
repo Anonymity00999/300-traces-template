@@ -192,7 +192,7 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
           </button>
         )}
         <div role="status">
-          {!busy && loaded && !selected && !error && (zh ? "这个回执码下还没有反馈。" : "No feedback yet for this receipt code.")}
+          {!busy && loaded && !selected && !error && (zh ? "这个回执码下暂时查不到来信。" : "We couldn’t find messages for this receipt code.")}
           {busy
             ? zh
               ? "正在确认…"

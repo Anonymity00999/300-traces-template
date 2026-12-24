@@ -541,6 +541,43 @@
 .passport-dialog code {
   user-select: all;
 }
+.passport-dialog .passport-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-block: 12px 10px;
+}
+.passport-dialog .passport-code-row code {
+  flex: 1 1 13rem;
+  min-width: 0;
+  margin: 0;
+  padding: .7em .8em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  display: grid;
+  align-content: center;
+  text-align: start;
+  line-height: 1.55;
+}
+.passport-code-row .read-button { min-height: 44px; flex: 0 1 auto; }
+.passport-dialog .passport-group { border-top: 1px solid var(--line); }
+.passport-group > summary {
+  min-height: 44px;
+  align-content: center;
+  padding-block: 6px;
+  cursor: pointer;
+  color: var(--accent-dark);
+  font: 600 max(14px, var(--reading-small-size, .875rem))/1.5 var(--archive-font-ui);
+}
+.passport-group-body { padding-block: 0 13px; }
+.passport-group-body .passport-retention { max-width: none; margin-top: 0; }
+.passport-group-body .history-transfer { margin-top: 10px; }
+.passport-dialog > #passport-intro { margin-block: 0 14px; text-wrap: pretty; }
+.passport-dialog > .dialog-feedback { margin-block: 4px 10px; }
+.passport-dialog .receipt-progress { margin-top: 0; }
+.passport-dialog .receipt-progress summary { min-height: 44px; align-content: center; }
+
 .feedback-header-entry .delivery-badge {
   font-size: 1em;
   color: #315f59;

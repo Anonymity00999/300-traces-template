@@ -54,7 +54,16 @@ node scripts/check-edge.mjs https://example.org
 ## 5　容量、休眠与独立接管
 
 - 每次发布冻住范围与回退版，逐条核历史要求；分别核实际套餐余额、峰值、传输、函数CPU、读写索引、长期空间及异常请求。至少一万月访客目标需要负载实测。
-- 观影房休眠需在前后端拒绝进入与写入、无轮询/心跳/存储；当前关闭候选未发布。公开列表及私有同步分别计量。
-- 回归双地区主片/字幕兜底、原码自动关联、取消旧扫描、30天文案。实机与模拟分开。
+- 原作已休眠，本轮模板默认关闭观影房。确认静止页不拉取房间数据，服务端拒绝房间读写，无轮询、心跳或存储操作。
+- 在目标地区实机测试主片和广播，从片头听到片尾并核字幕。另测只打开、快进到尾、切换平台、播放中断、旧足迹恢复，确认不会误报完整播放。哔哩哔哩不自动判断。
+- 中英文逐项复查旧码、导出和恢复。测试五种个人文件与离线备份的区别，检查导入取消、重复、跨码隔离和旧数据。不要把旧版 30 天提示当作云端保证。
 - 独立测试存储验证投稿、来信、审核、恢复、幂等、权限及回退；关闭AI后作者自己登录平台与审核入口完成接管。未实测不标通过。
 - 公开资料更新、校验清单、代码、构建、部署、独立复刻分别验收。
+
+## Motion and media checks · 2026-12-24
+
+- [ ] Compare the opening and the page ending at the same desktop and phone sizes. Record first paint, reader readiness, reduced motion, keyboard controls, off-screen pausing and layout stability. Keep unapproved illustrations out of this template.
+- [ ] Run `node tests/media-end-browser.mjs dist` on the built reader. It simulates player events without streaming. Verify real networks, permission, content and caption alignment separately.
+- [ ] Check both English and Chinese with `node tests/completion-browser.mjs dist` and `node tests/quiet-reader-browser.mjs dist`. Confirm previously opened media do not acquire a playback check after restore.
+
+Track open questions in [the public checklist](https://github.com/Anonymity00999/300-traces-template/issues/1).

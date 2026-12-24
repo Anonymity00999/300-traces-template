@@ -4,8 +4,8 @@ import test from "node:test";
 
 // Run the production handler against a private in-memory store, never a live room.
 const data = new Map();
-let lists, writes, reads;
-const resetCounts = () => { lists = writes = reads = 0; };
+let lists, writes, reads, deletions;
+const resetCounts = () => { lists = writes = reads = deletions = 0; };
 globalThis.roomFixture = {
   async put(path, body, options) {
     writes++;
@@ -27,11 +27,19 @@ globalThis.roomFixture = {
     return { blobs, hasMore: rows.length > offset + limit, cursor: String(offset + limit) };
   },
   async del(paths) {
+    deletions++;
     for (const path of [paths].flat()) data.delete(path);
   },
 };
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier.endsWith("/watch-room-availability.js")) {
+      // Only the separately imported historical fixture can set the gate to true.
+      if (context.parentURL?.endsWith("?legacy-fixture")) return {
+        shortCircuit: true, url: "data:text/javascript,export%20const%20WATCH_ROOM_ENABLED%3Dtrue%3B",
+      };
+      return next(specifier.slice(0, -3) + ".ts", context);
+    }
     if (specifier === "@vercel/blob") {
       const source = "export const { put, get, list, del } = globalThis.roomFixture;";
       return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(source) };
@@ -39,9 +47,36 @@ const hooks = registerHooks({
     return next(specifier === "./_archive.js" ? "./_archive.ts" : specifier, context);
   },
 });
-const { default: handle } = await import("../api/community.ts");
+const { default: current } = await import("../api/community.ts");
+const { default: handle } = await import("../api/community.ts?legacy-fixture");
 hooks.deregister();
 
+test("dormant room routes cannot reach Blob or the health endpoint", async () => {
+  resetCounts();
+  const paths = [
+    { query: {watchRoom: "1", room: "TEST"} }, { query: {watchRoom: "1", health: "1"} },
+    { query: {watchRoom: ["1", "0"]} }, { url: "/api/watch-room" },
+    { originalUrl: "/api/watch-room/TEST" }, { url: "/api/community?watchRoom=1&room=TEST" },
+    { url: "/api/%77atch-room/TEST" }, { url: "/api/community?watchRoom=" },
+  ];
+  for (const route of paths) {
+    for (const [method, action] of [["GET"], ["HEAD"], ["PUT"], ["DELETE"], ["PATCH"], ["OPTIONS"],
+      ["POST", "join"], ["POST", "message"], ["POST", "leave"], ["POST", "heartbeat"]]) {
+      const res = {
+        status(code) { this.code = code; return this; },
+        setHeader(name, value) { this[name] = value; return this; },
+        send(raw) { this.payload = JSON.parse(raw); },
+      };
+      await current({ ...route, method, body: { action, room: "TEST", nickname: "Synthetic" } }, res);
+      assert.equal(res.code, method === "OPTIONS" ? 204 : 403);
+      assert.equal(res["cache-control"], "no-store");
+      if (method !== "OPTIONS") assert.deepEqual(res.payload, {ok: false, code: "watch_room_inactive"});
+    }
+  }
+  assert.deepEqual([lists, writes, reads, deletions], [0, 0, 0, 0]);
+});
+
+// Historical behavior remains covered without changing the public switch.
 async function request(room, body) {
   resetCounts();
   const res = {
@@ -54,7 +89,7 @@ async function request(room, body) {
   return res;
 }
 
-test("room reads use a single listing and never return another participant’s posting token", async () => {
+test("historical fixture: room reads use a single listing and never return another participant’s posting token", async () => {
   const joined = await request("SEA1", { action: "join", nickname: "A" });
   assert.equal(joined.code, 201);
   assert.deepEqual([lists, writes], [1, 1]);
@@ -83,7 +118,7 @@ test("room reads use a single listing and never return another participant’s p
   assert.ok(!data.has(path));
 });
 
-test("a refresh loads at most 80 messages and applies retention while reading", async () => {
+test("historical fixture: a refresh loads at most 80 messages and applies retention while reading", async () => {
   const now = Date.now();
   for (let i = 0; i < 202; i++) {
     const uploadedAt = new Date(now - (i === 201 ? 25 * 3600000 : i * 1000));

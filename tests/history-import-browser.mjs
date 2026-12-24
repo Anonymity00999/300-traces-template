@@ -91,7 +91,8 @@ async function readOne(page, except) {
   assert.notEqual(href, except);
   // Exercise the actual read action without opening a third-party page.
   await link.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), { once: true }));
-  await Promise.all([saved(page), link.press("Enter")]);
+  await link.press("Enter");
+  await Promise.all([saved(page), page.locator(".progress-section .sync-now:enabled").click()]);
   assert.equal(await page.locator(".progress-total strong").innerText(), "1");
   return href;
 }
@@ -101,6 +102,7 @@ async function transfer(page, name) {
   if (!(await menu.locator(".reader-tools-panel").isVisible())) await menu.locator("summary").click();
   await menu.getByRole("button", { name, exact: true }).click();
   const panel = page.locator(passSelector + " .history-transfer");
+  await page.locator(passSelector + " .passport-group:has(.history-transfer) summary").click();
   await panel.waitFor();
   return panel;
 }

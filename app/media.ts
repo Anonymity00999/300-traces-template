@@ -97,7 +97,7 @@ import type { PeriodAudio } from "./data/period-audio";
 
 // Curated publisher endpoints only. Public RSS is a playback route, not a licence to mirror.
 export const PUBLISHER_AUDIO_HOSTS = new Set([
-  "jt.ximalaya.com", "tk.wavpub.com", "dts-api.xiaoyuzhoufm.com",
+  "jt.ximalaya.com", "tk.wavpub.com", "dts-api.xiaoyuzhoufm.com", "media.xyzcdn.net",
   "vscs.cctv.cn", "on-demand.radionz.co.nz", "flex.acast.com",
   "audio.audiomeans.fr", "radionuevomundo.cl", "pinecast.com",
   "mediacore-live-production.akamaized.net", "sbs-podcast.streamguys1.com",

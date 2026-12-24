@@ -8,11 +8,15 @@
 
 Recorded inventory: 294 reading traces, 56 images, 22 events, 37 sound entries and sources for three films, with source code, bilingual data and captions.
 
+- [文章 / Traces 1](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/trace-data-0.json) · [2](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/trace-data-1.json) · [3](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/trace-data-2.json) · [事件 / Events](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/period-events.ts)
+- [节目及外部来源 / Audio sources](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/period-audio.ts) · [主片 / Film](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/film-entrance.ts) · [彩蛋 / Bonus films](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/scratch-films.ts)
 - [图片 / Images](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images) — JPG、PNG、WebP 等文件，点击单个文件预览或下载。
 - [音频 / Audio](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) — 仓库内的 MP3。其他外部音视频从原作的来源链接访问。
 - [字幕与文字稿 / Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts) — 现有字幕和文字资料。
 
-These are existing public files, not a new media release. Privacy and reuse permissions require individual checks. Linked sources are not necessarily included as local files; private records, raw Word documents and film masters remain excluded.
+原作的再发布范围请向作者确认。第三方素材请逐项核对来源、署名及许可。
+
+Check republication rights for the original with the artist. Verify third-party permissions and credits separately. Some entries link to other sites. Private records, original documents and film masters remain excluded.
 
 ## 交给 AI / For AI
 

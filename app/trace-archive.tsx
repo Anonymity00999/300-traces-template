@@ -17,6 +17,7 @@ import { useAccessibility, SkipLinks } from "./accessibility";
 import { AmbientSoundButton, PeriodSoundSection } from "./period-sound";
 import { MediaEntrance } from "./film-player";
 import { filmForLocale, type FilmRoute } from "./media";
+import { playedThrough } from "./media-end";
 import { publicLinks, vimeoUrl, bilibiliVideoUrl } from "./reader-catalog";
 import { formatPeriodDate, initialReaderLocale } from "./reader-labels";
 import { StartupClock, TimeEchoView, RiverLayer, useReaderClock } from "./reader-clock";
@@ -88,6 +89,7 @@ export function TraceArchive() {
     setPeriodArticleReadIds,
     syncReady,
     syncState,
+    syncNow,
     localStorageHydrated,
     restorePass,
     cancelRestore,
@@ -95,6 +97,7 @@ export function TraceArchive() {
     confirmRegisteredPass,
     importHistory,
     markTraceRead,
+    confirmPlayback,
     markContentRead,
     scratchResetAt,
     resetScratch,
@@ -263,12 +266,15 @@ export function TraceArchive() {
         <div className="archive-content" id="top">
           <section className="intro-block">
             <MediaEntrance
-              key={`${locale}-${film.route}`}
+              key={`${locale}-${film.route}-${passport}`}
               text={t}
               locale={locale}
               film={film}
               switchTarget={alternate.sourceUrl ? alternate.platform : undefined}
               loadOnSwitch={filmChoice?.load}
+              onInitialFallback={film.route === "vimeo" && !filmChoice && alternate.sourceUrl
+                ? () => setFilmChoice({ route: "bilibili", load: true })
+                : undefined}
               onSwitch={load => {
                 recordActivity({ kind: "film", id: "main", status: alternate.route }, passport);
                 setFilmChoice({ route: alternate.route, load });
@@ -276,6 +282,8 @@ export function TraceArchive() {
               cinemaMode={cinemaMode}
               onCinemaModeChange={setCinemaMode}
               onMarkRead={() => markContentRead("film", "main")}
+              finished={playedThrough(readSet, "film-main")}
+              onFinished={() => confirmPlayback("film", "main")}
             />
             <div className="archive-title-field">
               <div className="title-copy">
@@ -292,7 +300,7 @@ export function TraceArchive() {
             localOpenings={localOpenings}
             cinemaMode={cinemaMode}
             {...labels}
-            {...{ allTraces, publicEventEntries, relatedLinks, readSet, syncState }}
+            {...{ allTraces, publicEventEntries, relatedLinks, readSet, syncState, syncNow }}
           />
           <div className="managed-content-order">
             <PeriodSection
@@ -322,6 +330,9 @@ export function TraceArchive() {
               onRead={markTraceRead}
             />
             <PeriodSoundSection
+              key={"sounds-" + passport}
+              readSet={readSet}
+              onFinished={(id) => confirmPlayback("audio", id)}
               locale={locale}
               text={t}
               date={periodDate}

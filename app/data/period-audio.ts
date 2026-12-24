@@ -16,6 +16,8 @@ export type PeriodAudio = {
   playbackUrl?: string;
   /** Unmodified publisher-hosted media, discovered on this exact source/feed. Never rehosted. */
   publisherStream?: { url: string; evidenceUrl: string };
+  /** The publisher’s episode or a labelled interview from it. External pages never drive the local caption clock. */
+  alternatePage?: { kind: "apple" | "interview"; url: string };
   downloadUrl?: string;
   license?: string;
   licenseUrl?: string;
@@ -57,6 +59,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "weknownothing-spring-2026-03-17", date: "2026-03-17", sourceDate: "2026-03-17", dateBasis: "publication",
+    alternatePage: { kind: "apple", url: "https://podcasts.apple.com/cn/podcast/id1482731836?i=1000755666173" },
     sourceUrl: "https://www.xiaoyuzhoufm.com/episode/69b80971caaea1fb3b98d522",
     sourceLabel: "中国 · 文化有限", sourceLabelEn: "China · We Know Nothing",
     titleZh: "春日特辑：所有的愿望都在发芽，连遥远的星辰都触手可及",
@@ -64,7 +67,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteZh: "星光、超哥和大壹分享春天里的音乐、电影与阅读。",
     noteEn: "Xingguang, Chaoge and Dayi share what they’ve been listening to, watching and reading this spring.",
     duration: "114分36秒", creator: "文化有限 · 星光、超哥、大壹",
-    publisherStream: { url: "https://tk.wavpub.com/WPDL_JGVVmZDenMdmuEKedSPKcWaEEangsumgPfxDLrUVUsZqDxNZWmNkkQhTCV-42.m4a", evidenceUrl: "https://s1.proxy.wavpub.com/weknownothing.xml" }, status: "approved",
+    publisherStream: { url: "https://media.xyzcdn.net/5e4515bd418a84a046e2b11a/lnH2ES-oAmrkWSz0ols35xSEqpQd.m4a", evidenceUrl: "https://www.xiaoyuzhoufm.com/episode/69b80971caaea1fb3b98d522" }, status: "approved",
   },
   {
     id: "bannatie-315-openclaw-2026-03-17", date: "2026-03-17", sourceDate: "2026-03-17", dateBasis: "publication",
@@ -90,6 +93,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "storyfm-floating-life-2026-03-19", date: "2026-03-19", sourceDate: "2026-03-19", dateBasis: "publication",
+    alternatePage: { kind: "apple", url: "https://podcasts.apple.com/cn/podcast/id1256399960?i=1000756130626" },
     sourceUrl: "https://www.xiaoyuzhoufm.com/episode/69bbc7982d318777c9b5ec77",
     sourceLabel: "中国 · 故事FM", sourceLabelEn: "China · Story FM",
     titleZh: "妈妈在南方的「浮萍」人生",
@@ -97,7 +101,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteZh: "甜甜讲述母亲离乡谋生、支撑家庭的经历。含贫困、家庭冲突与陪酒工作的叙述。",
     noteEn: "Tiantian recalls how her mother left home to earn a living and support her family. She talks about poverty, family conflict and her mother’s work drinking with customers as a hostess.",
     duration: "38分46秒", creator: "故事FM · 讲述者甜甜 · 爱哲 · 文卓",
-    publisherStream: { url: "https://tk.wavpub.com/WPDL_YppxKHhRxsRdQCFgTRYSjXaFUSdBtsrhthbyyBNZwjRFNEfhhMsWUEGYLk-6b.mp3", evidenceUrl: "https://feeds.storyfm.cn/storyfm.xml" }, status: "approved",
+    publisherStream: { url: "https://media.xyzcdn.net/5e280fad418a84a0461fb38b/loZu3ZsDd4feUG54jt5WxxWdXsoo.m4a", evidenceUrl: "https://www.xiaoyuzhoufm.com/episode/69bbc7982d318777c9b5ec77" }, status: "approved",
   },
   {
     id: "zhankai-spring-mindset-2026-03-20", date: "2026-03-20", sourceDate: "2026-03-20", dateBasis: "publication",
@@ -163,13 +167,14 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "radio-nuevo-mundo-2026-03-20", date: "2026-03-20", sourceDate: "2026-03-20", dateBasis: "publication",
+    alternatePage: { kind: "interview", url: "https://www.youtube.com/watch?v=-MA5UbxO_Kk" },
     sourceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/",
     sourceLabel: "智利 · Radio Nuevo Mundo · 西班牙语", sourceLabelEn: "Chile · Radio Nuevo Mundo · Spanish",
     titleZh: "每条新闻的背后：3月20日", titleEn: "Behind Each News Story · 20 March",
     noteZh: "智利西班牙语时事节目《每条新闻的背后》讨论当天的新闻。",
     noteEn: "Behind Each News Story, a Spanish-language current affairs programme from Chile, looks at the day’s news.",
     duration: "43分52秒", creator: "Radio Nuevo Mundo",
-    publisherStream: { url: "https://radionuevomundo.cl/wp-content/uploads/2026/03/032026-LQHTCN.mp3", evidenceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/" }, status: "approved",
+    publisherStream: { url: "https://radionuevomundo.cl/wp-content/uploads/2026/03/032026-LQHTCN.mp3?_=1", evidenceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/" }, status: "approved",
   },
   {
     id: "rnz-polyfest-2026-03-21", date: "2026-03-21", sourceDate: "2026-03-21", dateBasis: "broadcast",
@@ -534,6 +539,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "sbs-culture-360-cat-2026-03-22",
+    alternatePage: { kind: "apple", url: "https://podcasts.apple.com/au/podcast/id1783008406?i=1000756521272" },
     publisherStream: { url: "https://sbs-podcast.streamguys1.com/culture-360/20260322100015-cantonese-0ecd0159-9335-46bb-be52-4b40b17838e2.mp3?awCollectionId=culture-360&awGenre=Society+and+Culture&awEpisodeId=0000019c-f083-dba5-a3bc-f8f7fbd10000", evidenceUrl: "https://www.sbs.com.au/language/chinese/zh-hant/podcast-episode/culture-360-keeping-a-cat-in-ancient-china-part1/4lxny0dw4" },
     date: "2026-03-22",
     sourceDate: "2026-03-22",

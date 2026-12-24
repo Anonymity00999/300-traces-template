@@ -89,7 +89,9 @@ export function CompletionScene({
           kind={current}
           dismiss={dismiss}
           description={
-            locale === "zh" ? `${name} · 已完成` : `${name} · Complete`
+            current === "audio" || current === "film" || current === "all"
+              ? locale === "zh" ? `${name} · 已全部打开` : `${name} · All opened`
+              : locale === "zh" ? `${name} · 已完成` : `${name} · Complete`
           }
           count={count}
         />

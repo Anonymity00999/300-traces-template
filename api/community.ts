@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { del, list } from "@vercel/blob";
+import { WATCH_ROOM_ENABLED } from "../app/watch-room-availability.js";
 import { listJson, readJson, rebuildPublicCommunityIndex, sendJson, text, type PublicCommunityIndex, validPublicCommunityIndex, writeJson } from "./_archive.js";
 
 type CommunityTrace = { id: string; schemaVersion?: number; recordKind?: "witness"; url: string; publishedAt?: string; title: string; excerpt: string; createdAt: string; type?: "idea" | "article" | "answer"; status: "approved" };
@@ -152,8 +153,27 @@ async function watchRoomHandler(req: any, res: any) {
   }
 }
 
+// The dormant route precedes health, validation, authentication and all storage.
+// Keep the previous implementation above for the isolated regression fixture.
+function isWatchRoom(req: any) {
+  if (Object.prototype.hasOwnProperty.call(req.query ?? {}, "watchRoom")) return true;
+  for (const raw of [req.url, req.originalUrl]) {
+    if (typeof raw !== "string") continue;
+    try {
+      const url = new URL(raw, "https://localhost/");
+      if (url.searchParams.has("watchRoom") || /^\/api\/watch-room(?:\/|$)/i.test(decodeURIComponent(url.pathname))) return true;
+    } catch { /* the router handles malformed URLs */ }
+  }
+  return false;
+}
+
 export default async function handler(req: any, res: any) {
-  if (req.query?.watchRoom === "1") return watchRoomHandler(req, res);
+  res.setHeader("cache-control", "no-store");
+  if (isWatchRoom(req)) {
+    if (req.method === "OPTIONS") return sendJson(res, 204, {});
+    if (!WATCH_ROOM_ENABLED) return sendJson(res, 403, { ok: false, code: "watch_room_inactive" });
+    return watchRoomHandler(req, res);
+  }
   if (req.method === "OPTIONS") return sendJson(res, 204, {});
   if (req.method !== "GET") return sendJson(res, 405, { error: "只允许读取已经接住的资料。" });
   if (req.query?.health === "1") {

@@ -142,8 +142,8 @@ export function ReaderHeader({
       triggerTimeGesture("restore");
     }
     const syncNote = zh
-      ? "尚未确认同步，联网后请再试。"
-      : "Sync not confirmed. Try again when you’re online.";
+      ? "暂时无法确认这个码能否在别处使用，请联网后再试。"
+      : "We couldn’t confirm that this code works on other devices. Try again when you’re online.";
     const result = copied ? t.copied : t.copyError;
     setPassStatus(available ? result : result + (zh && copied ? "。" : " ") + syncNote);
   }
@@ -273,64 +273,75 @@ export function ReaderHeader({
             role="dialog"
             aria-modal="true"
             aria-labelledby="passport-title"
-            aria-describedby="passport-retention"
+            aria-describedby="passport-intro"
           >
             <button className="dialog-close" onClick={closePassport} type="button" aria-label={t.dialogClose}>
               ×
             </button>
             <h2 id="passport-title">{t.passportTitle}</h2>
-            <p>{t.passportIntro}</p>
-            <small className="passport-retention" id="passport-retention">
-              {t.passportRetention}
+            <div className="passport-code-row">
+              <code dir="ltr" translate="no">{passport}</code>
               <button
+                className="read-button"
                 type="button"
-                className="passport-backup"
-                onClick={() => {
-                  closePassport();
-                  openDownloads();
-                }}
+                onClick={copyPassport}
+                disabled={!!passBusy || !passport}
               >
-                {t.passportBackup}
+                {passBusy === "copy" ? (zh ? "正在复制…" : "Copying…") : t.copy}
               </button>
-              {zh ? "。" : "."}
-            </small>
-            <code dir="ltr" translate="no">{passport}</code>
-            <button
-              className="read-button"
-              type="button"
-              onClick={copyPassport}
-              disabled={!!passBusy || !passport}
-            >
-              {passBusy === "copy" ? (zh ? "正在复制…" : "Copying…") : t.copy}
-            </button>
-            <div inert={passBusy !== null}>{historyTransfer}</div>
-            <hr />
-            <label>
-              {t.restoreLabel}
-              <input
-                type="password"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                maxLength={100}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) void restore();
-                }}
-                value={restoreValue}
-                onChange={(event) => {
-                  cancelPassRequest();
-                  setRestoreValue(event.target.value);
-                }}
-              />
-            </label>
-            <button className="open-button" type="button" onClick={restore} disabled={!!passBusy}>
-              {passBusy === "restore" ? (zh ? "正在取回…" : "Restoring…") : t.restoreButton}
-            </button>
+            </div>
             {passStatus && (
               <p className="dialog-feedback" role="status" aria-atomic="true">
                 {passStatus}
               </p>
             )}
+            <p id="passport-intro">{t.passportIntro}</p>
+            <details className="passport-group passport-recovery" inert={passBusy === "copy"}>
+              <summary>{zh ? "用旧回执码恢复（不同码的足迹不合并）" : "Restore with a saved code (histories stay separate)"}</summary>
+              <div className="passport-group-body">
+                <label>
+                  {t.restoreLabel}
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    maxLength={100}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.nativeEvent.isComposing) void restore();
+                    }}
+                    value={restoreValue}
+                    onChange={(event) => {
+                      cancelPassRequest();
+                      setRestoreValue(event.target.value);
+                    }}
+                  />
+                </label>
+                <button className="open-button" type="button" onClick={restore} disabled={!!passBusy}>
+                  {passBusy === "restore" ? (zh ? "正在取回…" : "Restoring…") : t.restoreButton}
+                </button>
+              </div>
+            </details>
+            <details className="passport-group" inert={passBusy !== null}>
+              <summary>{zh ? "备份与导入" : "Backup and import"}</summary>
+              <div className="passport-group-body">
+                <small className="passport-retention" id="passport-retention">
+                  {t.passportRetention}
+                  <button
+                    type="button"
+                    className="passport-backup"
+                    onClick={() => {
+                      closePassport();
+                      openDownloads();
+                    }}
+                  >
+                    {t.passportBackup}
+                  </button>
+                  {zh ? "。" : "."}
+                </small>
+                <div inert={passBusy !== null}>{historyTransfer}</div>
+              </div>
+            </details>
             <div className="receipt-progress" inert={passBusy !== null}>
               <LetterProgress key={"letters-" + passport} locale={locale} pass={passport} />
               <ContributionProgress key={"posts-" + passport} locale={locale} participantKey={passport} />

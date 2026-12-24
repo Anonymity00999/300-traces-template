@@ -87,7 +87,28 @@ export function useModalDialog(ref: RefObject<HTMLElement | null>, open: boolean
   }, [open, ref]);
 }
 export function SkipLinks({ locale }: { locale: "zh" | "en" }) {
-  return <nav aria-label={locale === "zh" ? "跳至内容" : "Skip to content"}><a className="skip-to-content" href="#encounter-heading">{locale === "zh" ? "跳至阅读" : "Skip to reading"}</a><a className="skip-to-content" href="#media-entrance-heading">{locale === "zh" ? "跳至主片" : "Skip to film"}</a><a className="skip-to-content" href="#period-sound-heading">{locale === "zh" ? "跳至声音" : "Skip to sound"}</a></nav>;
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = nav.current;
+    if (!root) return;
+    // A previously focused skip link must not remain over the page when
+    // the reader switches to a trackpad, mouse wheel, or touchscreen.
+    const pointerScroll = () => {
+      if (root.contains(document.activeElement)) root.dataset.scrollInput = "pointer";
+    };
+    const keyboardInput = (event: KeyboardEvent) => {
+      if (!event.altKey && !event.ctrlKey && !event.metaKey) delete root.dataset.scrollInput;
+    };
+    window.addEventListener("wheel", pointerScroll, { passive: true, capture: true });
+    window.addEventListener("touchmove", pointerScroll, { passive: true, capture: true });
+    window.addEventListener("keydown", keyboardInput, true);
+    return () => {
+      window.removeEventListener("wheel", pointerScroll, true);
+      window.removeEventListener("touchmove", pointerScroll, true);
+      window.removeEventListener("keydown", keyboardInput, true);
+    };
+  }, []);
+  return <nav ref={nav} className="skip-content-nav" aria-label={locale === "zh" ? "跳至内容" : "Skip to content"}><a className="skip-to-content" href="#encounter-heading">{locale === "zh" ? "跳至阅读" : "Skip to reading"}</a><a className="skip-to-content" href="#media-entrance-heading">{locale === "zh" ? "跳至主片" : "Skip to film"}</a><a className="skip-to-content" href="#period-sound-heading">{locale === "zh" ? "跳至声音" : "Skip to sound"}</a></nav>;
 }
 export function AccessibilityControls({ locale }: { locale: "zh" | "en" }) {
   const zh = locale === "zh";

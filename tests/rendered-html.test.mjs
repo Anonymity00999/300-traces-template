@@ -71,11 +71,14 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     ])
       assert.equal(t[k], "");
     assert.equal(t.progressScope, resolvePageCopy(locale).progressScope, "Old settings must not replace the retention notice");
-    assert.match(t.progressScope, zh ? /云端阅读足迹自最后一次同步起预计保留 30 天/ : /in the cloud for 30 days after your last sync/);
-    assert.match(t.progressScope, zh ? /尽早下载备份/ : /download a backup soon/);
-    assert.doesNotMatch(t.progressScope, /计划|尚未生效|plan to|in effect yet/i);
-    assert.match(t.passportRetention, zh ? /预计保留 30 天.*最后一次同步.*仍有可能找回.*无法保证.*意外丢失/ : /30 days after your last sync.*may be available longer.*can’t guarantee.*To be safe/);
-    assert.match(t.passportBackup, zh ? /尽早下载备份/ : /download a backup now/);
+    assert.doesNotMatch([t.progressScope, t.passportRetention].join(" "), /30\s*(?:天|日|days?)|永久|forever/i);
+    assert.match(t.progressScope, zh ? /保存期限.*回执码.*备份与导入/ : /how long.*Receipt code.*Backup and import/);
+    assert.match(t.passportRetention, zh ? /离线.*JSON.*不含回执码、投稿或反馈/ : /JSON.*offline.*leaves out your receipt code, submissions and feedback/);
+    assert.equal(t.passportBackup, zh ? "选择导出格式" : "choose an export format");
+    assert.match(t.personalExportIntro, zh ? /不用等同步.*联网.*含回执码.*不含私信正文/ : /without waiting.*submissions.*receipt code.*no private messages/);
+    assert.match(t.personalExportPartial, zh ? /投稿可能缺失/ : /submissions may be missing/);
+    assert.match(t.personalExportEmpty, zh ? /这份文件/ : /This file/);
+    assert.match(t.queued, zh ? /尚未确认送达.*重试发送/ : /haven’t confirmed delivery.*Retry sending/);
     assert.match(t.passportIntro, zh ? /清除浏览器数据.*未同步/ : /clear your browser data.*hasn’t synced/);
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
     if (zh) {
@@ -91,7 +94,7 @@ test("both languages keep authored titles while old settings cannot reintroduce 
 test("old settings cannot reintroduce editorial notes or replace delivery and sync states", async () => {
   const { settings } = JSON.parse(await source("app/data/public-snapshot.json"));
   const removed = ["status", "note", "periodImageNote", "periodEventsNote", "qrIntro", "translationNote", "mediaFallback", "receivedTitle", "linksIntro"];
-  const protectedKeys = ["device", "passportIntro", "passportRetention", "passportBackup", "filmInvitation", "queued", "queuedTitle", "sent", "cloudWaiting", "cloudSynced", "periodImageTitle", "personalExported", "mediaUnavailable", "secondaryIntro", "participationIntro"];
+  const protectedKeys = ["device", "progressScope", "feedbackMessage", "personalExportIntro", "personalExportPartial", "personalExportIncomplete", "personalExportEmpty", "passportIntro", "passportRetention", "passportBackup", "filmInvitation", "queued", "queuedTitle", "sent", "cloudWaiting", "cloudSynced", "periodImageTitle", "personalExported", "mediaUnavailable", "secondaryIntro", "participationIntro"];
   const stale = Object.fromEntries([...removed, ...protectedKeys].map(k => [k, "old workflow"]));
   for (const locale of ["zh", "en"]) {
     const t = resolvePageCopy(locale, { ...settings[locale], ...stale });
@@ -184,8 +187,10 @@ test("public project materials are present without private credentials", async (
     /href="\/project-materials\/(?:architecture\.md|changelog\.md|art-direction-references\.md|300-traces-source-package-2026-08-30\.zip|300-traces-archive-data-2026-08-30\.zip)"/,
   );
   assert.match(copy, /materialsTitle/);
-  assert.match(materialsReadme, /public-safe materials/);
-  assert.match(materialsReadme, /Anyone may download/);
+  assert.doesNotMatch(page, /Annoymity00999/);
+  assert.match(materialsReadme, /Download project ZIP.*300-traces-template\/archive\/refs\/heads\/main\.zip/);
+  assert.match(materialsReadme, /Verify third-party permissions and credits separately/);
+  assert.match(materialsReadme, /Private records, original documents and film masters remain excluded/);
   assert.doesNotMatch(materialsReadme, /encrypted archive/);
   assert.match(architecture, /Public-safe architecture/);
   assert.match(changelog, /Public materials release/);
@@ -449,8 +454,9 @@ test("public reads are cached and quiet by default", async () => {
   const atmosphere = await source("api/atmosphere.ts");
   const media = await source("api/media-submission.ts");
 
-  assert.match(archive, /120000/);
-  assert.match(mainland, /120000/);
+  assert.match(archive, /observePublicRefresh\(refreshCommunity,/);
+  assert.match(mainland, /addEventListener\("online", refresh\)/);
+  assert.doesNotMatch(archive + mainland, /setInterval\(/);
   assert.doesNotMatch(room, /setInterval|void pull\(/);
   assert.match(community, /s-maxage=120/);
   assert.match(settings, /s-maxage=300/);

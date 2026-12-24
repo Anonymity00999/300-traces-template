@@ -1,6 +1,11 @@
 # Website art-direction references
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+
+## Playback feedback in the template
+
+A small mark and a text label can acknowledge a completed recording without interrupting the next encounter. Keep opening counts legible on their own, preserve feedback with reduced motion, and let readers move on without waiting for animation.
+
 ## Selected artist sites · 2026-08-28
 
 These are observations of the artists’ official websites, not claims that the
@@ -112,4 +117,4 @@ gradient palette, clock face and transition remain original to this project.
   error screen when an outside source is unavailable.
 
 ## Design development through December 2026
-The artist-site observations above remain dated research. The implemented work developed its own visual language: ocean entrance and left-edge figure, curved glass clock, river of names, dated archive layers, one clear photograph instead of obstructive overlays, restrained interaction, and scratch-film encounters. Later changes emphasize opening speed, sound continuity, subtitles, touch/keyboard use, reduced motion and bilingual reading. Reuse these principles with your own theme and materials rather than blindly copying the visual system. Preserve attribution and distinguish historical proposals from actual code. See [current handoff](../../docs/current-status.md).
+The artist-site observations above remain dated research. The implemented work developed its own visual language: ocean entrance and left-edge figure, curved glass clock, river of names, dated archive layers, one clear photograph instead of obstructive overlays, restrained interaction, and scratch-film encounters. Later changes emphasize opening speed, sound continuity, subtitles, touch/keyboard use, reduced motion and bilingual reading. Reuse these principles with your own theme and materials rather than blindly copying the visual system. Preserve attribution and distinguish historical proposals from actual code. See [current handoff](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md).

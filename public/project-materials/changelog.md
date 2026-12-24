@@ -1,12 +1,22 @@
 # 300 Traces / 300条痕迹 · Changelog
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 
-## 2026-12-24 · Reuse, sustainability and owner autonomy
+## 2026-12-24 · Public template branch
+
+- Distinguish an opening from complete playback of the Vimeo main film or native audio. Count an end event only with coverage of the full recording. Leave older openings intact and avoid automatic completion for Bilibili.
+- Revisit submission receipts, retries and review, plus bilingual guidance on exports, isolated history imports and cloud retention. The former 30-day message did not establish a recovery guarantee.
+- Keep shared viewing off by default in the page and API. Retain the independent, optional Blob backend. Check external audio reachability and captions separately for each target region.
+
+## 2026-12-24 · Original artwork
+
+- The original now uses Workers and D1, batches reading updates and keeps shared viewing dormant. Its owner can pause and resume intake at `/review#manage`. These services are separate from the template.
+
+## 2026-12-24 · Earlier planning
 - Defined the two public goals: help others build similar independently owned art sites and share public materials/sources. Credit author concept, Codex-assisted construction and AI-compiled records. Updated the bilingual README, AI entry and project documentation.
-- Test-stage capacity target: at least 10,000 monthly visitors. Legacy Blob calls can exhaust free quotas; D1, batched local-first sync, indexed public snapshots and zero routine Blob operations are candidates, not deployed.
-- Keep shared viewing dormant; old manual backend remains. Default-off gate not yet released.
-- Independent owner review, provider accounts, backup and recovery do not require AI; unified native management and automated monitoring are plans.
+- The initial capacity plan considered D1, local-first batches and fewer storage operations. Monthly traffic targets still need measurement.
+- Proposed disabling shared viewing at the client and server.
+- Planned independent owner review, backup and recovery. Monitoring still requires separate setup.
 
 ## 2026-12-14—16 · Reading, media and review
 - Responsive ocean cover, early HTML clock, cached/offline repeat access, dated materials and source credits.
@@ -165,7 +175,7 @@
   backup for compatibility, without presenting them as current public entry
   forms.
 - Added encounter-group ordering and second-level link ordering in the private
-  workspace. A shared `activityId` now keeps related Zhihu, Notion and other
+  workspace. A shared `activityId` now keeps related public
   channels together on the public page.
 - Added the China App Store entrance for Caritas 一叶心舟, marked in the
   project as containing a complete theology answer collection.

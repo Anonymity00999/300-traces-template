@@ -16,3 +16,13 @@ test("a fresh clone contains no default connection to another site's API", () =>
   const snapshot = JSON.parse(source("app/data/public-snapshot.json"));
   assert.deepEqual(Object.keys(snapshot).sort(), ["events", "guestbook", "media", "settings", "traces"]);
 });
+
+test("the template keeps the public review check and omits the original intake controls", () => {
+  const view = source("app/contribution-review.tsx");
+  assert.match(view, /result\.item\?\.id !== item\.id/);
+  assert.match(view, /result\.item\.revision !== item\.revision \+ 1/);
+  assert.match(view, /publicResponse\.status !== 200/);
+  assert.match(view, /!Array\.isArray\(publicData\?\.items\)/);
+  assert.match(view, /!publicData\.items\.every\(visibleContribution\)/);
+  assert.doesNotMatch(view, /manage=1|#manage|review-maintenance/);
+});

@@ -1,3 +1,4 @@
+import { isPlaybackFlag, playbackFlag, playbackItem } from "./media-end.ts";
 import { PERIOD_AUDIO } from "./data/period-audio.ts";
 import { PERIOD_IMAGES } from "./data/period-images.ts";
 import { RETIRED_EVENTS } from "./data/retired-events.ts";
@@ -96,6 +97,7 @@ export function previewHistory(value: unknown, input: ImportContext): HistoryPre
   const keys = catalogue(input);
   const active = new Set<string>();
   const timeline = new Set<string>();
+  const played = new Set<string>();
   let skipped = 0;
   let reset: string | undefined;
   const noteReset = (date: unknown) => {
@@ -134,6 +136,7 @@ export function previewHistory(value: unknown, input: ImportContext): HistoryPre
         if (item.seen !== false) timeline.add(key);
         if (item.opened === true) active.add(key);
       } else active.add(key);
+      if (item.playedThrough === true) played.add(key);
       if (kind === "film") noteReset(item.scratchResetAt);
     }
   } else {
@@ -148,6 +151,10 @@ export function previewHistory(value: unknown, input: ImportContext): HistoryPre
       if (ids.length > limit) throw Error("capacity");
       for (const id of ids) {
         if (typeof id !== "string") throw Error("invalid");
+        if (!prefix && isPlaybackFlag(id)) {
+          played.add(playbackItem(id));
+          continue;
+        }
         const key = keys.get(prefix + id);
         if (!key || !key.startsWith(prefix)) skipped++;
         else (prefix ? timeline : active).add(key);
@@ -173,6 +180,13 @@ export function previewHistory(value: unknown, input: ImportContext): HistoryPre
     };
     active.add(key);
   }
+  for (const key of played) {
+    if (!active.has(key) || !(key === "film-main" || key.startsWith("audio-")) ||
+        !cleanIds([playbackFlag(key)]).length) {
+      played.delete(key);
+      skipped++;
+    }
+  }
   const received = new Set([...active, ...timeline]);
   if (!received.size && !reset) throw Error(skipped ? "invalid" : "empty");
 
@@ -186,6 +200,12 @@ export function previewHistory(value: unknown, input: ImportContext): HistoryPre
     if (read.has(key)) continue;
     ids.add(key);
     added.add(key);
+  }
+  for (const key of played) {
+    const flag = playbackFlag(key);
+    if (ids.has(flag)) continue;
+    ids.add(flag);
+    if (!added.has(key)) updated.add(key);
   }
   for (const key of timeline) {
     const image = key.startsWith("image-");

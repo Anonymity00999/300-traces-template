@@ -1,6 +1,6 @@
 .sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip-path:inset(50%)!important; white-space:nowrap!important; border:0!important; }
-.skip-to-content { position:fixed; z-index:10000; top:12px; left:12px; transform:translateY(-160%); padding:14px 20px; color:#183b47; background:#fffdf7; border:2px solid #183b47; font:600 16px/1.5 system-ui,sans-serif; }
-.skip-to-content:focus { transform:none; }
+.skip-to-content { position:fixed; z-index:10000; top:12px; left:12px; clip-path:inset(50%); pointer-events:none; padding:14px 20px; color:#183b47; background:#fffdf7; border:2px solid #183b47; font:600 16px/1.5 system-ui,sans-serif; }
+.skip-content-nav:not([data-scroll-input="pointer"]) .skip-to-content:focus { clip-path:none; pointer-events:auto; }
 html :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible { outline:3px solid #17576d!important; outline-offset:4px!important; box-shadow:0 0 0 6px #fffdf2!important; }
 html .media-entrance :is(button,a,iframe):focus-visible { outline-color:#fffdf2!important; box-shadow:0 0 0 6px #183b47!important; }
 html :is(h2,h3)[tabindex="-1"] { scroll-margin-top:28px; }

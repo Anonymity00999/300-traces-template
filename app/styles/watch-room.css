@@ -319,3 +319,17 @@
     gap: 7px;
   }
 }
+
+.watch-room-back.dormant-return {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding: .8rem 0;
+  margin-top: 1.6rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.watch-room-back.dormant-return:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

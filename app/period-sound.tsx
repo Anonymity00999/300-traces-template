@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { audioFinished, playedThrough } from "./media-end";
 import { PERIOD_AUDIO, type PeriodAudio } from "./data/period-audio";
 import { audioDuration, periodAudioUrl } from "./media";
-import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, type CaptionMode } from "./media-accessibility";
+import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, UnavailableAudioCaptions, type CaptionMode } from "./media-accessibility";
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
 import { useAudioPlayback, usePeriodPlayback } from "./use-period-playback";
@@ -18,6 +19,8 @@ type SectionProps = SoundProps & {
   dateLabel: string;
   order: number;
   onRead: (id: string) => void;
+  readSet: ReadonlySet<string>;
+  onFinished: (id: string) => void;
 };
 
 function entriesForDate(date: string) {
@@ -110,6 +113,28 @@ function PlaybackButton({ status, locale, text, title, onClick }: Labels & {
   );
 }
 
+function ProgrammeLink({ entry, locale, onRead, failed = false }: {
+  entry: PeriodAudio;
+  locale: Labels["locale"];
+  onRead: () => void;
+  failed?: boolean;
+}) {
+  const alternative = entry.alternatePage;
+  if (!alternative) return null;
+  const zh = locale === "zh";
+  const label = alternative.kind === "apple"
+    ? (zh ? "Apple 播客" : "Apple Podcasts")
+    : (zh ? "本期访谈 · YouTube" : "Interview from this episode · YouTube");
+  const title = zh ? entry.titleZh : entry.titleEn;
+  return (
+    <a href={alternative.url} target="_blank" rel="noopener noreferrer" onClick={onRead}
+      className={failed ? "sound-error-link" : "sound-episode-link"}
+      aria-label={zh ? label + " · " + title + "（新窗口）" : label + " · " + title + " (opens in a new tab)"}>
+      {label} ↗
+    </a>
+  );
+}
+
 function SoundCard({
   entry,
   locale,
@@ -118,7 +143,9 @@ function SoundCard({
   captions,
   onRead,
   onPlay,
+  finished,
 }: Labels & {
+  finished: boolean;
   entry: PeriodAudio;
   playback: Playback;
   captions: CaptionSettings;
@@ -143,6 +170,7 @@ function SoundCard({
       <div>
         {duration && <span className="period-fragment-meta">{duration}</span>}
         <h3 id={titleId}>{title}</h3>
+        {finished && <span className="playback-confirmed"><span aria-hidden="true">✓ </span>{locale === "zh" ? "已听完" : "Listened to the end"}</span>}
         {note && <p>{note}</p>}
         {playable && (
           <PlaybackButton
@@ -164,6 +192,7 @@ function SoundCard({
         >
           {text.periodSoundOpen} ↗
         </a>
+        <ProgrammeLink entry={entry} locale={locale} onRead={onRead} />
         {entry.downloadUrl && (
           <a
             className="sound-download"
@@ -182,7 +211,9 @@ function SoundCard({
       {active && playback.status !== "failed" && (
         <SoundText entry={entry} locale={locale} playback={playback} settings={captions} />
       )}
-      <MediaTextAlternative
+      {active && playback.status === "failed" && audioCaptionSource(entry.id)?.kind === "files"
+        ? <UnavailableAudioCaptions source={audioCaptionSource(entry.id)!} locale={locale} onRead={onRead} />
+        : <MediaTextAlternative
         showSource={false}
         titleId={titleId}
         id={entry.id}
@@ -191,7 +222,7 @@ function SoundCard({
         active={active}
         onSeek={playable ? onPlay : undefined}
         onRead={onRead}
-      />
+      />}
     </article>
   );
 }
@@ -204,6 +235,8 @@ export function PeriodSoundSection({
   locale,
   onRead,
   onGesture,
+  readSet,
+  onFinished,
 }: SectionProps) {
   const playback = usePeriodPlayback();
   const captions = useSoundCaptions(playback.entry?.id);
@@ -219,9 +252,8 @@ export function PeriodSoundSection({
       playback.toggle(item);
       return;
     }
-    onRead(item.id);
     onGesture();
-    playback.toggle(item, seconds);
+    playback.toggle(item, seconds, onRead);
   }
 
   function stop() {
@@ -261,6 +293,7 @@ export function PeriodSoundSection({
               text={text}
               playback={playback}
               captions={captions}
+              finished={playedThrough(readSet, "audio-" + item.id)}
               onRead={() => onRead(item.id)}
               onPlay={(seconds) => play(item, seconds)}
             />
@@ -282,6 +315,9 @@ export function PeriodSoundSection({
               {error}
             </span>
           )}
+          {error && entry && (
+            <ProgrammeLink entry={entry} locale={locale} failed onRead={() => onRead(entry.id)} />
+          )}
           {error && entry?.sourceUrl && (
             <a
               className="sound-error-link"
@@ -301,6 +337,10 @@ export function PeriodSoundSection({
           preload="none"
           aria-label={entry ? `${text.periodSoundPlay}: ${title}` : text.periodSoundPlay}
           {...playback.events}
+          onEnded={event => {
+            playback.events.onEnded();
+            if (entry && audioFinished(event.currentTarget)) onFinished(entry.id);
+          }}
         />
         {entry && (
           <>

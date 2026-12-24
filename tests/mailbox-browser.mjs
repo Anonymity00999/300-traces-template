@@ -93,8 +93,9 @@ const pass = ".passport-dialog:not(.contribution-dialog)";
 const passKey = "trace-archive-passport-v1";
 const restore = async (page, value) => {
   await menu(page, "Receipt code");
-  await page.locator(pass + " input:not([type=file])").fill(value);
-  await page.locator(pass + " input:not([type=file])").press("Enter");
+  await page.locator(pass + " .passport-recovery summary").click();
+  await page.locator(pass + " .passport-recovery input[type=password]").fill(value);
+  await page.locator(pass + " .passport-recovery input[type=password]").press("Enter");
   await page.locator(pass).waitFor({ state: "hidden" });
   assert.equal(await page.evaluate((k) => localStorage.getItem(k), passKey), value);
 };
@@ -187,7 +188,7 @@ try {
   assert.equal(await other.locator(".feedback-mail a").getAttribute("href"), "mailto:" + contact);
   assert.equal(await other.locator(".delivery-history").count(), 0);
   await other.locator(".letter-progress summary").click();
-  await other.getByText("No feedback yet for this receipt code.").waitFor();
+  await other.getByText("We couldn’t find messages for this receipt code.").waitFor();
   assert.equal(await other.locator(".letter-state").count(), 0);
   assert.ok(!(await other.evaluate(() => JSON.stringify(localStorage))).includes(lookup));
   await other.keyboard.press("Escape");
@@ -242,7 +243,7 @@ try {
 
   await menu(reader, "回执码");
   const codeA = await reader.locator(pass + " code").textContent();
-  await reader.locator(pass + " > .read-button").click();
+  await reader.locator(pass + " .passport-code-row .read-button").click();
   await reader.locator(pass + ' > .dialog-feedback[role="status"]').waitFor();
   assert.equal(await reader.evaluate(() => navigator.clipboard.readText()), codeA);
   assert.ok(entries("progress/").includes("progress/" + codeA + ".json"));

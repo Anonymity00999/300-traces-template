@@ -1,3 +1,5 @@
+import { reconcileContributionExport } from "./reader-export";
+import { observePublicRefresh } from "./public-refresh";
 import { receiptCode, newRecordId } from "./record-id";
 import { ReceiptMark, ReceiptDetails, ReceiptCopy } from "./receipt";
 import { localSubmissionHistory } from "./reader-storage";
@@ -26,6 +28,7 @@ type ReviewProgress = Receipt & {
   status: "pending" | "approved" | "not-used" | "unconfirmed";
 };
 import { CHANNEL } from "./contribution-channel";
+const removedEvent = "300-traces-contribution-withdrawn";
 const copy = {
   zh: {
     title: "投稿",
@@ -33,7 +36,7 @@ const copy = {
     film: "一起看的电影",
     filmTitle: "电影名",
     filmNote: "散场后，还记得什么？（选填）",
-    filmHint: "审核后，片名、感想和昵称会出现在观影区。请别留下票号或联系方式。",
+    filmHint: "审核通过后，片名、感想和昵称会出现在观影区。请别留下票号或联系方式。",
     filmThanks: "谢谢你留下这场电影的记忆。",
     close: "关闭投稿",
     url: "外部链接",
@@ -49,7 +52,7 @@ const copy = {
     progress: "查看投稿进度",
     refreshing: "正在查询…",
     refresh: "刷新进度",
-    empty: "这个回执码下还没有投稿。",
+    empty: "这个回执码下暂时查不到近期投稿。",
     unavailable: "暂时查不到进度，请稍后再试。",
     checkLater: "查询较频繁，请稍后再试。",
     status: { pending: "等待审核", approved: "已收录", "not-used": "本次未收录", unconfirmed: "结果待确认" },
@@ -85,7 +88,7 @@ const copy = {
     progress: "Check submission status",
     refreshing: "Checking…",
     refresh: "Refresh status",
-    empty: "No submissions found for this receipt code.",
+    empty: "We couldn’t find recent submissions for this receipt code.",
     unavailable: "We couldn’t check the status. Please try again later.",
     checkLater: "Too many requests. Please try again later.",
     status: {
@@ -165,9 +168,17 @@ export function ContributionProgress({ locale, participantKey }: { locale: "zh" 
         throw new Error("unconfirmed");
       // The receipt endpoint already checked ownership. A refresh is not
       // a new review event, and no separate request is needed for export.
+      reconcileContributionExport(participantKey, result.items);
       const states = new Map<string, string>();
       for (const item of result.items as ReviewProgress[]) {
         states.set(item.id, item.status);
+        // A receipt may be newer than a public snapshot already on this page.
+        // Only a confirmed withdrawal can hide its own revision and older ones.
+        if (item.status === "not-used") {
+          window.dispatchEvent(new CustomEvent(removedEvent, {
+            detail: { id: item.id, revision: item.revision },
+          }));
+        }
         if (previous.current.get(item.id) === item.status) continue;
         recordActivity(
           {
@@ -233,11 +244,22 @@ export function ContributionProgress({ locale, participantKey }: { locale: "zh" 
 export function useContributions() {
   const [items, setItems] = useState<PublicContribution[]>([]);
   useEffect(() => {
-    let live = true,
-      last = 0;
+    let live = true, generation = 0;
+    const withdrawals = new Map<string, number>();
+    const currentOnly = (item: PublicContribution) => {
+      const removed = withdrawals.get(item.id);
+      return removed === undefined || item.revision > removed;
+    };
+    const remove = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      if (typeof detail?.id !== "string" || !Number.isSafeInteger(detail.revision)) return;
+      if ((withdrawals.get(detail.id) ?? 0) >= detail.revision) return;
+      withdrawals.set(detail.id, detail.revision);
+      setItems(old => old.every(currentOnly) ? old : old.filter(currentOnly));
+    };
+    window.addEventListener(removedEvent, remove);
     const refresh = async (force = false) => {
-      if (!force && Date.now() - last < 60_000) return;
-      last = Date.now();
+      const current = ++generation;
       const revision = new URLSearchParams(location.search).get("publication");
       try {
         const response = await archiveRequest(
@@ -246,26 +268,22 @@ export function useContributions() {
         );
         if (!response.ok) return;
         const data = await response.json();
-        if (live && Array.isArray(data.items)) setItems(data.items.filter(visibleContribution));
+        if (live && generation === current && Array.isArray(data?.items) && data.items.every(visibleContribution))
+          setItems(data.items.filter(currentOnly));
       } catch {
         /* Static archive and the last verified contributions stay usable. */
       }
     };
-    void refresh();
-    const focus = () => {
-      if (!document.hidden) void refresh();
-    };
+    const stop = observePublicRefresh(refresh, 60_000);
     const update = (event: StorageEvent) => {
       if (event.key === CHANNEL) void refresh(true);
     };
-    window.addEventListener("focus", focus);
-    document.addEventListener("visibilitychange", focus);
     window.addEventListener("storage", update);
     return () => {
       live = false;
-      window.removeEventListener("focus", focus);
-      document.removeEventListener("visibilitychange", focus);
+      stop();
       window.removeEventListener("storage", update);
+      window.removeEventListener(removedEvent, remove);
     };
   }, []);
   return items;

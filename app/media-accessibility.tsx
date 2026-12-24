@@ -110,6 +110,43 @@ export function MediaTextAlternative({ id, locale, titleId, showSource = true, p
   </details>;
 }
 
+export function UnavailableAudioCaptions({ source, locale, onRead }: {
+  source: AudioCaptionSource; locale: "zh" | "en"; onRead: () => void;
+}) {
+  const zh = locale === "zh";
+  const [open, setOpen] = useState(false);
+  const [lang, setLang] = useState(locale);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => { setLang(locale); }, [locale]);
+  const files = source.kind === "files" ? source : undefined;
+  const captions = useMediaText(files?.[lang], open && !!files, retry);
+  const groups = useMemo(() => {
+    if (!open || !captions.text) return [];
+    const cues = parseSubtitles(captions.text);
+    const paragraphs: string[] = [];
+    for (let i = 0; i < cues.length; i += 5)
+      paragraphs.push(cues.slice(i, i + 5).map(cue => cue.text).join(lang === "zh" ? "" : " "));
+    return paragraphs;
+  }, [open, captions.text, lang]);
+  if (!files) return null;
+  return <details className="media-text-alternative audio-caption-fallback" onToggle={e => {
+    const next = e.currentTarget.open;
+    setOpen(next);
+    if (next) onRead();
+  }}>
+    <summary>{zh ? "阅读字幕" : "Read captions"}</summary>
+    {open && <>
+      <div className="transcript-language" role="group" aria-label={zh ? "字幕语言" : "Caption language"}>
+        <button type="button" aria-pressed={lang === "zh"} onClick={() => setLang("zh")}>{zh ? "中文" : "Chinese"}</button>
+        <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
+      </div>
+      {files.automatic && <span className="audio-caption-origin">{zh ? "自动字幕" : "Auto captions"}</span>}
+      {groups.length ? <div className="transcript-body" lang={lang}>{groups.map((line, i) => <p key={i}>{line}</p>)}</div>
+        : <TextLoadState failed={captions.failed || !!captions.text} zh={zh} onRetry={() => setRetry(n => n + 1)} />}
+    </>}
+  </details>;
+}
+
 function TextLoadState({ failed, zh, onRetry }: { failed: boolean; zh: boolean; onRetry: () => void }) {
   return <div><p role="status">{failed ? (zh ? "文字稿未能加载。" : "Couldn’t load the transcript.") : (zh ? "正在加载文字稿…" : "Loading transcript…")}</p>{failed && <button className="transcript-retry" type="button" onClick={onRetry}>{zh ? "重试" : "Retry"}</button>}</div>;
 }

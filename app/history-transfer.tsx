@@ -75,8 +75,8 @@ export function HistoryTransfer({
       setResult({
         kind: "backup",
         text: zh
-          ? "已开始下载足迹备份，不含回执码和投稿。"
-          : "Download started. This backup excludes your receipt code and contributions.",
+          ? "已开始下载 JSON 足迹备份，不含回执码、投稿或反馈。"
+          : "Your JSON backup is downloading. It leaves out your receipt code, submissions and feedback.",
       });
     } catch (err) {
       const empty = err instanceof Error && err.message === "empty";
@@ -194,8 +194,8 @@ export function HistoryTransfer({
           )}
           <span>
             {zh
-              ? "新足迹将与当前回执码下的记录合并，联网后同步。不会导入其他回执码或投稿。"
-              : "These entries will join your current history and sync when you’re online. Your receipt code won’t change. Contributions stay in the file."}
+              ? "确认后，只把足迹合并到当前回执码下，联网后会尝试同步。文件里的回执码、投稿和反馈都不会导入。"
+              : "We’ll merge these entries with your current history and try to sync when you’re online. We’ll skip any code, submissions or feedback in the file."}
           </span>
           <div className="history-tools">
             <button type="button" className="history-confirm" onClick={() => finish(true)}>

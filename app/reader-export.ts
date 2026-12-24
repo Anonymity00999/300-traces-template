@@ -1,3 +1,4 @@
+import { isPlaybackFlag, playedThrough } from "./media-end";
 import { PROJECT_SOURCE } from "./project-contact";
 import { ACTIVITY_LABELS, ownActivities, recordActivity } from "./reader-activity";
 import { instructionActivities } from "./instruction-records";
@@ -42,7 +43,29 @@ export type ReaderExportInput = {
 // Short-lived, in-memory reuse across formats. A new pass or submission
 // always starts a separate request. Failures are never cached.
 type Remote = { records: Record<string, string>[]; complete: boolean };
-let recent: { key: string; expires: number; request: Promise<Remote> } | undefined;
+let recent: { key: string; userCode: string; expires: number; request: Promise<Remote> } | undefined;
+type VerifiedReceipt = { id: string; revision: number; status: string };
+// Only the last verified window (at most five opaque IDs) is needed. Do not
+// persist a second copy of the pass, a private draft or any receipt history.
+let lastChecked = new Map<string, number>();
+export function reconcileContributionExport(userCode: string, items: readonly VerifiedReceipt[]) {
+  const before = lastChecked;
+  lastChecked = new Map(items.map(item => [item.id, item.revision]));
+  const cached = recent;
+  if (!cached || cached.userCode !== userCode) return;
+  // A published edit can keep its status while changing revision and text.
+  if (items.some(item => before.has(item.id) && before.get(item.id) !== item.revision)) {
+    recent = undefined;
+    return;
+  }
+  // The first check may postdate the export. Compare against that snapshot
+  // too, including a submission made from a different device on this pass.
+  void cached.request.then(result => {
+    if (recent === cached && items.some(item =>
+      result.records.find(record => record.id === item.id)?.status !== item.status))
+      recent = undefined;
+  }, () => {});
+}
 
 function loadWitnesses(userCode: string, includeEarlier: boolean, revision: string) {
   const key = JSON.stringify([userCode, includeEarlier, revision]);
@@ -60,7 +83,7 @@ function loadWitnesses(userCode: string, includeEarlier: boolean, revision: stri
       && (item.participantKey === undefined || item.participantKey === userCode)).map(safeWitness);
     return { records, complete: result.complete !== false };
   })();
-  recent = { key, request, expires: Date.now() + 60000 };
+  recent = { key, userCode, request, expires: Date.now() + 60000 };
   const forget = () => { if (recent?.request === request) recent = undefined; };
   void request.then(result => { if (!result.complete) forget(); }, forget);
   window.setTimeout(forget, 60000);
@@ -227,7 +250,11 @@ export async function downloadPersonalData(input: ReaderExportInput, format: Exp
     browsingData: payload.browsingData.map(item => {
       if (item.kind === "image" && typeof item.id === "string")
         return { ...item, opened: input.readSet.has(readableKey("image", item.id)), seen: images.has(item.id) };
-      if (item.kind === "film" && input.scratchResetAt) return { ...item, scratchResetAt: input.scratchResetAt };
+      if (item.kind === "film" || item.kind === "audio") return {
+        ...item,
+        ...(item.kind === "film" && input.scratchResetAt ? {scratchResetAt: input.scratchResetAt} : {}),
+        ...(playedThrough(input.readSet, item.kind + "-" + item.id) ? {playedThrough: true} : {}),
+      };
       return item;
     }),
     activities,
@@ -239,7 +266,7 @@ export async function downloadPersonalData(input: ReaderExportInput, format: Exp
     archive,
     input.locale,
     {
-      total: input.readIds.length,
+      total: input.readIds.filter((id) => !isPlaybackFlag(id)).length,
       images: input.periodImageReadIds.length,
       articles: input.periodArticleReadIds.length,
     },

@@ -10,6 +10,7 @@ const formats = [
     title: "300条痕迹 · 我的足迹与见证",
     sections: ["阅读足迹", "我遇见过的内容", "我留下的见证"],
     pass: ["回执码", "阅读凭证"],
+    playback: ["播放记录", "已播完"],
     fields: ["类型", "编号", "首次打开", "最近打开"],
     kinds: ["痕迹", "日期文章", "图片", "事件", "声音", "影像", "链接"],
     unknown: "未知",
@@ -19,6 +20,7 @@ const formats = [
     title: "300 Traces · My reading history and contributions",
     sections: ["Reading history", "What I’ve explored", "My contributions"],
     pass: ["Receipt code", "Reading pass"],
+    playback: ["Playback record", "Played through"],
     fields: ["Type", "ID", "First opened", "Last opened"],
     kinds: ["Trace", "Article by date", "Image", "Event", "Sound", "Film", "Link"],
     unknown: "Unknown",
@@ -70,7 +72,7 @@ function csv(text: string, format: Format, add: Add) {
     check(cells[0] === items);
     if (!cells[1] && cells[2] && !cells[3]) continue; // Empty archive note.
     cells[4] = cells[4].replace(/^'(?=-)/, ""); // Writer's formula protection.
-    add(cells.slice(3, 7));
+    add([...cells.slice(3, 7), headers[7] === format.playback[0] ? cells[7] : ""]);
   }
 }
 
@@ -95,9 +97,11 @@ function plain(text: string, format: Format, add: Add, markdown: boolean) {
       continue;
     }
     found = true;
-    const fields = block.split("\n", 4);
+    const [a,b,c,d,extra] = block.split("\n", 5);
+    const fields = [a,b,c,d].filter((x) => x !== undefined);
     check(fields.length === 4);
-    add(fields.map((value, i) => after(value, label + format.fields[i] + ": ")));
+    add([...fields.map((value, i) => after(value, label + format.fields[i] + ": ")),
+      extra === label + format.playback.join(": ") ? format.playback[1] : ""]);
   }
   check(
     found || (blocks.length === 1 && ["还没有阅读足迹。", "No reading history yet."].includes(blocks[0])),
@@ -126,7 +130,8 @@ function html(text: string, format: Format, add: Add) {
     check(split >= 0 && entry.endsWith("</dl></article>"));
     const fields = entry.slice(split + "</h3><dl>".length).split("</dd>", 5);
     check(fields.length === 5);
-    add(format.fields.map((name, i) => after(fields[i], pair(name))));
+    add([...format.fields.map((name, i) => after(fields[i], pair(name))),
+      fields[4] === pair(format.playback[0]) + format.playback[1] ? format.playback[1] : ""]);
   }
   return code;
 }
@@ -145,11 +150,12 @@ export function readHistoryText(raw: string, extension: ReadableFormat) {
   );
   check(format && !text.includes("\0"));
   const readingTime: OpeningTimes = {};
-  const browsingData: { kind: string; id: string }[] = [];
-  const add: Add = ([label, id, firstOpenedAt, lastOpenedAt]) => {
+  const browsingData: { kind: string; id: string; playedThrough?: boolean }[] = [];
+  const add: Add = ([label, id, firstOpenedAt, lastOpenedAt, playback]) => {
     const kind = kinds[format.kinds.indexOf(label)];
     check(kind && /^[\w-]{1,100}$/.test(id) && browsingData.length < 2000);
-    browsingData.push({ kind, id });
+    const ended = (kind === "audio" || (kind === "film" && id === "main")) && playback === format.playback[1];
+    browsingData.push({ kind, id, ...(ended ? {playedThrough: true} : {}) });
     if (firstOpenedAt === format.unknown && lastOpenedAt === format.unknown) return;
     check(firstOpenedAt.length === 24 && lastOpenedAt.length === 24 && firstOpenedAt <= lastOpenedAt);
     for (const date of [firstOpenedAt, lastOpenedAt]) {

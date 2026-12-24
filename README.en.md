@@ -8,19 +8,21 @@ We share it so you can **build a similar website of your own and access the publ
 
 ## Materials and resources
 
-- **Reading and events:** 294 traces (some contain only titles and original links) and 22 events. [Explore the work](https://esthergather.cn/)
-- **Images:** 56 archived images and related public files. [Image files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images)
-- **Sound and film:** 37 sound entries, including external sources; a main film and two bonus films. [Audio files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) · [Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts)
-- **Development resources:** website source, bilingual data, design and development records, primarily for AI reading.
+- **Reading and events** · Explore [the artwork](https://esthergather.cn/) or browse 294 traces in [part one](app/data/trace-data-0.json), [part two](app/data/trace-data-1.json) and [part three](app/data/trace-data-2.json), plus [22 events](app/data/period-events.ts). Some traces have only a title and a link to the original post.
+- **Images** · Browse [56 archived images and related files](public/period-images/) or check [image sources](app/data/period-images.ts).
+- **Sound and film** · 37 sound entries, one main film and two bonus films. [Audio files](public/period-audio/) · [Programmes and external sources](app/data/period-audio.ts) · [Captions and transcripts](public/accessibility/transcripts/)
+- **Development resources** · Source code, bilingual data, design notes and project history for your AI to review. [Materials and sources](materials/catalog.json)
 
-These are recorded inventory counts, not new privacy, rights or playback verification. Original Word documents, film masters and private records are excluded.
+Use your own materials or check permission to republish the artist’s work. Third-party articles, images, recordings, films and captions have separate terms. Some links vary by region. The public package excludes source documents, film masters and private records.
 
 ## Let your AI help you build
 
-Give the repository link or downloaded project folder to Codex or another AI coding tool and say:
+Give Codex or another AI coding tool the repository link or the extracted folder. Try this prompt.
 
 > Read AGENTS.md, verify the project records against the source, and build a similar website using my own theme and materials.
 
+The original now uses Cloudflare D1. You can explore this template locally. For syncing and submissions, ask your AI to set up and verify services in your own environment.
+
 [Quick start](docs/quick-start.md) · [AI reading entry point](AGENTS.md)
 
-The design, development history and technical records were mainly generated or compiled by AI and have received only preliminary human review. They may contain errors, omissions or outdated details. Let your AI read and verify them; you do not need to read them yourself.
+AI helped compile the design notes, project history and technical records. They have had a preliminary human review. Ask your AI to check them against the source before using them.

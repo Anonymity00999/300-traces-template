@@ -327,6 +327,5 @@ const refresh = () => {
   }).catch(() => undefined);
 };
 window.setTimeout(refresh, 1200);
-// The regional reader stays usable without turning the two API paths into a
-// permanent heartbeat. Approved material can appear within a few minutes.
-window.setInterval(refresh, 120000);
+// The active React reader refreshes on return. This entry retries on reconnection.
+window.addEventListener("online", refresh);

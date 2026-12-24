@@ -5,9 +5,15 @@
 
 让 AI 协助安装、预览、修改、测试和解释部署条件；发布、费用与权限由你决定。只想欣赏作品或获取素材，无需运行本地网站。
 
+[查看文章和声音](../README.md#素材与资料) · [浏览图片](../public/period-images/) · [查阅来源](../materials/catalog.json)
+
+原作已接入 D1。模板静态阅读可独立运行。想收投稿或保存云端足迹时，请让 AI 在你自己的项目中核实可选的私有 Blob 存储、费用、权限和恢复方式。
+
 ## English
 
 Give the repository link or the extracted ZIP folder to Codex (or another AI coding tool). Ask it to read AGENTS.md, verify the records against the source, and build a similar site with your theme and materials. Let it handle setup and testing; you decide publication, cost and permissions. No local installation is needed just to view the work or browse its materials.
+
+Start with the static reader. The original uses D1. For cloud features in this template, have your AI check the optional private Blob service, costs, permissions and recovery in your own project.
 
 [体验原作 / Explore](https://esthergather.cn/) · [素材入口 / Materials](../README.md#素材与资料) · [AI 阅读入口 / AI entry](../AGENTS.md)
 

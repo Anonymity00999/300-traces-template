@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "300 Traces",
   "stage": "bilingual-reader-and-independent-template",
-  "preparedAt": "2026-12-14T05:37:38.049030+00:00",
+  "preparedAt": "2026-12-24",
   "entrypoint": "MAINTENANCE.md",
   "history": "docs/HISTORY_建构历程_阶段整理_2026-09-15.md",
   "requirements": "docs/DESIGN_总体设计与可复用需求_2026-09-15.md",
@@ -47,9 +47,10 @@
     "real Mainland network validation",
     "independent newcomer/AI reproduction",
     "provider quotas and capacity load test",
-    "D1 candidate integration and recovery",
     "owner takeover drill",
-    "applicable reuse permissions"
+    "applicable reuse permissions",
+    "private Blob recovery drill in the recipient’s environment",
+    "external audio and caption verification on the intended devices and networks"
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
@@ -121,34 +122,37 @@
   "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records.",
   "documentationReview": {
     "date": "2026-12-24",
-    "status": "public-handoff-refreshed-not-new-runtime-release",
+    "status": "independent-template-updated-local-verification-separate",
     "aiEntry": "AGENTS.md",
     "currentStatus": "docs/current-status.md",
     "quickStart": "docs/quick-start.md",
-    "historicalVerification": "verification is the recorded 14 December check, not fresh verification of this revision",
+    "historicalVerification": "The verification object preserves the 14 December build and its then-active screening room. Check this revision separately.",
     "purpose": [
       "Build a similar independently owned site using your own theme and materials",
       "Access included public materials and source references"
     ],
     "provenance": "Author-conceived, Codex-assisted construction; project records compiled by AI.",
-    "currentRuntime": "Static-first React/Vite and optional legacy private Blob; eligible automatic feedback linkage; retired manual scan UI.",
-    "plannedNotReleased": [
-      "Workers/D1 low-load interaction",
-      "Default-off shared viewing gate",
-      "Unified native owner management and monitoring",
-      "Verified 10,000 monthly visitors, peak load and regional access"
-    ],
-    "testStage": "Original author confirms no real reader records. Separate test and future production data.",
+    "currentRuntime": "Static React/Vite reader, optional private Blob store and same-origin API. Separate contribution and feedback review. Shared viewing is inactive on both the client and server.",
+    "testStage": "Use synthetic data in an independent environment. Keep test and production records separate.",
     "humanEntry": "README.md",
     "mediaBrowse": {
       "imageFiles": "public/period-images",
       "audioFiles": "public/period-audio",
       "captionsAndTranscripts": "public/accessibility/transcripts",
       "preview": "https://esthergather.cn/",
-      "privacyReview": "Existing public inventory; individual privacy and rights checks pending; no new media released."
+      "privacyReview": "Recheck every asset and permission before redistribution. Public availability alone does not grant reuse rights."
     },
     "recordReview": "AI-generated or compiled records; preliminary human review only, intended primarily for AI to verify against actual source.",
     "technicalReference": "MAINTENANCE.md (for AI to verify; not a human-facing setup tutorial)",
-    "publicOnboarding": "AI-first; no unreviewed manual setup tutorial"
+    "publicOnboarding": "AI-first; no unreviewed manual setup tutorial",
+    "originalOnly": [
+      "Cloudflare Workers and D1 integration",
+      "Owner intake controls"
+    ],
+    "pendingVerification": [
+      "Regional playback and captions",
+      "Independent reproduction and recovery",
+      "Capacity and real usage"
+    ]
   }
 }

@@ -1,9 +1,9 @@
 # 300 Traces / 300条痕迹
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 ## Public-safe architecture · 2026-08-30
 
-This is a shareable description of the current release. It intentionally omits
+The August sections describe the original prototype. See the current comparison below. It intentionally omits
 private credentials and private operational records.
 
 ## Startup and graceful fallback
@@ -64,7 +64,7 @@ rankings, social profiles or completion pressure.
 - Earlier works and community-made projects live under one collapsed public
   “Related links” entrance.
 - Links with the same `activityId` form one encounter group. The public reader
-  shows the group once and places its Zhihu, Notion or other channel links
+  shows the group once and places its different channel links
   beneath it as second-level entries.
 - The private workspace can move an entire group, move a link within its group,
   change its Chinese/English title, change its category, or hide it without
@@ -101,8 +101,7 @@ date-layer articles and images, approved events and sound, the moving-image
 entrance, and related links. Each material includes a direct source URL where
 one exists; local image/audio derivatives are included only as absolute asset,
 playback or download URLs. The export is generated in the browser and remains
-scoped to the current device and its anonymous reading pass. It never includes
-the pass itself, private review records or another participant's data.
+scoped to the current device and its anonymous reading pass. The early format excluded the pass. **Current personal exports contain the receipt code. Keep them private.**
 
 Adding fields should be backwards-compatible. Display numbering is allowed to
 change; reading history follows stable source identity instead.
@@ -139,6 +138,16 @@ testing several real mobile networks in mainland China.
 
 ## Current architecture · 2026-12-24
 
-**Implemented baseline:** Static-first React/Vite with separately loaded same-origin API and optional private Blob. Local history, responsive cover, cached/offline repeat reading, bilingual controls, separate media, floating captions and text-only fallback. Chinese is the initial locale; explicit English is remembered. Main and both bonus films have Bilibili/Vimeo links. Native reviewer has contribution and inbox views. Eligible recent local feedback links automatically; manual linking and old-submission scan UI are retired.
+The original runs the static React/Vite reader alongside a same-origin service backed by Workers and D1. It batches reading updates, keeps private feedback separate from approved contributions and lets its owner pause new submissions and feedback at `/review#manage`. Shared viewing is dormant.
 
-**Next architecture, not deployed:** Static/CDN delivery + local-first browser state + optional Workers/D1 service, batched sync, indexed/idempotent submissions, private review, cached approved public snapshots, independent backup and human-controlled management. Target at least 10,000 monthly visitors with zero added service fees where feasible, not guaranteed. Count actual provider quotas, traffic, CPU, rows, space, peak and regional reachability. Shared viewing is intended to stay dormant; legacy manual requests still exist, the default-off gate is a candidate. The original project remains in testing with no real reader records. Use your own accounts, domain, rights and credentials; test independent deployment.
+The public template keeps the reader and optional private Blob service. Run it with your own domain, storage and review access. It provides contribution review and a private inbox. The intake panel and D1 service belong to the original. Shared viewing is off by default in both the template client and server.
+
+### Reader records
+
+Keep stable IDs across edits. Opening a media item records an encounter. Confirmed playback requires the player’s end event and played intervals covering the recording. This applies to the Vimeo main film and native audio. Bilibili, external navigation, seek-to-end and historical opening records cannot establish playback completion.
+
+A reader can download a local JSON history backup without the receipt code. A personal TXT, HTML, CSV, Markdown or JSON export includes the code and may include submissions linked to it. An offline export can only draw on available local records. Import offers a preview and merges recognised history into the active code. It cannot transfer ownership of a submission or letter. No cloud recovery period has been confirmed.
+
+### Operational checks
+
+Test retries after interrupted submissions, approval, withdrawal and isolation between readers. Check audio on the networks the audience will use. Record the results for each release. Size the service using actual request counts, storage operations and peaks. Verify backup and restoration before promising continuity.

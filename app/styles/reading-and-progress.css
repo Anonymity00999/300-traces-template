@@ -401,3 +401,57 @@ h2 {
 @media (forced-colors:active) {
   .completion-caption { border:1px solid CanvasText; }
 }
+
+.held-water .progress-meta { align-items:center; column-gap:20px; }
+.held-water .progress-sync {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:0 14px;
+  min-width:0;
+}
+.held-water .progress-sync [role="status"] { color:var(--muted); }
+.held-water .sync-now {
+  color:#215953;
+  background:transparent;
+  font:inherit;
+  font-size:max(14px,var(--reading-small-size,.875rem));
+  border:0;
+  min-height:44px;
+  padding:0 2px;
+  text-decoration:underline;
+  text-underline-offset:.22em;
+  cursor:pointer;
+}
+.held-water .sync-now:disabled { color:var(--muted); text-decoration:none; cursor:default; }
+.held-water .sync-now:focus-visible { outline:2px solid #286758; outline-offset:2px; }
+@media (max-width:760px) {
+  .held-water .progress-meta { display:block; }
+  .held-water .progress-sync { justify-content:space-between; }
+}
+
+.type-progress[data-group="film"] .type-progress-label,
+.type-progress[data-group="audio"] .type-progress-label { flex-wrap: wrap; }
+.held-water .playback-confirmed {
+  display: inline-block;
+  margin-block-start: .4em;
+  color: #205951;
+  font-family: var(--archive-font-ui);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.held-water .playback-confirmed [aria-hidden] { font-weight: 600; }
+@media (forced-colors: active) {
+  .held-water .playback-confirmed { color: CanvasText; }
+}
+
+.held-water .film-played-through {
+  align-self: flex-start;
+  display: inline-block;
+  width: fit-content;
+  color: #fffdf7;
+  background: #153d42;
+  border-radius: 1em;
+  padding: .25em .8em;
+  font: 500 .875rem/1.5 var(--archive-font-ui);
+}

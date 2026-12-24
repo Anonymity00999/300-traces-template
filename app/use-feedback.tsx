@@ -86,6 +86,8 @@ function useDelivery(pass: string, confirmPass: FeedbackProps["confirmPass"]) {
   }, [pass, confirmPass]);
   const retrying = useRef(false);
   const posting = useRef(false);
+  const retryRef = useRef<() => void>(() => {});
+  const deferRef = useRef<() => void>(() => {});
 
   const recordDelivery = useCallback(
     (record: QueuedSubmission, state: Delivery["state"], receivedAt?: string, letter?: LetterKey) => {
@@ -120,8 +122,11 @@ function useDelivery(pass: string, confirmPass: FeedbackProps["confirmPass"]) {
     try {
       const record = await queueLetter(feedbackPath, body, pass).catch(() => null);
       if (!record) return null;
-      const reply = await sendRecord(record).catch(() => null);
-      if (!reply || retryableResponse(reply.response)) return recordDelivery(record, "queued");
+      const reply = navigator.onLine ? await sendRecord(record).catch(() => null) : null;
+      if (!reply || retryableResponse(reply.response)) {
+        deferRef.current();
+        return recordDelivery(record, "queued");
+      }
       const result = recordDelivery(
         record,
         reply.receivedAt ? "sent" : "failed",
@@ -137,19 +142,34 @@ function useDelivery(pass: string, confirmPass: FeedbackProps["confirmPass"]) {
   }
 
   useEffect(() => {
+    let live = true;
+    let timer: number | undefined;
+    let attempts = 0;
+    const defer = () => {
+      if (!live || !navigator.onLine || timer !== undefined || attempts >= 4) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (!document.hidden) void retry();
+      }, 45_000 * 2 ** attempts++);
+    };
     const retry = async () => {
-      if (retrying.current || posting.current) return;
+      if (!live || !navigator.onLine || retrying.current) return;
+      if (posting.current) return defer();
+      window.clearTimeout(timer);
+      timer = undefined;
       retrying.current = true;
       try {
-        await flushQueuedSubmissions(async (record) => {
+        const result = await flushQueuedSubmissions(async (record) => {
           const { response, receivedAt, letter } = await sendRecord(record);
           if (record.path === feedbackPath && !retryableResponse(response)) {
             recordDelivery(record, receivedAt ? "sent" : "failed", receivedAt, letter);
           }
           return response;
         });
+        if (result.retrying) defer();
+        else attempts = 0;
       } catch {
-        /* Leave unsent records in the queue until the next attempt. */
+        /* A blocked local store should not trigger a permanent poll. */
       } finally {
         retrying.current = false;
       }
@@ -158,19 +178,28 @@ function useDelivery(pass: string, confirmPass: FeedbackProps["confirmPass"]) {
       const owner = activePass.current;
       if (owner && (!event.key || event.key === deliveryStorage(owner))) setLatest(lastDelivery(owner));
     };
+    const resume = () => {
+      attempts = 0;
+      void retry();
+    };
+    const onReturn = () => {
+      if (!document.hidden && timer === undefined && attempts > 0 && attempts < 4) void retry();
+    };
+    retryRef.current = resume;
+    deferRef.current = () => { attempts = 0; defer(); };
     void retry();
-    window.addEventListener("online", retry);
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", onReturn);
     window.addEventListener("storage", syncOtherTab);
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "hidden") void retry();
-    }, 45_000);
     return () => {
-      window.removeEventListener("online", retry);
+      live = false;
+      window.clearTimeout(timer);
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", onReturn);
       window.removeEventListener("storage", syncOtherTab);
-      window.clearInterval(timer);
     };
   }, [recordDelivery]);
-  return { latest, deliver, pass };
+  return { latest, deliver, pass, retry: () => retryRef.current() };
 }
 
 function FeedbackRating({
@@ -362,7 +391,14 @@ function FeedbackDialog({
             <ReceiptMark pending={state === "queued"} />
             <div>
               <h2 id="feedback-dialog-title">{state === "sent" ? t.sent : t.queuedTitle}</h2>
-              {state === "queued" && <p>{t.queued}</p>}
+              {state === "queued" && (
+                <>
+                  <p>{t.queued}</p>
+                  <button type="button" className="quiet-link" onClick={delivery.retry}>
+                    {zh ? "重试发送" : "Retry sending"}
+                  </button>
+                </>
+              )}
               {state === "sent" && current?.receivedAt && (
                 <>
                   <ReceiptDetails receivedAt={current.receivedAt} locale={locale} />
@@ -389,7 +425,12 @@ function FeedbackDialog({
                     <ReceiptDetails receivedAt={latest.receivedAt} locale={locale} />
                   </>
                 ) : latest.state === "queued" ? (
-                  t.queuedTitle
+                  <>
+                    {t.queuedTitle}{" "}
+                    <button type="button" className="quiet-link" onClick={delivery.retry}>
+                      {zh ? "重试发送" : "Retry sending"}
+                    </button>
+                  </>
                 ) : zh ? (
                   "上次反馈未送达，请重新提交。"
                 ) : (

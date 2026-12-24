@@ -116,6 +116,7 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
     id: zh ? "编号" : "ID",
     first: zh ? "首次打开" : "First opened",
     last: zh ? "最近打开" : "Last opened",
+    playback: zh ? "播放记录" : "Playback record",
     sourceUrl: zh ? "来源链接" : "Source link",
     imageUrl: zh ? "图片文件" : "Image file",
     playbackUrl: zh ? "播放链接" : "Playback link",
@@ -206,6 +207,7 @@ function describeArchive(...[data, locale, counts, emptyText, incompleteText]: A
           heading: String(title || mainTitle || kind),
           fields: {
             ...item,
+            ...(item.playedThrough === true ? {playback: zh ? "已播完" : "Played through"} : {}),
             kind,
             first: times?.firstOpenedAt || unknown,
             last: times?.lastOpenedAt || unknown,

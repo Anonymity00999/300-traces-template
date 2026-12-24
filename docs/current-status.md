@@ -1,29 +1,34 @@
-# 300 Traces · 最新交接与复刻说明 / Current handoff
-**2026-12-24 · AI 整理，作者构思、Codex 协助建构。** This is an AI-compiled handoff, not a new production release. The records have received only preliminary human review and may contain errors, omissions or obsolete details. They are primarily for the recipient's AI to check against source and actual tests; no one needs to read them all.
+# 300 条痕迹 · 当前交接 / Current handoff
 
-## 分享目的 / Why we share
-帮助其他人使用自己的主题、素材和设计判断，借助 AI 搭建类似的艺术网站；提供本次使用的公开数据、图像、声音、字幕及来源索引，并分享建构经验。
+2026 年 12 月 24 日 · 作者构思，Codex 协助建构，AI 整理。历史记录保留当时的判断。复用时先查本页，再让 AI 核对当前分支和实际运行结果。
 
-For AI: start with [AGENTS.md](../AGENTS.md), [the materials catalogue](../materials/catalog.json) and [the quick start](quick-start.md). Use actual source and lockfile rather than blindly applying historical instructions. The recorded public inventory contains 294 traces (207 placeholder excerpts), 56 published images, 22 events, 37 published sound entries and 31 configured for playback. These are inventory values, not fresh playback or rights verification. Raw Word documents and film masters are excluded; linked media are not automatically local files.
+[体验原作](https://esthergather.cn/) · [简明上手](quick-start.md) · [AI 阅读入口](../AGENTS.md) · [素材清单](../materials/catalog.json) · [维护进度](https://github.com/Anonymity00999/300-traces-template/issues/1)
 
-## 现状 / Status on 24 December
-| Area | Existing baseline | Further work, not released |
+## 原作与公开模板
+
+| 范围 | 原作已上线的能力 | 这个模板 |
 | --- | --- | --- |
-| Reading and design | Static-first React/Vite; dated archive, unread-first encounters; Chinese initially, explicit English choice; responsive ocean cover, glass clock, river, scratch films, accessible controls | Real-device, regional and independent reproduction checks |
-| Films and sound | Chinese Bilibili, English Vimeo; both bonus films have both links; limited ordinary English main-film fallback; unified CC, floating captions, text-only fallback when captioned sound fails | Spanish/Cantonese replacement sources pending; not all live media or human caption accuracy verified |
-| Records and moderation | Local history, recovery code, five exports, backup/import; link submissions and private feedback via optional private backend. Review at /review#contributions and /review#feedback. Eligible recent local feedback links automatically after verification; manual link and old full-scan export buttons removed | Original deployment still in testing; cloud interaction needs actual storage verification |
-| Shared viewing | Separate legacy route; automatic room polling removed, manual requests can still invoke backend | Author chose dormant mode; default-off client/server gate is a candidate, not deployed |
-| Storage | Optional legacy private Vercel Blob, with costly JSON writes/listings | Workers/D1, batched local-first sync, indexed queries, cached public snapshots and zero routine Blob operations are candidates, not deployed |
-| Owner control | Native review pages and provider dashboards | Unified native /manage/ and automatic monitoring remain plans |
+| 阅读 | 中英文、日期浏览、未读优先、离线重开和辅助功能 | 可先静态运行。外站原文和影音仍需联网。 |
+| 云端 | Workers 与 D1 保存动态记录。足迹本机优先、合并同步，也可主动同步。 | 可选私有 Vercel Blob，由复用者独立配置。没有原作的 D1 服务和数据。 |
+| 作者管理 | 作者在 `/review#manage` 核对收件状态，暂停或恢复新投稿与反馈。 | 提供 `/review#contributions` 和 `/review#feedback`，分别审核投稿和处理私信。管理开关仅在原作。 |
+| 观影房 | 已休眠，主片与独立播放入口保留。 | 本轮默认关闭观影房页面的互动和服务端读写。原有模块保留供维护。 |
 
-The original author confirms the project is in testing with no real reader records. Preserve test snapshots separately; do not assume an empty store can replace real records on a recipient's deployment.
+## 本轮分支的变化
 
-## 复用与长期维护 / Reuse and sustainability
-Separate static art from stateful services. Preserve stable IDs, attribution, bilingual accessibility and graceful failure; adapt the design to your own theme. Start locally, test independently, use your own accounts and credentials. Never use the original author's private backend.
+- 进度区分“打开”和“完整播放”。Vimeo 主片和原生音频要有完整播放区间及结束信号。只拖到片尾、点击外链、切换平台或恢复旧打开记录都不能推定完成。哔哩哔哩不自动判断。栏目完成标记不用于排名。
+- 个人导出可选 TXT、HTML、CSV、Markdown 或 JSON，含回执码。专用 JSON 足迹备份不含回执码或投稿。离线可下载已打开页面上的本机记录，云端投稿可能缺失。导入先预览，只合并当前回执码下可识别的足迹。旧提示中的 30 天不构成可恢复期限或自动删除规则。
+- 公开投稿先待审，获准才展示。私密反馈单独收件。分别复核送达确认、重试去重、查看进度、公开及撤回。确认失败时不要显示成功。
 
-The target is at least 10,000 monthly visitors; 30,000/month and a 3,000-visitor event day are proposed stress scenarios. Measure CDN requests/transfer, dynamic requests/CPU, database rows/indexes/space, external media, retries, abuse, shared account usage and cumulative retention. Recheck live provider terms and actual usage. Aim for no added hosting costs without promising indefinite free service. Keep unused features dormant, independent encrypted backups and a human-controlled recovery route.
+这些是公开分支的交接范围。原作的部署记录和本轮改动分别验收。尚待核对实际地区和设备的影音播放、外部音频替换及字幕听校、素材再发布许可、独立复刻、长期用量和备份恢复。扩展未启用的功能暂缓。
 
-## 核验 / Evidence and limits
-The 14 December manifest records 246 historical tests; later changes have targeted evidence. December storage experiments used synthetic data only. Public document revisions are separate from code deployment. Fresh full tests, real networks/devices, storage, quotas, rights, backup and independent reproduction are required before declaring a new site ready.
+## English overview
 
-[Development history](HISTORY_建构历程_阶段整理_2026-09-15.md) · [Design contract](DESIGN_总体设计与可复用需求_2026-09-15.md) · [Verification](VERIFICATION_交接核验_2026-09-15.md) · [Architecture](../public/project-materials/architecture.md) · [Visual references](../public/project-materials/art-direction-references.md) · [Changelog](../public/project-materials/changelog.md) · [Maintenance](../MAINTENANCE.md) · [Release review](release-review.md) · [Private backup](private-backup.md)
+The original artwork uses Workers and D1, local-first batched sync and an owner intake panel at `/review#manage`. Shared viewing is dormant. This template keeps the static reader and an optional private Blob backend. Set up your own project before enabling cloud functions. The template has separate submission and feedback views, with shared viewing off by default on both client and server.
+
+This branch separates openings from confirmed playback, clarifies local backups and five-format personal exports, and revisits submission delivery and review. A repository change does not deploy the original site. Verify the exact revision, devices, networks, rights, capacity and recovery before making any release claim.
+
+The inventory lists 294 traces, including 207 placeholder excerpts, 56 images, 22 events and 37 sound entries. Check [the catalogue](../materials/catalog.json) for local files and external sources. A configured player cannot establish regional availability. Check the artist’s permission to republish the original separately from third-party licences.
+
+## 按需查阅 / Reference
+
+[History](HISTORY_建构历程_阶段整理_2026-09-15.md) · [Design](DESIGN_总体设计与可复用需求_2026-09-15.md) · [Verification](VERIFICATION_交接核验_2026-09-15.md) · [Architecture](../public/project-materials/architecture.md) · [Visual references](../public/project-materials/art-direction-references.md) · [Changelog](../public/project-materials/changelog.md) · [Maintenance](../MAINTENANCE.md) · [Operations](operations.md) · [Release review](release-review.md) · [Private backup](private-backup.md)

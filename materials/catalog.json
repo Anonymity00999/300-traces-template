@@ -324,6 +324,15 @@
     },
     "recordReview": "AI-generated or compiled records; preliminary human review only, intended primarily for AI to verify against actual source.",
     "technicalReference": "MAINTENANCE.md (for AI to verify; not a human-facing setup tutorial)",
-    "publicOnboarding": "AI-first; no unreviewed manual setup tutorial"
+    "publicOnboarding": "AI-first; no unreviewed manual setup tutorial",
+    "soundRouteReview": {
+      "date": "2026-12-24",
+      "source": "app/data/period-audio.ts",
+      "approved": 37,
+      "configuredInPage": 31,
+      "sourcePageOnly": 6,
+      "alternatePages": 4,
+      "scope": "Catalogue entries and publisher references only. The Chilean interview is an excerpt. The SBS alternate points to the Australian storefront. No coverage or regional playback guarantee."
+    }
   }
 }

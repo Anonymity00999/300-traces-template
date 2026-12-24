@@ -1,3 +1,4 @@
+import { playedThrough } from "./media-end";
 import { full, type LocalOpenings, type Meter } from "./completion";
 import { CompletionScene, useMilestones } from "./completion-scene";
 import { filmForLocale } from "./media";
@@ -21,7 +22,7 @@ import {
   SCRATCH_FILMS,
   openedScratchFilms,
 } from "./data/scratch-films";
-function ReplayMark({ final = false }: { final?: boolean }) {
+function ReplayMark({ final = false, opened = false }: { final?: boolean; opened?: boolean }) {
   return (
     <svg
       className="completion-mark"
@@ -34,7 +35,7 @@ function ReplayMark({ final = false }: { final?: boolean }) {
       aria-hidden="true"
     >
       <path d="M20.5 8.5a9.2 9.2 0 1 1-3.3-4.1L20.5 8.5m0-5v5h-5" />
-      {final ? (
+      {opened ? <circle cx="12" cy="12" r="1.5" fill="currentColor" /> : final ? (
         <path
           d="M12 6.4Q12.7 11.3 17.6 12Q12.7 12.7 12 17.6Q11.3 12.7 6.4 12Q11.3 11.3 12 6.4"
           fill="currentColor"
@@ -55,6 +56,7 @@ export function ReadingSummary({
   relatedLinks,
   readSet,
   syncState,
+  syncNow,
   localOpenings,
   cinemaMode,
 }: {
@@ -65,6 +67,7 @@ export function ReadingSummary({
   relatedLinks: RelatedLink[];
   readSet: Set<string>;
   syncState: SyncState;
+  syncNow: () => Promise<boolean>;
   localOpenings: LocalOpenings;
   cinemaMode: boolean;
 }) {
@@ -98,6 +101,8 @@ export function ReadingSummary({
         .length,
     };
   }
+  const heard = approvedAudio.filter(item => playedThrough(readSet, readableKey("audio", item.id))).length;
+  const mainEnded = playedThrough(readSet, "film-main");
   const progressGroups: Meter[] = [
     ...(["idea", "article", "answer"] as const).map((key) => ({
       key,
@@ -129,7 +134,22 @@ export function ReadingSummary({
   );
   const finished = full({ read: totalRead, total });
   const zh = locale === "zh";
-  const replayLabel = (name: string) =>
+  const syncLabels: Record<SyncState, string> = {
+    local: t.cloudLocal,
+    empty: zh ? "暂无阅读足迹" : "No reading history yet",
+    synced: t.cloudSynced,
+    syncing: t.cloudSyncing,
+    pending: zh
+      ? "已存本机，等待自动同步"
+      : "Saved here. Waiting to sync.",
+    waiting: t.cloudWaiting,
+    volatile: zh
+      ? "本机保存失败，请同步或备份"
+      : "Couldn’t save locally. Sync or back up now.",
+  };
+
+  const replayLabel = (name: string, key = "all") =>
+    ["film","audio","all"].includes(key) ? (zh ? `重看「${name}」全部打开动画` : `Replay all-opened animation for ${name}`) :
     zh ? `重看「${name}」完成动画` : `Replay celebration for ${name}`;
   return (
     <section className="progress-section">
@@ -176,19 +196,19 @@ export function ReadingSummary({
         <span>
           {percent}% {t.held}
         </span>
-        <span>
-          {syncState === "synced"
-            ? t.cloudSynced
-            : syncState === "empty"
-              ? locale === "zh"
-                ? "暂无阅读足迹"
-                : "No reading history yet"
-              : syncState === "syncing"
-                ? t.cloudSyncing
-                : syncState === "waiting"
-                  ? t.cloudWaiting
-                  : t.cloudLocal}
-        </span>
+        <div className="progress-sync">
+          <span role="status" aria-live="polite">
+            {syncLabels[syncState]}
+          </span>
+          <button
+            className="sync-now"
+            type="button"
+            onClick={() => void syncNow()}
+            disabled={!["pending", "waiting", "volatile"].includes(syncState)}
+          >
+            {zh ? "立即同步" : "Sync now"}
+          </button>
+        </div>
       </div>
       {t.progressScope && <p className="progress-scope">{t.progressScope}</p>}
       <div className="type-progress-grid">
@@ -199,18 +219,18 @@ export function ReadingSummary({
                 type="button"
                 className="completion-replay"
                 data-replay={group.key}
-                aria-label={replayLabel(group.label)}
-                title={replayLabel(group.label)}
+                aria-label={replayLabel(group.label, group.key)}
+                title={replayLabel(group.label, group.key)}
                 onClick={() => replay(group.key)}
               />
             )}
             <div className="type-progress-label">
               {full(group) ? (
-                <ReplayMark />
+                <ReplayMark opened={group.key === "film" || group.key === "audio"} />
               ) : (
                 <span className={`type-dot type-dot-${group.key}`} />
               )}
-              <span>{group.label}</span>
+              <span>{group.label}{(group.key === "film" || group.key === "audio") && (zh ? " · 已打开" : " · Opened")}</span>
               <span className="type-count">
                 {group.read} / {group.total}
               </span>
@@ -222,6 +242,12 @@ export function ReadingSummary({
                 }}
               />
             </div>
+            {group.key === "film" && mainEnded && (
+              <span className="playback-confirmed"><span aria-hidden="true">✓ </span>{zh ? "主片已看完" : "Main film watched"}</span>
+            )}
+            {group.key === "audio" && heard > 0 && (
+              <span className="playback-confirmed"><span aria-hidden="true">✓ </span>{zh ? `已听完 ${heard} 条` : `Listened to the end: ${heard}`}</span>
+            )}
           </div>
         ))}
       </div>

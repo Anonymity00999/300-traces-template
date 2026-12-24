@@ -1,3 +1,4 @@
+import { observePublicRefresh } from "./public-refresh";
 import { useRef, useState, useEffect, useMemo } from "react";
 import publicSnapshot from "./data/public-snapshot.json";
 import type { RelatedLink } from "./data/site-settings";
@@ -62,7 +63,8 @@ export function useArchiveData() {
     let live = true;
     const refreshCommunity = async () => {
       const result = await readCommunity(communityTag.current || undefined);
-      if (!live || result.notModified || !result.payload) return;
+      if (!live || result.notModified || !Array.isArray(result.payload?.traces) ||
+          !Array.isArray(result.payload?.events)) return;
       if (result.etag) communityTag.current = result.etag;
       const traces = new Map<string, CommunityTrace>();
       const events = new Map<string, CommunityEvent>();
@@ -75,15 +77,10 @@ export function useArchiveData() {
       setCommunity([...traces.values()]);
       setCommunityEvents([...events.values()]);
     };
-    void refreshCommunity().catch(() => undefined);
-    // Newly approved material may arrive with a short delay; the archive does
-    // not need a chat-like poll. This keeps the public reader quiet by default.
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "hidden") void refreshCommunity().catch(() => undefined);
-    }, 120000);
+    const stop = observePublicRefresh(refreshCommunity, 120_000);
     return () => {
       live = false;
-      window.clearInterval(timer);
+      stop();
     };
   }, []);
 

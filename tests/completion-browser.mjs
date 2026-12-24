@@ -137,7 +137,7 @@ try {
       if (kind === "idea") await button.press("Enter");
       else await activate(button);
       await scene(kind).waitFor();
-      assert.match(await scene(kind).innerText(), /已完成/);
+      assert.match(await scene(kind).innerText(), ["film","audio","all"].includes(kind) ? /已全部打开/ : /已完成/);
       signatures.add(await movingFrame(scene(kind)));
       assert.equal(bundles.length, 1, "All replays share a single lazy animation bundle");
       await page.keyboard.press("Escape");
@@ -154,7 +154,7 @@ try {
       await activate(replay(kind));
       await scene(kind).waitFor();
       const caption = scene(kind).locator(".completion-caption");
-      assert.match(await caption.innerText(), /Complete/, "Reduced motion retains a visible message");
+      assert.match(await caption.innerText(), ["film","audio","all"].includes(kind) ? /All opened/ : /Complete/, "Reduced motion retains a visible message");
       assert.ok(await caption.evaluate(el => {
         const { left, right, top, bottom } = el.getBoundingClientRect();
         return left >= -1 && right <= innerWidth + 1 && top >= 0 && bottom <= innerHeight;
@@ -199,6 +199,13 @@ try {
     await clear();
     assert.deepEqual(await page.evaluate(() => window.scenes), ["link", "all"]);
     assert.equal(bundles.length, 1);
+    assert.deepEqual(api.slice(baseline), [], "Returning to the tab must not flush the batch");
+    const pending = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("trace-archive-personal-v3:completion-fixture-pass")));
+    assert.ok(pending.browsingData.ids.includes("link-" + lastLink.id));
+    assert.ok(!saved().ids.includes("link-" + lastLink.id));
+    await activate(page.locator(".progress-section .sync-now:enabled"));
+    await page.getByText("Progress synced", { exact: true }).waitFor();
     assert.deepEqual(api.slice(baseline), ["POST /api/progress"]);
     assert.ok(saved().ids.includes("link-" + lastLink.id));
     await activate(page.locator(".language-switch"));

@@ -15,6 +15,12 @@ The project histories, design notes and technical handoffs are primarily AI-gene
 4. Inspect the recipient's own theme, materials, intended interactions and hosting needs. Explain what can be reused, what is historical, what needs replacement, and which rights or permissions require confirmation. The catalogue distinguishes included public resources, linked external sources and excluded originals. Do not present source links as permission to redistribute.
 5. Work in an independent copy with the recipient's own configuration. Start with a local working reader, adapt its data and visual language, verify the intended experience, and seek approval before public deployment, provider changes or paid services. Do not route a clone to the original author's private APIs or reuse their credentials.
 
+## Scope of the 24 December handoff
+
+The original artwork runs on Workers and D1, batches reading updates and offers its owner intake controls at `/review#manage`. Shared viewing is dormant there. The template uses its own optional private Blob store. Only the submission and feedback review views ship here. Keep shared viewing off on both client and server. Never target the original service. See [operations](docs/operations.md), [backup scope](docs/private-backup.md) and [release checks](docs/release-review.md).
+
+Check opened items separately from completed playback. Keep older openings intact. Require the player’s end event and full played ranges for the Vimeo main film and native audio. Do not infer completion from an external link, a seek or the Bilibili player. Verify both languages, local export before sync, import without transferring ownership, submission retries and withdrawal. Treat external audio as pending regional verification until tested on the intended networks.
+
 ## Maintenance and verification
 
 Before making a new public package, review actual image pixels, video/audio, captions, file metadata and permissions separately from code. A file already in the public tree is not proof that a new use is approved. Do not expand public exposure of questionable material without the author's confirmation.

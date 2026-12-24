@@ -6,6 +6,7 @@ import {
   contributionName,
   contributionTitle,
   contributionSourceHost,
+  visibleContribution,
   publicationPath,
   type PublicContribution,
 } from "./contribution-logic";
@@ -171,19 +172,21 @@ export function ContributionReview() {
       });
       if (r.status === 401 || r.status === 403) throw Error("unauthorised");
       const result = await r.json();
-      if (!r.ok || !result.ok || result.confirmed !== true)
-        throw Error(result.code || "publication_unconfirmed");
+      if (r.status !== 200 || result?.ok !== true || result.confirmed !== true ||
+          result.item?.id !== item.id || result.item.revision !== item.revision + 1 ||
+          result.status !== (action === "approve" ? "approved" : "not-used"))
+        throw Error(result?.code || "publication_unconfirmed");
       // A separate public request verifies what ordinary readers actually receive.
       const publicResponse = await archiveRequest(
         `/api/contributions?revision=${item.id}-${result.item.revision}`,
         { cache: "no-store", signal: request.signal },
       );
-      const publicData = await publicResponse.json(),
-        visible = Array.isArray(publicData.items)
-          ? publicData.items.find((entry: PublicContribution) => entry.id === item.id)
-          : undefined;
+      const publicData = await publicResponse.json();
+      // A missing or malformed list cannot prove that a withdrawal is visible.
+      if (publicResponse.status !== 200 || !Array.isArray(publicData?.items) ||
+          !publicData.items.every(visibleContribution)) throw Error("publication_unconfirmed");
+      const visible = publicData.items.find((entry: PublicContribution) => entry.id === item.id);
       if (
-        !publicResponse.ok ||
         (action === "approve"
           ? !visible ||
             ["revision", "kind", "date", "url", "title", "excerpt", "name", "titleEn", "excerptEn"].some(

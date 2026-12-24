@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { coversRecording } from "./media-end";
 import { observeVisibility } from "./browser-support.ts";
 import { coverSources } from "./reader-images";
 import { recordActivity } from "./reader-activity";
@@ -38,13 +39,16 @@ type Props = {
   switchTarget?: string;
   loadOnSwitch?: boolean;
   onSwitch: (load: boolean) => void;
+  onInitialFallback?: () => void;
   cinemaMode: boolean;
   onCinemaModeChange: (value: boolean) => void;
   onMarkRead: () => void;
+  onFinished: () => void;
+  finished: boolean;
 };
 
 export function MediaEntrance({
-  text, locale, film, switchTarget, loadOnSwitch, onSwitch, cinemaMode, onCinemaModeChange, onMarkRead,
+  text, locale, film, switchTarget, loadOnSwitch, onSwitch, onInitialFallback, cinemaMode, onCinemaModeChange, onMarkRead, onFinished, finished,
 }: Props) {
   const zh = locale === "zh";
   const { preferences, update } = useAccessibility();
@@ -68,12 +72,16 @@ export function MediaEntrance({
   const fullscreenTrigger = useRef<HTMLButtonElement>(null);
   const pendingPlay = useRef(startVimeo);
   const initializedPlayer = useRef<MessageEventSource | null>(null);
+  const hasReady = useRef(false);
+  useEffect(() => { if (frameState === "ready") hasReady.current = true; }, [frameState]);
   const previousMode = useRef(preferences.enabled);
   const pendingSeek = useRef<number | null>(null), resumeDescription = useRef(false), audioPlayPending = useRef(false), nativeFullscreen = useRef(false);
   const frameVisible = useRef(true), pointerWithinFrame = useRef(false);
   const mouseBoundary = useRef(typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches);
-  const runtime = useRef({ described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange });
-  runtime.current = { described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onCinemaModeChange };
+  const pendingEnd = useRef<number | null>(null);
+  const playbackStarted = useRef(false);
+  const runtime = useRef({ described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onFinished, onCinemaModeChange });
+  runtime.current = { described, audioReady, playing, buffering, seconds, masterMuted, onMarkRead, onFinished, onCinemaModeChange };
   const embed = route === "vimeo" ? vimeoEmbedUrl(sourceUrl) : bilibiliEmbedUrl(sourceUrl, VERIFIED_BILIBILI_PART);
   const post = useCallback((method: string, value?: unknown) => { iframe.current?.contentWindow?.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), FILM_ORIGIN); }, []);
   const syncFramePointer = useCallback(() => {
@@ -178,7 +186,18 @@ export function MediaEntrance({
         }
         const time = filmTime(message.event === "timeupdate" || message.event === "seeked" || message.event === "seeking" ? message.data?.seconds : message.method === "getCurrentTime" || message.method === "setCurrentTime" ? message.value : undefined);
         if (time !== undefined) setSeconds(time);
-        if (["play", "playing"].includes(message.event)) { claimPlayback("main-film"); setPlaying(true); setPlayPending(false); setBuffering(false); runtime.current.onMarkRead(); runtime.current.onCinemaModeChange(true); }
+        if (["play", "playing"].includes(message.event)) {
+          pendingEnd.current = null;
+          claimPlayback("main-film"); setPlaying(true); setPlayPending(false); setBuffering(false);
+          if (!playbackStarted.current) runtime.current.onMarkRead();
+          playbackStarted.current = true;
+          runtime.current.onCinemaModeChange(true);
+        }
+        if (message.method === "getPlayed" && pendingEnd.current !== null) {
+          const duration = pendingEnd.current;
+          pendingEnd.current = null;
+          if (coversRecording(message.value, duration)) runtime.current.onFinished();
+        }
         const ended = message.event === "ended" || message.event === "finish";
         if (ended || message.event === "pause") {
           setPlaying(false);
@@ -187,6 +206,12 @@ export function MediaEntrance({
           runtime.current.onCinemaModeChange(false);
         }
         if (ended) {
+          const duration = message.data?.duration;
+          if (playbackStarted.current && typeof duration === "number" && duration > 0 && Number.isFinite(duration)) {
+            pendingEnd.current = duration;
+            post("getPlayed");
+          }
+          playbackStarted.current = false;
           pendingPlay.current = false;
           resumeDescription.current = false;
           setPlayPending(false);
@@ -199,6 +224,8 @@ export function MediaEntrance({
         const muted = ["getMuted", "setMuted"].includes(message.method) ? message.value : message.event === "volumechange" ? message.data?.muted : undefined;
         if (typeof muted === "boolean") { setSourceMuted(muted); if (!runtime.current.described) setMasterMuted(muted); }
         if (message.event === "error") {
+          pendingEnd.current = null;
+          if (!message.method || message.method === "play") playbackStarted.current = false;
           if (["setMuted", "getMuted"].includes(message.method) && runtime.current.described) failDescription();
           else if (message.method === "play") { pendingPlay.current = false; resumeDescription.current = false; setPlayPending(false); setPlaying(false); audio.current?.pause(); }
           else if (!message.method) { setFrameState("failed"); setPlaying(false); setPlayPending(false); runtime.current.onCinemaModeChange(false); }
@@ -250,6 +277,8 @@ export function MediaEntrance({
   // buffering events, including after an automatic platform handoff.
   const noteOpen = () => recordActivity({ kind: "film-play", id: "main", status: route });
   const startFilm = () => {
+    pendingEnd.current = null;
+    playbackStarted.current = false;
     noteOpen();
     claimPlayback("main-film");
     stage.current?.focus({ preventScroll: true });
@@ -276,7 +305,7 @@ export function MediaEntrance({
     setSeconds(time); if (audioReady && audio.current) audio.current.currentTime = time;
     if (frameState === "ready") { post("setCurrentTime", time); if (play) playFilm(time); }
     else { pendingSeek.current = time; startFilm(); }
-    if (play) onMarkRead();
+    // Seeking alone does not establish playback.
   };
   const toggleDescription = () => {
     if (described) { setDescribed(false); audio.current?.pause(); resumeDescription.current = false; post("setMuted", masterMuted); return; }
@@ -286,6 +315,15 @@ export function MediaEntrance({
     // Selecting a sound mode is not a request to start a film or download it.
     if (frameState === "ready") { loadDescription(); post("setMuted", true); post("getMuted"); }
   };
+  useEffect(() => {
+    // Only the initial, automatically chosen Vimeo load. Leave the reader’s
+    // explicit choice and accessibility modes alone, and do not restart a
+    // film that had already been playing.
+    if (frameState === "failed" && !hasReady.current && !described
+        && !(preferences.enabled && preferences.captions) && !expanded) {
+      onInitialFallback?.();
+    }
+  }, [frameState, described, preferences.enabled, preferences.captions, expanded, onInitialFallback]);
   function switchPlatform() {
     const load = frameState !== "idle";
     if (load) claimPlayback("main-film");
@@ -343,6 +381,8 @@ export function MediaEntrance({
               onLoad={() => {
                 if (frameState !== "loading") return;
                 setFrameState("ready");
+                // The embedded player provides no verified end event.
+                // Loading it records an opening only, never a finished film.
                 onMarkRead();
               }}
               onError={() => setFrameState("failed")}
@@ -440,6 +480,9 @@ export function MediaEntrance({
       </figure>
       <audio ref={audio} preload="none" className="film-description-audio" aria-hidden="true" onCanPlay={() => setAudioReady(true)} onError={failDescription} />
     </div>
+    {finished && !expanded && !cinemaMode && (
+      <span className="film-played-through"><span aria-hidden="true">✓ </span>{zh ? "主片已看完" : "Main film watched"}</span>
+    )}
     <MediaTextAlternative id="main-film" titleId="media-entrance-heading" locale={locale} onSeek={route === "vimeo" ? value => { update({ captions: true }); seekFilm(value); } : undefined} onAlternativePlay={() => { pauseFilm(); }} />
   </section>;
 }
