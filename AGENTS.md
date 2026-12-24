@@ -4,9 +4,11 @@ This repository shares an author-conceived artwork built with the help of Codex,
 
 ## Read before adapting
 
+The project histories, design notes and technical handoffs are primarily AI-generated or AI-compiled records with only preliminary human review. They are intended for AI reading and verification, not polished author-authored reference texts. They may contain omissions, errors and obsolete details. Do not require the recipient to read them all. Verify claims against the current source, materials and actual tests; explain only what the recipient needs for their own goal.
+
 1. Read [README.md](README.md) or [README.en.md](README.en.md) to understand the two goals and the available materials.
 2. Read [current handoff](docs/current-status.md), [current quick start](docs/quick-start.md), [MAINTENANCE.md](MAINTENANCE.md), [replication-manifest.json](replication-manifest.json) and [materials/catalog.json](materials/catalog.json). Check current source, package.json, lockfile and actual configuration against these records; dated verification and platform choices are evidence of earlier stages, not proof of the current state.
-3. Read the AI-compiled project records relevant to the adaptation:
+3. Read the AI-compiled project records relevant to the adaptation (AI reading list; no required human reading):
    - [Development history](docs/HISTORY_建构历程_阶段整理_2026-09-15.md), [design contract](docs/DESIGN_总体设计与可复用需求_2026-09-15.md), [visual references](public/project-materials/art-direction-references.md).
    - [Architecture](public/project-materials/architecture.md), [changelog](public/project-materials/changelog.md), [early deployment notes](docs/AI_DEPLOY_2026-09-15.md), [handoff verification](docs/VERIFICATION_交接核验_2026-09-15.md).
    - [Operations](docs/operations.md) and [detailed reference](docs/reference.md).
@@ -14,6 +16,8 @@ This repository shares an author-conceived artwork built with the help of Codex,
 5. Work in an independent copy with the recipient's own configuration. Start with a local working reader, adapt its data and visual language, verify the intended experience, and seek approval before public deployment, provider changes or paid services. Do not route a clone to the original author's private APIs or reuse their credentials.
 
 ## Maintenance and verification
+
+Before making a new public package, review actual image pixels, video/audio, captions, file metadata and permissions separately from code. A file already in the public tree is not proof that a new use is approved. Do not expand public exposure of questionable material without the author's confirmation.
 
 Keep public deployments independent and same-origin by default. Never include credentials, audience data, private configuration, raw originals or personal exports.
 
