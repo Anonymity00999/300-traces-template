@@ -15,6 +15,17 @@ function sources(root: string, folder: string): string[] {
       : [];
   });
 }
+// Cached URLs are append-only. Keep each original digest in the ledger even
+// after removing its file and header rule.
+export function verifyMediaVersions(files: Record<string, string>, pins: Record<string, string>) {
+  for (const [url, expected] of Object.entries(pins)) {
+    const actual = files["public" + url];
+    if (actual !== undefined && actual !== expected) {
+      throw new Error("Cached media changed at " + url + ". Give the new file a new URL and update its references. Keep the original digest.");
+    }
+  }
+}
+
 export function releaseIdentity(root: string) {
   const files = [
     "app",
@@ -45,6 +56,8 @@ export function releaseIdentity(root: string) {
         .digest("hex"),
     ]),
   );
+  // Builds verify the existing ledger. Never rewrite it from the new files.
+  verifyMediaVersions(sourceFiles, JSON.parse(readFileSync(resolve(root, "build/media-versions.json"), "utf8")));
   const sourceHash = createHash("sha256").update(JSON.stringify(sourceFiles)).digest("hex");
   return { sourceHash, sourceFiles };
 }

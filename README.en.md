@@ -4,13 +4,13 @@ A bilingual interactive art website conceived by its author and built with the h
 
 We share it so you can **build a similar website of your own and access the public materials and resources used in this project**.
 
-[Explore the original](https://esthergather.cn/) · [Download the project ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip) · [中文](README.md)
+[Explore the original](https://esthergather.cn/) · [Download this branch as a ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip) · [中文](README.md)
 
 ## Materials and resources
 
 - **Reading and events** · Explore [the artwork](https://esthergather.cn/) or browse 294 traces in [part one](app/data/trace-data-0.json), [part two](app/data/trace-data-1.json) and [part three](app/data/trace-data-2.json), plus [22 events](app/data/period-events.ts). Some traces have only a title and a link to the original post.
 - **Images** · Browse [56 archived images and related files](public/period-images/) or check [image sources](app/data/period-images.ts).
-- **Sound and film** · 37 sound entries, one main film and two bonus films. [Audio files](public/period-audio/) · [Programmes and external sources](app/data/period-audio.ts) · [Captions and transcripts](public/accessibility/transcripts/)
+- **Sound and film** · Of 37 sound entries, eight include local recordings, 21 use publisher streams and eight offer bilingual summaries and source links. The project also links to a main film and two bonus films. [Audio files](public/period-audio/) · [Programmes and external sources](app/data/period-audio.ts) · [Captions and transcripts](public/accessibility/transcripts/)
 - **Development resources** · Source code, bilingual data, design notes and project history for your AI to review. [Materials and sources](materials/catalog.json)
 
 Use your own materials or check permission to republish the artist’s work. Third-party articles, images, recordings, films and captions have separate terms. Some links vary by region. The public package excludes source documents, film masters and private records.

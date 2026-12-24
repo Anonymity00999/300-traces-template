@@ -39,7 +39,7 @@ async function query(body: object, signal: AbortSignal) {
 
 // Reader-initiated only. Opening the menu or receiving an acknowledgement
 // must not poll the server or request the contents of private messages.
-export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: string }) {
+export function LetterProgress({ locale, pass, label }: { locale: CopyLocale; pass: string; label?: string }) {
   const zh = locale === "zh";
   const [letters, setLetters] = useState<Letter[]>([]);
   const [index, setIndex] = useState(0);
@@ -164,7 +164,7 @@ export function LetterProgress({ locale, pass }: { locale: CopyLocale; pass: str
         if (event.currentTarget.open && !note) void request("list");
       }}
     >
-      <summary>{zh ? "查进度 · 补充反馈" : "Check status or send an update"}</summary>
+      <summary>{label ?? (zh ? "查进度 · 补充反馈" : "Check status or send an update")}</summary>
       <fieldset disabled={busy} aria-busy={busy}>
         {letters.length > 1 && (
           <label>

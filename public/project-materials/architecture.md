@@ -1,6 +1,6 @@
 # 300 Traces / 300条痕迹
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261224/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 ## Public-safe architecture · 2026-08-30
 
 The August sections describe the original prototype. See the current comparison below. It intentionally omits
@@ -142,11 +142,17 @@ The original runs the static React/Vite reader alongside a same-origin service b
 
 The public template keeps the reader and optional private Blob service. Run it with your own domain, storage and review access. It provides contribution review and a private inbox. The intake panel and D1 service belong to the original. Shared viewing is off by default in both the template client and server.
 
+### Sound and public media
+
+The template lists 37 sound entries. Eight use local recordings and 21 point to streams hosted by their publishers. The remaining eight offer text and source links. Five CCTV editions and one programme from the National Gallery of Australia have new summaries. The SBS episode about welcoming a cat and the Chilean news programme keep their earlier text and sources. There is no audio download button in the reader. The original artwork keeps its two replacement recordings and its cat and dog artwork separate from the template.
+
+The browser may cache 21 individually listed public files for a year. Each URL has a recorded content hash. Give changed files new URLs and update their references. Keep reader records, private messages and API responses outside this cache policy. A cached recording tells you nothing about whether reading history has synced.
+
 ### Reader records
 
 Keep stable IDs across edits. Opening a media item records an encounter. Confirmed playback requires the player’s end event and played intervals covering the recording. This applies to the Vimeo main film and native audio. Bilibili, external navigation, seek-to-end and historical opening records cannot establish playback completion.
 
-A reader can download a local JSON history backup without the receipt code. A personal TXT, HTML, CSV, Markdown or JSON export includes the code and may include submissions linked to it. An offline export can only draw on available local records. Import offers a preview and merges recognised history into the active code. It cannot transfer ownership of a submission or letter. No cloud recovery period has been confirmed.
+The receipt dialog puts the copy button beside the code. Restoring a saved code switches histories and keeps them separate. Under “Backup and import”, a reader can save a local JSON history backup without the code. Personal exports in TXT, HTML, CSV, Markdown or JSON include the code and may include submissions linked to it. An offline export can only draw on available local records. Import offers a preview and merges recognised history into the active code. It cannot transfer ownership of a submission or letter. No cloud recovery period has been confirmed.
 
 ### Operational checks
 

@@ -403,7 +403,9 @@ async function inspect(browser, origin, width, locale, checkCurrent = true) {
       if (checkCurrent && i === 1) {
         const copy = defaultPageCopy(locale);
         const reminder = dialog.locator("#passport-retention");
-        assert.equal(await reminder.textContent(), copy.passportRetention + copy.passportBackup + (zh ? "。" : "."));
+        await dialog.locator(".passport-group:has(#passport-retention) summary").press("Enter");
+        assert.equal(await reminder.textContent(), copy.passportRetention);
+        assert.equal(await dialog.locator(".passport-backup").innerText(), copy.passportBackup);
         assert.ok(await reminder.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       }
       if (checkCurrent && i === 2)

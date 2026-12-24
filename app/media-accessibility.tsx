@@ -51,6 +51,63 @@ function useAudioClock(playerRef: RefObject<HTMLAudioElement | null> | undefined
   return time;
 }
 
+function EditionTitle({ title, zh, lang }: { title: string; zh: boolean; lang: "zh" | "en" }) {
+  const [state, setState] = useState<"ready" | "copied" | "manual">("ready");
+  const original = useRef<HTMLElement>(null);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(title);
+      setState("copied");
+    } catch {
+      const selection = window.getSelection();
+      if (original.current && selection) selection.selectAllChildren(original.current);
+      setState("manual");
+    }
+  }
+  return <div className="edition-title">
+    <cite ref={original} lang={lang}>{title}</cite>
+    <button type="button" onClick={copy}>{zh ? "复制原题" : "Copy original title"}</button>
+    <span role="status">{state === "copied" ? (zh ? "已复制" : "Copied")
+      : state === "manual" ? (zh ? "请手动复制原题" : "Copy the title manually") : ""}</span>
+  </div>;
+}
+
+function RelatedTexts({ id, zh }: { id: string; zh: boolean }) {
+  const alternative = MEDIA_ALTERNATIVES[id];
+  return alternative.relatedText?.length ? <div className="media-related-text" role="group" aria-label={zh ? "相关文字" : "Related reading"}><h4>{zh ? "相关文字" : "Related reading"}</h4><ul>{alternative.relatedText.map(link => <li key={link.url}><a href={link.url} target="_blank" rel="noreferrer">{zh ? link.titleZh : link.titleEn} ↗</a></li>)}</ul></div> : null;
+}
+
+// A source-only entry has no playable recording or synced transcript. Its
+// existing short bilingual summary is built in and opens only on request.
+export function EpisodeSummary({ id, locale, titleId, title, lang, onRead }: {
+  id: string; locale: "zh" | "en"; titleId: string; title?: string; lang: "zh" | "en"; onRead: () => void;
+}) {
+  const item = MEDIA_ALTERNATIVES[id];
+  const { preferences } = useAccessibility();
+  const [language, setLanguage] = useState(locale);
+  useEffect(() => setLanguage(locale), [locale]);
+  if (item?.kind !== "programme-summary") return null;
+  const zh = locale === "zh";
+  return (
+    <details id={`media-text-${id}`}
+      className={preferences.enabled ? "media-text-alternative edition-summary" : "edition-summary"}
+      onToggle={event => { if (event.currentTarget.open) onRead(); }}>
+      <summary aria-labelledby={`media-label-${id} ${titleId}`}>
+        <span id={`media-label-${id}`}>{zh ? "读本期提要" : "Read episode summary"}</span>
+      </summary>
+      <div className="transcript-language" role="group" aria-label={zh ? "提要语言" : "Summary language"}>
+        <button type="button" lang="zh" aria-pressed={language === "zh"} onClick={() => setLanguage("zh")}>中文</button>
+        <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button>
+      </div>
+      <div className="media-description-text" lang={language}>
+        {(language === "zh" ? item.textZh : item.textEn).split("\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+      </div>
+      {title && <EditionTitle title={title} zh={zh} lang={lang} />}
+      <RelatedTexts id={id} zh={language === "zh"} />
+    </details>
+  );
+}
+
 export function MediaTextAlternative({ id, locale, titleId, showSource = true, playerRef, active = false, onSeek, onRead, onAlternativePlay }: {
   id: string; locale: "zh" | "en"; titleId?: string; showSource?: boolean; playerRef?: RefObject<HTMLAudioElement | null>; active?: boolean; onSeek?: (seconds: number) => void; onRead?: () => void; onAlternativePlay?: () => void;
 }) {
@@ -91,7 +148,7 @@ export function MediaTextAlternative({ id, locale, titleId, showSource = true, p
   return <details id={`media-text-${id}`} className="media-text-alternative" onToggle={(event) => { const next = event.currentTarget.open; setOpen(next); if (next) onRead?.(); }}>
     <summary aria-labelledby={titleId ? `media-label-${id} ${titleId}` : undefined}><span id={`media-label-${id}`}>{label}</span></summary>
     <div className="media-description-text" lang={locale} hidden={available}>{(zh ? alternative.textZh : alternative.textEn).split("\n").map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-    {id === "main-film" && open && <div className="film-described-standalone" role="group" aria-label={zh ? "收听描述版" : "Listen with audio description"}><span>{zh ? "收听描述版" : "Listen with audio description"}</span><audio ref={independentAudio} controls preload="none" src={FILM_DESCRIPTION_AUDIO[locale]} aria-label={zh ? "主片音频描述 · 中文" : "Film with audio description in English"} onPlay={() => { claimPlayback(`text-${id}`); onAlternativePlay?.(); }} /></div>}
+    {id === "main-film" && open && <div className="film-described-standalone" role="group" aria-label={zh ? "收听描述版" : "Listen with audio description"}><span>{zh ? "收听描述版" : "Listen with audio description"}</span><audio ref={independentAudio} controls controlsList="nodownload" preload="none" src={FILM_DESCRIPTION_AUDIO[locale]} aria-label={zh ? "主片音频描述 · 中文" : "Film with audio description in English"} onPlay={() => { claimPlayback(`text-${id}`); onAlternativePlay?.(); }} /></div>}
     {available && <>
       {alternative.localizedAssets?.zh && alternative.localizedAssets?.en && <div className="transcript-language" role="group" aria-label={zh ? "文字稿语言" : "Transcript language"}><button type="button" aria-pressed={textLocale === "zh"} onClick={() => setTextLocale("zh")}>{zh ? "中文" : "Chinese"}</button><button type="button" aria-pressed={textLocale === "en"} onClick={() => setTextLocale("en")}>English</button></div>}
       <div className="transcript-tools">{assets?.subtitlesUrl && onSeek && <button type="button" aria-pressed={timed} onClick={() => setTimed((value) => !value)}>{timed ? (zh ? "段落阅读" : "Read as paragraphs") : (zh ? "按时间定位" : "Browse timestamps")}</button>}<a href={assets?.transcriptUrl} download>{zh ? "下载文字稿" : "Download transcript"}</a>{assets?.subtitlesUrl && <a href={assets.subtitlesUrl} download>{zh ? "下载字幕" : "Download subtitles"}</a>}</div>
@@ -106,7 +163,7 @@ export function MediaTextAlternative({ id, locale, titleId, showSource = true, p
         </a>
       </>
     )}
-    {alternative.relatedText?.length ? <div className="media-related-text" role="group" aria-label={zh ? "相关文字" : "Related reading"}><h4>{zh ? "相关文字" : "Related reading"}</h4><ul>{alternative.relatedText.map(link => <li key={link.url}><a href={link.url} target="_blank" rel="noreferrer">{zh ? link.titleZh : link.titleEn} ↗</a></li>)}</ul></div> : null}
+    <RelatedTexts id={id} zh={zh} />
   </details>;
 }
 

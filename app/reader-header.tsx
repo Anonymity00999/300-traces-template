@@ -297,11 +297,12 @@ export function ReaderHeader({
             )}
             <p id="passport-intro">{t.passportIntro}</p>
             <details className="passport-group passport-recovery" inert={passBusy === "copy"}>
-              <summary>{zh ? "用旧回执码恢复（不同码的足迹不合并）" : "Restore with a saved code (histories stay separate)"}</summary>
+              <summary>{zh ? "用旧码恢复足迹" : "Restore with a saved code"}</summary>
               <div className="passport-group-body">
                 <label>
                   {t.restoreLabel}
                   <input
+                    aria-describedby="passport-switch-note"
                     type="password"
                     autoComplete="off"
                     autoCapitalize="off"
@@ -317,6 +318,9 @@ export function ReaderHeader({
                     }}
                   />
                 </label>
+                <small id="passport-switch-note" className="passport-retention">
+                  {zh ? "切换回执码不会合并足迹。" : "Switching codes keeps the two histories separate."}
+                </small>
                 <button className="open-button" type="button" onClick={restore} disabled={!!passBusy}>
                   {passBusy === "restore" ? (zh ? "正在取回…" : "Restoring…") : t.restoreButton}
                 </button>
@@ -327,23 +331,18 @@ export function ReaderHeader({
               <div className="passport-group-body">
                 <small className="passport-retention" id="passport-retention">
                   {t.passportRetention}
-                  <button
-                    type="button"
-                    className="passport-backup"
-                    onClick={() => {
-                      closePassport();
-                      openDownloads();
-                    }}
-                  >
-                    {t.passportBackup}
-                  </button>
-                  {zh ? "。" : "."}
                 </small>
                 <div inert={passBusy !== null}>{historyTransfer}</div>
+                <button type="button" className="passport-backup" onClick={() => {
+                  closePassport();
+                  openDownloads();
+                }}>
+                  {t.passportBackup}
+                </button>
               </div>
             </details>
             <div className="receipt-progress" inert={passBusy !== null}>
-              <LetterProgress key={"letters-" + passport} locale={locale} pass={passport} />
+              <LetterProgress key={"letters-" + passport} locale={locale} pass={passport} label={zh ? "查看与补充反馈" : "Review or update feedback"} />
               <ContributionProgress key={"posts-" + passport} locale={locale} participantKey={passport} />
             </div>
           </section>

@@ -1,15 +1,19 @@
 # 300 Traces / 300条痕迹 · Changelog
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261224/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 
 ## 2026-12-24 · Public template branch
 
+- Kept 37 sound entries. Eight use local recordings and 21 link to publisher streams. Added summaries for five editions of CCTV’s *China News* and the National Gallery of Australia’s *Wear & Tear: Blaklash*. The SBS cat episode and Chile’s *Behind Each News Story* retain their text and source links. These eight entries have no in-page player.
+- Removed audio download buttons and simplified the receipt dialog. Readers can copy the code directly, switch to a saved code or import a history file.
+- Set a one-year browser cache policy for 21 existing public files. Each URL has a content hash. Replacements need new filenames.
 - Distinguish an opening from complete playback of the Vimeo main film or native audio. Count an end event only with coverage of the full recording. Leave older openings intact and avoid automatic completion for Bilibili.
 - Revisit submission receipts, retries and review, plus bilingual guidance on exports, isolated history imports and cloud retention. The former 30-day message did not establish a recovery guarantee.
 - Keep shared viewing off by default in the page and API. Retain the independent, optional Blob backend. Check external audio reachability and captions separately for each target region.
 
 ## 2026-12-24 · Original artwork
 
+- The original features cat and dog guides and two replacement recordings, *The Spirit of the Spring* and a talk on rural women in Uruguay. The public template excludes those illustrations and recordings.
 - The original now uses Workers and D1, batches reading updates and keeps shared viewing dormant. Its owner can pause and resume intake at `/review#manage`. These services are separate from the template.
 
 ## 2026-12-24 · Earlier planning

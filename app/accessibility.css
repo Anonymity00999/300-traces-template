@@ -295,3 +295,34 @@ html[data-reading-motion="reduced"] .held-water .river-name-set { padding-block:
   .held-water .period-sound-card .media-text-alternative { grid-column:1/-1; }
   .transcript-cue { grid-template-columns:42px minmax(0,1fr); padding-inline:4px; gap:8px; }
 }
+
+
+.held-water .period-sound-card h3 time {
+  font-size:.82em; white-space:nowrap; font-variant-numeric:tabular-nums; color:inherit;
+}
+/* Editions without an audio stream keep their bilingual reading on the card. */
+.held-water .period-sound-card .edition-summary {
+  grid-column:2/-1; min-width:0; margin:0; text-align:start; overflow-wrap:anywhere;
+  font: 1rem/1.75 system-ui,sans-serif; color:inherit;
+}
+.held-water .edition-summary summary {
+  cursor:pointer; width:fit-content; max-width:100%; min-height:44px; padding:9px 0;
+  font-size:var(--reading-small-size, .9rem); text-decoration:underline; text-underline-offset:5px;
+}
+.held-water .edition-summary .media-description-text { max-width:64ch; }
+.held-water .edition-summary .media-description-text p { font:inherit!important; color:inherit!important; margin:0 0 .65em; }
+.held-water .edition-summary .transcript-language { margin:0 0 .6em; }
+.held-water .edition-title { display:flex; gap:0 16px; align-items:center; flex-wrap:wrap; font-size:.9em; }
+.held-water .edition-title cite { font-style:normal; user-select:all; -webkit-user-select:all; }
+.held-water .edition-title button {
+  border:0; background:transparent; color:inherit; font:inherit; padding:6px 0; min-height:44px;
+  cursor:pointer; text-decoration:underline; text-underline-offset:4px;
+}
+.held-water .edition-summary .media-related-text a { display:inline-block; min-height:44px; padding-block:8px; }
+@media (max-width:580px) {
+  .held-water .period-sound-card .edition-summary { grid-column:1/-1; }
+}
+@media (max-width:600px) {
+  .held-water .period-sound-card h3:has(time) { word-break:keep-all; overflow-wrap:anywhere; }
+  .held-water .period-sound-card h3 time { display:block; font-size:.76em; }
+}

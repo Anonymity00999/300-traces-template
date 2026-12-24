@@ -99,7 +99,7 @@ import type { PeriodAudio } from "./data/period-audio";
 export const PUBLISHER_AUDIO_HOSTS = new Set([
   "jt.ximalaya.com", "tk.wavpub.com", "dts-api.xiaoyuzhoufm.com", "media.xyzcdn.net",
   "vscs.cctv.cn", "on-demand.radionz.co.nz", "flex.acast.com",
-  "audio.audiomeans.fr", "radionuevomundo.cl", "pinecast.com",
+  "audio.audiomeans.fr", "pinecast.com",
   "mediacore-live-production.akamaized.net", "sbs-podcast.streamguys1.com",
 ]);
 

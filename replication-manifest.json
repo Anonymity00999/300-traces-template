@@ -147,12 +147,30 @@
     "publicOnboarding": "AI-first; no unreviewed manual setup tutorial",
     "originalOnly": [
       "Cloudflare Workers and D1 integration",
-      "Owner intake controls"
+      "Owner intake controls",
+      "Two replacement audio recordings and animal guide artwork"
     ],
     "pendingVerification": [
       "Regional playback and captions",
       "Independent reproduction and recovery",
       "Capacity and real usage"
-    ]
+    ],
+    "currentTemplate": {
+      "sounds": "37 published, 8 local recordings, 21 external streams and 8 text-only entries. Six cards include verified edition titles.",
+      "captions": "26 active bilingual subtitle file pairs plus three inline cue sets. Two retired pairs remain archived.",
+      "receipt": "Copy the receipt code directly. Expand recovery and backup tools separately.",
+      "media": "No audio download actions or direct audio URLs in personal exports. Media sources remain credited.",
+      "cache": "21 individual one-year cache rules and pinned digests in build/media-versions.json. Use new URLs for new content.",
+      "localChecks": {
+        "date": "2026-12-24",
+        "testsPassed": 274,
+        "browserScriptsPassed": 20,
+        "scope": "Grouped local runs using browser profiles and simulated services. No production or regional acceptance implied.",
+        "measurementVersion": 3,
+        "coldVisits": 6,
+        "coverTransfersPerVisit": 1,
+        "forcedNoStore": "A second cover request was observed under forced no-store."
+      }
+    }
   }
 }

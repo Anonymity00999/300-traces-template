@@ -1,5 +1,5 @@
 import { checkProfile } from "./check-delivery.mjs";
-import { checkBaseline, checkImagePairs, checkTraffic, coverTiming, measurementVersion } from "./reader-measurement.mjs";
+import { readerCacheRules, responseCache, checkBaseline, checkImagePairs, checkTraffic, coverTiming, measurementVersion } from "./reader-measurement.mjs";
 // Local, manual benchmark for a static reader build. All API calls are simulated.
 // Node 24 and the Playwright dependency from npm ci are required.
 import { createServer } from "node:http";
@@ -25,6 +25,7 @@ const {
     runs: { type: "string", default: "3" },
     mobile: { type: "boolean" },
     metered: { type: "boolean" },
+    uncached: { type: "boolean" },
     retina: { type: "boolean" },
   },
 });
@@ -36,6 +37,7 @@ Run npm ci and npm run build in the repository first. Node 24 is required.
   --runs=3          Repeat each device profile 1–9 times.
   --mobile          Only test the 390 × 844 mobile view.
   --metered         Test 400 ms latency with the browser's Save-Data hint.
+  --uncached        Stress-test with no-store even for versioned images.
   --retina          Use 3× mobile and 2× desktop pixel density.
   --chromium        Use Playwright's locally installed Chromium instead of Chrome.
   --gate            Require three or more runs on both profiles and check the budgets.
@@ -100,6 +102,8 @@ async function asset(key) {
 // Keep server-side disk and gzip time out of the critical path where possible.
 const bundles = (await readdir(join(root, "assets"))).filter((x) => /^[^.].*\.(css|js)$/.test(x));
 await Promise.all(["/index.html", ...bundles.map((x) => "/assets/" + x)].map(asset));
+const deployment = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+const imageCache = opts.uncached ? [] : readerCacheRules(deployment.headers);
 const requests = [];
 const server = createServer(async (req, res) => {
   try {
@@ -122,7 +126,7 @@ const server = createServer(async (req, res) => {
     requests.push({ path, method: req.method, api, bytes: file.body.length, gzip: !!file.compressed });
     res
       .writeHead(200, {
-        "Cache-Control": "no-store",
+        "Cache-Control": responseCache(path, imageCache),
         "Content-Type": file.mime,
         "Content-Length": file.body.length,
         ...(file.compressed ? { "Content-Encoding": "gzip" } : {}),
@@ -146,6 +150,7 @@ const report = {
   release,
   dist: basename(root),
   measurementVersion,
+  imageCache,
   browser: opts.chromium ? "chromium" : "chrome",
   saveData: Boolean(opts.metered),
   version,
@@ -155,7 +160,7 @@ const report = {
   measurements: [],
   summary: {},
   method:
-    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, " + network.latency + " ms latency, Save-Data " + (opts.metered ? "on" : "off") + ". Cold browser context per run, disabled cache and workers, Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. Cover time uses the later of the decoded unobstructed frame and any matching pre-scroll paint from Element Timing or LCP. Photos use Element Timing or a visible loaded frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
+    "HTTP/1.1 loopback, JS CSS HTML SVG JSON gzip 6, images unchanged. CDP throttling 4,000,000 bits/s each way, " + network.latency + " ms latency, Save-Data " + (opts.metered ? "on" : "off") + ". Cold context per run, HTTP cache and workers disabled. Image response headers " + (opts.uncached ? "forced to no-store" : "from vercel.json for versioned reader paths") + ". Other responses use no-store. Chinese default, standard motion, no CPU throttling. API stubs. Seeded Math.random. Bytes are response body bytes, excluding headers. First viewport ends 700ms after the cover becomes visible. Photo view uses instant scroll to the image layer, then one real change button click. Cover time uses the later of the decoded unobstructed frame and any matching pre-scroll paint from Element Timing or LCP. Photos use Element Timing or a visible loaded frame. LCP and initial CLS measured before scroll, total CLS uses largest session window without recent input.",
 };
 
 function monitor(seed) {
@@ -443,7 +448,11 @@ async function sample(profile, index) {
       cls: cls(d.shifts.filter((e) => e.t < d.scroll)),
       clsOverall: cls(d.shifts),
     };
+    const coverRequests = requests.slice(reqIndex).filter(r => r.path === short(d.cover.url)).length;
+    console.log("Cover requests at the local server", device, index + 1, coverRequests);
+    if (opts.gate) assert.equal(coverRequests, 1, "Expected one cover transfer per cold visit");
     const result = {
+      coverRequests,
       device,
       index: index + 1,
       seed,

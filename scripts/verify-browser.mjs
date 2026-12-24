@@ -23,6 +23,8 @@ try {
   await run("completion-browser", [dist]);
   await run("browser-compat", [dist]);
   await run("mailbox-browser", [dist]);
+  await run("receipt-layout-browser", [dist]);
+  await run("episode-summary-browser", [dist]);
   await run("history-import-browser", [dist]);
   await run("instructions-browser", [dist]);
   await run("reader-browser", [], { READER_URL: origin });

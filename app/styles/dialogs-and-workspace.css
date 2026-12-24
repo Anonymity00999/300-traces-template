@@ -549,10 +549,10 @@
   margin-block: 12px 10px;
 }
 .passport-dialog .passport-code-row code {
-  flex: 1 1 13rem;
+  flex: 1 1 10em;
   min-width: 0;
   margin: 0;
-  padding: .7em .8em;
+  padding: .6em .75em;
   border: 1px solid var(--line);
   border-radius: 4px;
   display: grid;
@@ -560,23 +560,52 @@
   text-align: start;
   line-height: 1.55;
 }
-.passport-code-row .read-button { min-height: 44px; flex: 0 1 auto; }
-.passport-dialog .passport-group { border-top: 1px solid var(--line); }
-.passport-group > summary {
-  min-height: 44px;
-  align-content: center;
-  padding-block: 6px;
-  cursor: pointer;
-  color: var(--accent-dark);
-  font: 600 max(14px, var(--reading-small-size, .875rem))/1.5 var(--archive-font-ui);
+.passport-dialog .passport-code-row .read-button {
+  min-height:44px;
+  width:auto;
+  flex:1 0 auto;
+  border-radius:4px;
+  border-color:#285552;
+  background:#285552;
+  color:#fff;
 }
+.passport-dialog .passport-code-row .read-button:hover { background:#183d3b; }
+.passport-dialog .passport-code-row .read-button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.passport-dialog .passport-group { border-top: 1px solid var(--line); }
+.passport-dialog :is(.passport-group, .receipt-progress > details) > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:48px;
+  padding-block:8px;
+  cursor:pointer;
+  list-style:none;
+  color:#245552;
+  font:500 max(15px, var(--reading-small-size, .875rem))/1.5 var(--archive-font-ui);
+}
+.passport-dialog :is(.passport-group, .receipt-progress > details) > summary::-webkit-details-marker { display:none; }
+.passport-dialog :is(.passport-group, .receipt-progress > details) > summary::after {
+  content:"";
+  flex:none;
+  width:7px;
+  height:7px;
+  margin-inline-end:5px;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);
+}
+.passport-dialog :is(.passport-group, .receipt-progress > details)[open] > summary::after { transform:rotate(225deg); }
+.passport-dialog .passport-group-body .passport-backup { min-height:44px; font-size: max(14px,var(--reading-small-size,.875rem)); }
+.passport-dialog .receipt-progress .letter-progress { margin:0; }
+.passport-dialog .receipt-progress .contribution-progress { border-top:1px solid var(--line); }
+.passport-dialog:not(.contribution-dialog) #passport-intro { font-size:max(14px,var(--reading-small-size,.875rem)); }
 .passport-group-body { padding-block: 0 13px; }
 .passport-group-body .passport-retention { max-width: none; margin-top: 0; }
 .passport-group-body .history-transfer { margin-top: 10px; }
 .passport-dialog > #passport-intro { margin-block: 0 14px; text-wrap: pretty; }
 .passport-dialog > .dialog-feedback { margin-block: 4px 10px; }
 .passport-dialog .receipt-progress { margin-top: 0; }
-.passport-dialog .receipt-progress summary { min-height: 44px; align-content: center; }
 
 .feedback-header-entry .delivery-badge {
   font-size: 1em;
@@ -613,9 +642,8 @@
 .feedback-received .read-button { min-height: 44px; font-size: 14px; }
 .receipt-copy code { display: block; user-select: all; overflow-wrap: anywhere; }
 .receipt-progress { border-top: 1px solid var(--line); margin-top: 18px; }
-.receipt-progress .letter-progress { margin-block: 4px; }
 .contribution-progress li > span:not(.delivery-details) { margin-inline-start: .7em; }
-.receipt-progress .contribution-progress summary { margin-top: 0; font-weight: 600; }
+.receipt-progress .contribution-progress summary { margin-top: 0; }
 .delivery-history {
   font: 14px/1.6 var(--archive-font-ui);
   color: #2b5953;

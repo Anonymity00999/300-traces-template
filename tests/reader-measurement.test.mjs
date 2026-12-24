@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkBaseline, checkImagePairs, checkTraffic, coverTiming, measurementVersion,
+  readerCacheRules, responseCache, checkBaseline, checkImagePairs, checkTraffic, coverTiming, measurementVersion,
 } from "../scripts/reader-measurement.mjs";
 
 const url = "http://127.0.0.1:42100/media/reader/sea.webp";
@@ -40,7 +40,8 @@ const baseline = {
 test("comparisons require the same method, browser, network and devices", () => {
   checkBaseline(baseline, settings);
   for (const mismatch of [
-    { measurementVersion: undefined }, { measurementVersion: 1 },
+    { measurementVersion: undefined }, { measurementVersion: 1 }, { measurementVersion: 2 },
+    { imageCache: [] },
     { browser: "chromium" }, { version: "127.0" }, { network: { latency: 400 } },
     { profiles: [{ device: "mobile", width: 390, dpr: 3 }] }, { saveData: true }, { count: 3 },
   ]) assert.throws(() => checkBaseline({ ...baseline, ...mismatch }, settings));
@@ -67,4 +68,16 @@ test("a different cover or either gallery draw prevents aggregate deltas", () =>
   for (const field of ["cover", "first", "next"]) {
     assert.throws(() => checkImagePairs([pair, { ...pair, [field]: { sameSource: false } }]), /Unpaired/);
   }
+});
+
+test("the cold reader uses configured image headers and keeps private responses uncached", () => {
+  const rules = readerCacheRules(["/media/reader/", "/period-images/reader/"].map((prefix, n) => ({
+    source: prefix + ":path*", headers: [{key: "Cache-Control", value: "public, max-age=" + (n + 1)}],
+  })));
+  assert.equal(responseCache("/media/reader/cover.webp", rules), "public, max-age=1");
+  assert.equal(responseCache("/period-images/reader/photo.webp", rules), "public, max-age=2");
+  for (const path of ["/", "/reader-sw.js", "/api/reader/items", "/period-images/sample.jpg"])
+    assert.equal(responseCache(path, rules), "no-store");
+  assert.equal(responseCache("/media/reader/cover.webp", []), "no-store");
+  assert.throws(() => readerCacheRules([]), /Missing reader cache rule/);
 });

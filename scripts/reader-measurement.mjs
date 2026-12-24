@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
 
 // Increment whenever two runs can no longer be compared using the same metric.
-export const measurementVersion = 2;
+export const measurementVersion = 3;
+
+// The preload must be reusable by the picture element in the same document.
+// Only apply the host's actual image rules. Keep HTML and API stubs uncached.
+export function readerCacheRules(headers) {
+  return ["/media/reader/", "/period-images/reader/"].map(prefix => {
+    const rule = headers.find(item => item.source === prefix + ":path*");
+    const value = rule?.headers.find(h => h.key.toLowerCase() === "cache-control")?.value;
+    assert.ok(value, "Missing reader cache rule for " + prefix);
+    return { prefix, value };
+  });
+}
+
+export function responseCache(path, rules) {
+  return rules.find(rule => path.startsWith(rule.prefix))?.value ?? "no-store";
+}
 
 // Accept a saved sample as well as live observations. Old samples retain only
 // the path of the cover, while live measurements can match its full URL.
@@ -32,7 +47,7 @@ export function checkTraffic({ blocked, errors, responseErrors }) {
 
 export function checkBaseline(base, current) {
   assert.equal(base?.measurementVersion, measurementVersion, "Rerun the baseline with the current measurement version");
-  for (const key of ["browser", "version", "saveData", "network", "profiles", "count"]) {
+  for (const key of ["browser", "version", "saveData", "network", "profiles", "count", "imageCache"]) {
     assert.deepEqual(base[key], current[key], "Inconsistent baseline " + key);
   }
   const { profiles, count } = current;

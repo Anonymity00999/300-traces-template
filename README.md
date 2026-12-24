@@ -4,13 +4,13 @@
 
 我们分享它，希望你能**搭建自己的类似网站，并获得本次使用的公开素材与资料**。
 
-[体验原作](https://esthergather.cn/) · [下载项目 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip) · [English](README.en.md)
+[体验原作](https://esthergather.cn/) · [下载本分支 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip) · [English](README.en.md)
 
 ## 素材与资料
 
 - **阅读与事件**　294 条阅读痕迹、22 条事件。通过[原作](https://esthergather.cn/)打开文章，或查阅[第一组](app/data/trace-data-0.json)、[第二组](app/data/trace-data-1.json)、[第三组](app/data/trace-data-2.json)和[事件来源](app/data/period-events.ts)。部分文章只有标题及原帖链接。
 - **图像**　56 张收录图片及相关公开文件。[浏览图片](public/period-images/) · [图片来源](app/data/period-images.ts)
-- **声音与影像**　37 条声音条目、主片与两段彩蛋。[音频文件](public/period-audio/) · [节目及外部来源](app/data/period-audio.ts) · [字幕与文字稿](public/accessibility/transcripts/)
+- **声音与影像**　37 条声音中，8 条附录音，21 条使用发布方的音频流，另外 8 条可读双语提要、查原始出处。另有主片与两段彩蛋。[音频文件](public/period-audio/) · [节目及外部来源](app/data/period-audio.ts) · [字幕与文字稿](public/accessibility/transcripts/)
 - **建构资料**　网站源码、双语数据、设计与开发记录随项目提供，主要供 AI 阅读。[素材与来源清单](materials/catalog.json)
 
 你可以用自己的素材搭建独立网站。复用原作内容前请核对作者许可，第三方文章、图像、影音和字幕各有自己的使用条件。外链可能因地区而异。原始文档、影片母版和私人记录不在公开包内。

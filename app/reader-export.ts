@@ -9,7 +9,6 @@ import type { PeriodEvent } from "./data/period-events";
 import { RETIRED_EVENTS } from "./data/retired-events";
 import type { RelatedLink } from "./data/site-settings";
 import { openedScratchFilms, scratchFilmSources } from "./data/scratch-films";
-import { periodAudioUrl } from "./media";
 import type { CopyLocale, PageCopy } from "./page-copy";
 import {
   ownLocalWitnesses,
@@ -167,8 +166,6 @@ export function encounteredMaterials(input: ReaderExportInput, base: string) {
         titleZh: item.titleZh,
         titleEn: item.titleEn,
         sourceUrl: absolute(item.sourceUrl),
-        playbackUrl: absolute(periodAudioUrl(item)),
-        downloadUrl: absolute(item.downloadUrl),
       })),
     ...relatedLinks
       .filter((item) => readSet.has(readableKey("link", item.id)))

@@ -249,7 +249,6 @@ export function SecondarySection(props: SecondaryProps) {
             <h2 id="participant-export-heading">{t.exportTitle}</h2>
             {t.exportIntro && <p>{t.exportIntro}</p>}
             <div className="participant-export-option">
-              <p>{t.personalExportIntro}</p>
               <div className="participant-export-actions">
                 <select
                   id="participant-export-format"

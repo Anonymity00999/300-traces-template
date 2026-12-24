@@ -30,7 +30,8 @@ export const ACTIVITY_LABELS = {
   captions: ["切换字幕", "Changed captions"],
   "audio-play": ["收听", "Played audio"],
   "audio-pause": ["暂停收听", "Paused audio"],
-  "audio-download": ["下载声音", "Downloaded audio"],
+  // Historical entries only. Keep existing activity logs readable.
+  "audio-download": ["曾下载过音频", "Previously downloaded audio"],
   "film-play": ["打开影像", "Opened a film"],
   "film-stop": ["关闭影像", "Closed a film"],
   "project": ["查看项目材料", "Opened project materials"],

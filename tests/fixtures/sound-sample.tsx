@@ -34,6 +34,8 @@ function App() {
         date={"2026-03-" + day}
         dateLabel={"March " + day}
         order={1}
+        readSet={new Set()}
+        onFinished={(id) => { document.body.dataset.finished = id; }}
         onRead={() => set((x) => x + 1)}
       />
       <AmbientSoundButton src="/ambient.mp3" {...common} />

@@ -15,9 +15,20 @@
 
 ## 本轮分支的变化
 
+- 读者可直接复制回执码，需要换设备或备份时再展开对应操作。成功页保留复制按钮，码本身默认收起。
+- 37 条声音里，8 条随包提供，21 条由发布方提供音频流。另 8 条保留出处和双语提要。五期《中国新闻》标出播出时间，这五期和 Blaklash 访谈都能复制原题。旧版《聘猫》和智利电台的播放入口已撤下，旧字幕仅作历史资料保留。
+- 站内播放器取消声音下载，个人导出保留出处。原作后来选用的两段录音及猫狗图像未加入公开包。原作与模板的节目选择因此有所不同。
+- 21 个单独列出的网址采用一年浏览器缓存。文件有变动时更换网址，构建会核对内容摘要。外站影音由发布方管理。
+
 - 进度区分“打开”和“完整播放”。Vimeo 主片和原生音频要有完整播放区间及结束信号。只拖到片尾、点击外链、切换平台或恢复旧打开记录都不能推定完成。哔哩哔哩不自动判断。栏目完成标记不用于排名。
 - 个人导出可选 TXT、HTML、CSV、Markdown 或 JSON，含回执码。专用 JSON 足迹备份不含回执码或投稿。离线可下载已打开页面上的本机记录，云端投稿可能缺失。导入先预览，只合并当前回执码下可识别的足迹。旧提示中的 30 天不构成可恢复期限或自动删除规则。
 - 公开投稿先待审，获准才展示。私密反馈单独收件。分别复核送达确认、重试去重、查看进度、公开及撤回。确认失败时不要显示成功。
+
+### 这次在本机核对了什么
+
+12 月 24 日，公开模板构建通过。274 项自动化测试及分组运行的 20 个浏览器脚本均已通过。浏览器使用本机样本，投稿与云端接口使用模拟回应。两种语言、三种宽度下，八条文字节目均能在页面载入后断网展开和切换语言，未请求音频。
+
+模拟 4 Mbps、150 毫秒延迟，手机和桌面各冷启动三次，六次都只取了一份封面。按模板的图片缓存规则测得首屏响应正文中位数分别为 540,024 和 551,034 字节。若强制全部禁存，同一张封面会再次请求，复刻时请保留图片缓存设置。
 
 这些是公开分支的交接范围。原作的部署记录和本轮改动分别验收。尚待核对实际地区和设备的影音播放、外部音频替换及字幕听校、素材再发布许可、独立复刻、长期用量和备份恢复。扩展未启用的功能暂缓。
 
@@ -26,6 +37,12 @@
 The original artwork uses Workers and D1, local-first batched sync and an owner intake panel at `/review#manage`. Shared viewing is dormant. This template keeps the static reader and an optional private Blob backend. Set up your own project before enabling cloud functions. The template has separate submission and feedback views, with shared viewing off by default on both client and server.
 
 This branch separates openings from confirmed playback, clarifies local backups and five-format personal exports, and revisits submission delivery and review. A repository change does not deploy the original site. Verify the exact revision, devices, networks, rights, capacity and recovery before making any release claim.
+
+Eight recordings ship in this branch, and 21 streams depend on their publishers. The other eight cards offer bilingual summaries after page load. Five CCTV editions and the Blaklash interview include a copyable title. The older SBS cat episode and Radio Nuevo Mundo entry retain their sources and text. The two replacement recordings and animal artwork from the original are outside this package. The reader offers no audio download action.
+
+The receipt panel keeps copying visible and groups recovery and backup actions. The build checks 21 individually cached URLs against their digests. Change the URL when replacing a file.
+
+The 24 December local build passed 274 automated tests and 20 browser scripts run in groups with local fixtures. Six cold visits across mobile and desktop each fetched the cover once with the configured image headers. Forcing every response to use no-store caused a second cover request. Test the headers again on your own host.
 
 The inventory lists 294 traces, including 207 placeholder excerpts, 56 images, 22 events and 37 sound entries. Check [the catalogue](../materials/catalog.json) for local files and external sources. A configured player cannot establish regional availability. Check the artist’s permission to republish the original separately from third-party licences.
 

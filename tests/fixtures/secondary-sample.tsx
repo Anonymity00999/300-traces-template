@@ -11,6 +11,7 @@ function App() {
   const { feedbackTriggerRef, openFeedback, feedbackDialog, showWitnessForm } = useFeedback({
     ...common,
     passport: "offline-fixture-only",
+    confirmPass: (pass) => { document.body.dataset.confirmed = pass; },
   });
   const oldEvent = "event-world-water-day-2026-03-22";
   const readIds = ["trace-t1", oldEvent];

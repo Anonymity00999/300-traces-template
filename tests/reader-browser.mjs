@@ -169,6 +169,7 @@ async function checkSurprise(page, locale, touch, network) {
   assert.equal(await choices.count(), 2);
   assert.equal(await revealed.count(), 0);
   const savedReset = () => network.records.get(before.key)?.browsingData.scratchResetAt;
+  await activate(page.locator(".progress-section .sync-now:enabled"));
   await until(savedReset, "The reset was not synced to this reading pass");
   assert.equal(new Date(savedReset()).toISOString(), savedReset());
   await page.reload();
@@ -287,6 +288,7 @@ async function checkReader(browser, locale, touch) {
       assert.deepEqual(local.ids, [expected]);
       assert.deepEqual(Object.keys(local.times), [expected]);
     }
+    await activate(page.locator(".progress-section .sync-now:enabled"));
     await until(() => network.failedSaves > 0, "The offline save was not attempted");
     await context.setOffline(true);
     await page.waitForFunction(() => !navigator.onLine);
@@ -309,6 +311,7 @@ async function checkReader(browser, locale, touch) {
       await passDialog.waitFor();
     };
     const restore = async (value) => {
+      await activate(passDialog.locator(".passport-recovery summary"));
       await passDialog.locator("input:not([type=file])").fill(value);
       await activate(passDialog.locator(".open-button"));
     };
@@ -386,6 +389,7 @@ try {
     for (let i = 0; i < 2; i++) {
       await page.locator(".reader-tools > summary").click();
       await page.getByRole("button", { name: "回执码", exact: true }).click();
+      await page.locator(".passport-group:has(.passport-backup) summary").press("Enter");
       await page.locator(".passport-backup").press("Enter");
       await page.waitForFunction(() => document.activeElement?.id === "participant-export-format");
       assert.equal(await page.locator("#participant-export-format option:enabled").count(), 5);
@@ -398,12 +402,16 @@ try {
     await context.close();
   }
   const cases = ["zh", "en"].flatMap((locale) => [false, true].map((touch) => [locale, touch]));
-  const results = await Promise.allSettled(
-    cases.map(([locale, touch]) => checkReader(browser, locale, touch)),
-  );
-  const errors = results.flatMap((result, i) =>
-    result.status === "rejected" ? [cases[i].join("/") + " " + result.reason.stack] : [],
-  );
+  // Each profile exercises the full reader and opens popups. Run them in
+  // order to avoid competing for the local asset server and renderer slots.
+  const errors = [];
+  for (const [locale, touch] of cases) {
+    try {
+      await checkReader(browser, locale, touch);
+    } catch (error) {
+      errors.push(locale + "/" + touch + " " + error.stack);
+    }
+  }
   if (errors.length) throw new Error(errors.join("\n"));
 } finally {
   await browser.close();

@@ -103,11 +103,28 @@ try {
   });
   await b.reload();
   await waitForId(b, "one");
+  await b.waitForFunction(() => reader.syncReady);
   const reopened = await view(b);
   assert.deepEqual(reopened.ids.sort(), ["event-one", "event-two"]);
   assert.equal(reopened.reset, reset);
+  assert.deepEqual(reopened.saves, [], "Reopening a local snapshot must not upload it before a successful read");
   const before = [(await view(a)).writes, reopened.writes];
-  await a.waitForTimeout(1400); // allow a complete network debounce without another local write
+  // Normal saves are batched. After a failed initial read, the reopened tab
+  // can retry a read without writing. Request registration on each tab so
+  // both send the merged snapshot even when the fixture stays unavailable.
+  for (const tab of [a, b]) {
+    await tab.bringToFront();
+    const attempted = (await view(tab)).saves.length;
+    assert.equal(await tab.evaluate(() => reader.ensurePass()), false, "Offline registration must not be acknowledged");
+    const sent = (await view(tab)).saves.slice(attempted).find(save => save.ensurePass);
+    assert.ok(sent, "Each tab must attempt its own registration");
+    assert.deepEqual([...sent.browsingData.ids].sort(), ["event-one", "event-two"]);
+    assert.deepEqual(sent.browsingData.periodImageIds, ["fixture-photo"]);
+    assert.deepEqual(sent.browsingData.periodArticleIds, ["fixture-article"]);
+    assert.equal(sent.browsingData.scratchResetAt, reset);
+    assert.deepEqual(sent.readingTime, reopened.times);
+  }
+  await a.waitForTimeout(1400); // detect delayed local write loops, independently of the network schedule
   const steady = await Promise.all([view(a), view(b)]);
   assert.deepEqual(steady.map((tab) => tab.writes), before);
   for (const tab of steady) {
@@ -142,7 +159,7 @@ try {
   assert.deepEqual(await fresh.evaluate((key) => snapshot(key).browsingData.ids.sort(), passA),
     left.stored.browsingData.ids);
   assert.deepEqual(errors, []);
-  console.log("Passed: offline two-tab merge, timestamps, draws, reset, stale events, reload, debounce, isolation");
+  console.log("Passed: offline two-tab merge, timestamps, draws, reset, stale events, reload, explicit registration, isolation");
 } finally {
   await browser.close();
 }

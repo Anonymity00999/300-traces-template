@@ -30,7 +30,7 @@ test("all sound records have paired text and exact provenance, including the Chi
 test("publisher streams use evidenced HTTPS routes without unlicensed download copies", () => {
   const approved = PERIOD_AUDIO.filter(e => e.status === "approved");
   assert.equal(approved.length, 37);
-  assert.equal(approved.filter(e => e.publisherStream).length, 23);
+  assert.equal(approved.filter(e => e.publisherStream).length, 21);
   for (const entry of approved.filter(e => e.publisherStream)) {
     assert.ok(periodAudioUrl(entry), entry.id);
     assert.match(entry.publisherStream.evidenceUrl, /^https:\/\//);
@@ -207,7 +207,7 @@ test("media alternatives are opt-in, collapsed and lazy; ordinary mode has no au
   assert.match(media, /if \(!preferences.enabled\) return null/);
   assert.match(media, /useMediaText\(assets\?\.transcriptUrl, preferences.enabled && open, retry\)/);
   assert.match(media, /useMediaText\(assets\?\.subtitlesUrl, preferences.enabled && open && timed, retry\)/);
-  assert.match(media, /controls preload="none"/);
+  assert.match(media, /controls controlsList="nodownload" preload="none"/);
 });
 
 test("accessibility keeps necessary controls and recording licences are separate from the reading page", () => {
@@ -376,4 +376,34 @@ test("pronunciations and music use their own sound cues", () => {
   assert.match(captionAt(music, 109).en, /high notes and low chords/);
   assert.match(captionAt(music, 151).zh, /重音/);
   assert.equal(captionAt(music, 154), undefined);
+});
+
+test("the public catalogue distinguishes recordings, summary cards and archived tracks", () => {
+  const { sounds, documentationReview } = JSON.parse(
+    fs.readFileSync(new URL("../materials/catalog.json", import.meta.url), "utf8"),
+  );
+  const review = documentationReview.soundRouteReview;
+  const approved = PERIOD_AUDIO.filter(e => e.status === "approved");
+  const textOnly = approved.filter(e => !periodAudioUrl(e));
+  assert.equal(approved.length, review.approved);
+  assert.equal(approved.filter(e => e.alternatePage).length, review.alternatePages);
+  assert.equal(approved.filter(e => e.playbackUrl).length, sounds.localFiles);
+  assert.equal(approved.filter(e => e.publisherStream).length, sounds.publisherHosted);
+  assert.equal(approved.length - textOnly.length, review.configuredInPage);
+  assert.equal(textOnly.length, 8);
+  assert.equal(textOnly.length, review.sourcePageOnly);
+  assert.equal(textOnly.filter(e => e.listing).length, review.exactEditionTitles);
+  assert.deepEqual(textOnly.filter(e => !e.listing).map(e => e.id).sort(), [...review.retiredStreams].sort());
+  for (const e of textOnly) {
+    assert.equal(MEDIA_ALTERNATIVES[e.id].kind, "programme-summary");
+    assert.equal(audioCaptionSource(e.id), undefined, e.id);
+    assert.equal(e.alternatePage, undefined, e.id);
+  }
+  assert.deepEqual(textOnly.filter(e => e.listing?.kind === "cctv").map(e => [e.sourceDate, e.listing.time]), [
+    ["2026-03-16", "19:00"], ["2026-03-17", "07:00"], ["2026-03-18", "18:00"],
+    ["2026-03-20", "12:00"], ["2026-03-21", "19:00"],
+  ]);
+  const interview = textOnly.find(e => e.listing?.kind === "nga");
+  assert.equal(interview.sourceDate, "2026-03-20");
+  assert.equal(interview.listing.title, "Wear & Tear: Blaklash");
 });

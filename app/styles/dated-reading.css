@@ -1,16 +1,10 @@
-.sound-download,
 .sound-license {
-  color: var(--accent-dark);
+  color: var(--faint);
   font-family: var(--archive-font-ui);
   font-size: 10px;
   line-height: 1.45;
   text-decoration: none;
 }
-.sound-license {
-  color: var(--faint);
-}
-.sound-download:hover,
-.sound-download:focus-visible,
 .sound-license:hover,
 .sound-license:focus-visible {
   color: var(--ink);

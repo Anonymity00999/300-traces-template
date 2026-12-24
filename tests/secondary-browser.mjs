@@ -31,7 +31,11 @@ try {
     if (u.pathname === "/app.js") return r.fulfill({ body: code, contentType: "application/javascript" });
     if (u.pathname === "/api/guestbook") {
       sent.push(r.request().postDataJSON());
-      return r.fulfill({ status, json: { ok: status === 200 } });
+      return r.fulfill({ status, json: {
+        ok: status === 200,
+        id: r.request().headers()["x-archive-submission-id"],
+        createdAt: "2026-03-22T12:00:00.000Z",
+      } });
     }
     if (u.pathname === "/api/participant-export") {
       exportRequests.push(r.request().postDataJSON());
@@ -64,6 +68,7 @@ try {
   status = 200;
   await p.click(".submit-button");
   await p.locator(".feedback-received button:focus").waitFor();
+  assert.equal(await p.locator("body").getAttribute("data-confirmed"), "offline-fixture-only");
   await p.keyboard.press("Escape");
   await p.locator("#open:focus").waitFor();
   assert.equal(sent.length, 2);
@@ -134,11 +139,17 @@ try {
         "source",
       ]);
   }
-  assert.equal(await p.locator(".include-earlier").count(), 0);
+  assert.equal(await p.locator(".include-earlier input").count(), 0);
+  await p.evaluate(() => {
+    const key = "trace-archive-submission-history-v1";
+    const records = JSON.parse(localStorage.getItem(key));
+    records[0].id = "offline-revision";
+    localStorage.setItem(key, JSON.stringify(records));
+  });
   exportOffline = true;
   const offline = await download("txt");
   assert(!offline.includes("投稿测试"));
-  assert(offline.includes("部分投稿未能取回，已保留本机记录。"));
+  assert(offline.includes("已保留本机记录，部分投稿可能缺失。"));
   assert.match(await receipt.innerText(), /已开始下载本机记录/);
   assert.equal(downloads.length, formats.length + 1);
   assert.deepEqual(errors, []);

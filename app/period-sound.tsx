@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { audioFinished, playedThrough } from "./media-end";
 import { PERIOD_AUDIO, type PeriodAudio } from "./data/period-audio";
 import { audioDuration, periodAudioUrl } from "./media";
-import { AudioCaptionMenu, AudioCaptions, AudioSummary, MediaTextAlternative, UnavailableAudioCaptions, type CaptionMode } from "./media-accessibility";
+import { AudioCaptionMenu, AudioCaptions, AudioSummary, EpisodeSummary, MediaTextAlternative, UnavailableAudioCaptions, type CaptionMode } from "./media-accessibility";
 import { audioCaptionSource } from "./data/media-alternatives";
 import { useAccessibility } from "./accessibility";
 import { useAudioPlayback, usePeriodPlayback } from "./use-period-playback";
@@ -158,6 +158,13 @@ function SoundCard({
   const note = locale === "en" ? entry.noteEn : entry.noteZh;
   const duration = audioDuration(entry.duration, locale);
   const titleId = `sound-title-${entry.id}`;
+  const listing = !playable ? entry.listing : undefined;
+  const time = listing?.kind === "cctv" ? listing.time : undefined;
+  const originalTitle = listing?.kind === "cctv"
+    ? `《中国新闻》 ${entry.sourceDate.replace(/-/g, "")} ${listing.time}`
+    : listing?.title;
+  const sourceName = listing?.kind === "cctv" ? (locale === "zh" ? "央视网" : "CCTV")
+    : listing?.kind === "nga" ? (locale === "zh" ? "澳大利亚国家美术馆" : "National Gallery of Australia") : "";
   return (
     <article className="period-sound-card" data-audio-id={entry.id}>
       <span className="period-sound-mark" aria-hidden="true">
@@ -169,8 +176,8 @@ function SoundCard({
       </span>
       <div>
         {duration && <span className="period-fragment-meta">{duration}</span>}
-        <h3 id={titleId}>{title}</h3>
-        {finished && <span className="playback-confirmed"><span aria-hidden="true">✓ </span>{locale === "zh" ? "已听完" : "Listened to the end"}</span>}
+        <h3 id={titleId}>{title}{time && <>{" "}<time dateTime={entry.sourceDate + "T" + time + ":00+08:00"}>{time}</time></>}</h3>
+        {playable && finished && <span className="playback-confirmed"><span aria-hidden="true">✓ </span>{locale === "zh" ? "已听完" : "Listened to the end"}</span>}
         {note && <p>{note}</p>}
         {playable && (
           <PlaybackButton
@@ -187,32 +194,23 @@ function SoundCard({
           href={entry.sourceUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label={`${text.periodSoundOpen}: ${title}`}
+          aria-label={sourceName
+            ? [text.periodSoundOpen, sourceName, title, time, locale === "zh" ? "新窗口" : "opens in a new tab"].filter(Boolean).join(" · ")
+            : `${text.periodSoundOpen}: ${title}`}
           onClick={onRead}
         >
           {text.periodSoundOpen} ↗
         </a>
         <ProgrammeLink entry={entry} locale={locale} onRead={onRead} />
-        {entry.downloadUrl && (
-          <a
-            className="sound-download"
-            href={entry.downloadUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => {
-              recordActivity({ kind: "audio-download", id: entry.id });
-              onRead();
-            }}
-          >
-            {text.periodSoundDownload} ↓
-          </a>
-        )}
       </div>
       {active && playback.status !== "failed" && (
         <SoundText entry={entry} locale={locale} playback={playback} settings={captions} />
       )}
       {active && playback.status === "failed" && audioCaptionSource(entry.id)?.kind === "files"
         ? <UnavailableAudioCaptions source={audioCaptionSource(entry.id)!} locale={locale} onRead={onRead} />
+        : !playable
+        ? <EpisodeSummary id={entry.id} locale={locale} titleId={titleId} title={originalTitle}
+            lang={listing?.kind === "cctv" ? "zh" : "en"} onRead={onRead} />
         : <MediaTextAlternative
         showSource={false}
         titleId={titleId}
@@ -334,6 +332,7 @@ export function PeriodSoundSection({
           ref={playerRef}
           className="period-sound-continuity-player"
           controls
+          controlsList="nodownload"
           preload="none"
           aria-label={entry ? `${text.periodSoundPlay}: ${title}` : text.periodSoundPlay}
           {...playback.events}

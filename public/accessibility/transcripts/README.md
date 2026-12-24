@@ -12,7 +12,7 @@ Use the single CC menu in the sound section to switch captions off, choose eithe
 
 ## Publisher streams
 
-The 23 pairs named `<recording-id>.zh.srt` and `<recording-id>.en.srt` follow the audio supplied by the publishers. Each card links to the original episode. These recordings are streamed from their original hosts. Timecodes are specific to the version heard during preparation. Later edits or regional ad inserts can change the timing.
+The 23 pairs named `<recording-id>.zh.srt` and `<recording-id>.en.srt` follow the audio supplied by the publishers. The reader currently uses 21 pairs with publisher streams. The two pairs for radio-nuevo-mundo-2026-03-20 and sbs-culture-360-cat-2026-03-22 remain as historical files. Their cards link to the source and show bilingual summaries without a player. Timecodes are specific to the version heard during preparation. Later edits or regional ad inserts can change the timing.
 
 The site owner confirmed permission to publish the translations. The new captions were prepared from the recordings with local speech recognition and translation assistance, followed by editing and checks. They may contain errors in speech, names, dialects or timing. They are separate from the publishers’ descriptions and do not carry the software licence. A copy of this repository does not confer permission to republish the programmes or caption files.
 

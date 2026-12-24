@@ -70,7 +70,7 @@ for (const route of playbackRoutes) {
     if (!existsSync(asset)) hardErrors.push(`period audio asset missing: ${route}`);
   }
 }
-const localDownloadRoutes = [...periodAudioSource.matchAll(/downloadUrl:\s*"(\/[^\"]+)"/g)].map((match) => match[1]);
+if (/\bdownloadUrl\??\s*:/.test(periodAudioSource)) hardErrors.push("period audio is for on-demand playback only");
 // Publisher-hosted streams are not local copies. Each needs an explicit HTTPS evidence route.
 const publisherStreams = [...periodAudioSource.matchAll(/publisherStream:\s*\{\s*url:\s*"([^"]+)",\s*evidenceUrl:\s*"([^"]+)"\s*\}/g)];
 for (const [, url, evidenceUrl] of publisherStreams) {
@@ -80,7 +80,6 @@ for (const [, url, evidenceUrl] of publisherStreams) {
   }
 }
 if (publisherStreams.length !== [...periodAudioSource.matchAll(/publisherStream:\s*\{/g)].length) hardErrors.push("publisher audio stream is missing its exact evidence URL");
-for (const route of localDownloadRoutes) if (!existsSync(resolve(root, "public", route.slice(1)))) hardErrors.push(`period audio download asset missing: ${route}`);
 if (playbackRoutes.length && playbackRoutes.some((route) => !route.startsWith("/period-audio/"))) warnings.push("some approved sound playback routes are not using the same-origin period-audio directory");
 
 const translationsPath = resolve(root, "app/data/title-translations.ts");

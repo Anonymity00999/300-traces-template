@@ -2,6 +2,7 @@ import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { chromium } from "playwright";
 import fs from "node:fs";
+import { PERIOD_AUDIO } from "../app/data/period-audio.ts";
 import assert from "node:assert/strict";
 const result = await build({
   root: process.cwd(),
@@ -122,6 +123,8 @@ async function checkFloatingCaptions(page) {
   await player.evaluate(a => { a.currentTime = a.duration; });
   await page.waitForFunction(() => document.querySelector(".period-sound-continuity-player").ended);
   await floating.waitFor({ state: "detached" });
+  assert.equal(await page.locator("body").getAttribute("data-finished"), null,
+    "Seeking to the end must not mark a recording complete");
   await page.click("#day");
   await page.locator('[data-audio-id="hpr4597-2026-03-17"] .period-sound-play').click();
   await center();
@@ -276,11 +279,16 @@ try {
   broken = true;
   await whileLoading(play, "加载中");
   await p.locator(".period-sound-error").waitFor();
-  assert(await p.locator(".sound-error-link").getAttribute("href"));
+  assert.equal(await p.locator("#count").textContent(), "1", "A failed request is not a read");
+  const episode = PERIOD_AUDIO.find(item => item.id === "weknownothing-spring-2026-03-17");
+  const fallback = await p.locator(".sound-error-link").evaluateAll(links => links.map(link => link.href));
+  assert.deepEqual(fallback.sort(), [episode.sourceUrl, episode.alternatePage.url].sort(),
+    "Both the source and the alternate episode should remain available");
   broken = false;
   await whileLoading(play, "加载中");
   await ready();
   await checkPlaying(play);
+  assert.equal(await p.locator("#count").textContent(), "2", "A confirmed retry adds one read");
   assert.equal(await p.locator(".period-sound-error").count(), 0);
   await whileLoading(ambient, "加载中");
   await p.waitForFunction(
@@ -296,7 +304,8 @@ try {
       document.querySelector(".sound-button").getAttribute("aria-pressed") === "false" &&
       document.querySelector("audio[loop]").paused,
   );
-  assert.equal(await p.locator("#count").textContent(), "4");
+  await checkPlaying(play);
+  assert.equal(await p.locator("#count").textContent(), "3", "Only the confirmed resume adds a read");
   assert.equal(await cc.count(), 1, "Only the active programme has a CC menu");
   const cancel = p.locator(".period-sound-play").first();
   await whileLoading(cancel, "加载中", async () => {
@@ -305,6 +314,7 @@ try {
     await cancel.filter({ hasText: "加载中" }).waitFor({ state: "hidden" });
     assert.equal(await cancel.getAttribute("aria-pressed"), "false");
   });
+  assert.equal(await p.locator("#count").textContent(), "3", "Cancellation cannot add a read");
   const previous = p.locator(".period-sound-play").nth(2);
   const next = p.locator('[data-audio-id="hpr4597-2026-03-17"]');
   const nextPlay = next.locator(".period-sound-play");

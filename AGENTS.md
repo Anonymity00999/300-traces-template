@@ -21,6 +21,10 @@ The original artwork runs on Workers and D1, batches reading updates and offers 
 
 Check opened items separately from completed playback. Keep older openings intact. Require the player’s end event and full played ranges for the Vimeo main film and native audio. Do not infer completion from an external link, a seek or the Bilibili player. Verify both languages, local export before sync, import without transferring ownership, submission retries and withdrawal. Treat external audio as pending regional verification until tested on the intended networks.
 
+Keep the 37 public sound entries distinct from the original site's selection. Eight use local files and 21 use external streams. The eight text-only entries include two retired streams. Keep their IDs, notes and sources, and offer original-title copying only where an exact title is recorded. Never infer playback or rights from a URL. The reader omits audio download actions. Preserve the repository’s separate materials index.
+
+When changing a cached file, choose a new URL, update its references and add a digest to `build/media-versions.json`. Preserve retired digests. Verify the cache rules against `vercel.json`. Run the receipt and offline summary journeys as part of `npm run test:browser`.
+
 ## Maintenance and verification
 
 Before making a new public package, review actual image pixels, video/audio, captions, file metadata and permissions separately from code. A file already in the public tree is not proof that a new use is approved. Do not expand public exposure of questionable material without the author's confirmation.

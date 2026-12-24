@@ -73,13 +73,13 @@ test("both languages keep authored titles while old settings cannot reintroduce 
     assert.equal(t.progressScope, resolvePageCopy(locale).progressScope, "Old settings must not replace the retention notice");
     assert.doesNotMatch([t.progressScope, t.passportRetention].join(" "), /30\s*(?:天|日|days?)|永久|forever/i);
     assert.match(t.progressScope, zh ? /保存期限.*回执码.*备份与导入/ : /how long.*Receipt code.*Backup and import/);
-    assert.match(t.passportRetention, zh ? /离线.*JSON.*不含回执码、投稿或反馈/ : /JSON.*offline.*leaves out your receipt code, submissions and feedback/);
-    assert.equal(t.passportBackup, zh ? "选择导出格式" : "choose an export format");
-    assert.match(t.personalExportIntro, zh ? /不用等同步.*联网.*含回执码.*不含私信正文/ : /without waiting.*submissions.*receipt code.*no private messages/);
+    assert.match(t.passportRetention, zh ? /离线.*JSON.*只含足迹.*未同步/ : /offline JSON.*only your reading history.*unsynced/);
+    assert.equal(t.passportBackup, zh ? "选择导出格式" : "Choose an export format");
+    assert.equal(t.personalExportIntro, undefined);
     assert.match(t.personalExportPartial, zh ? /投稿可能缺失/ : /submissions may be missing/);
     assert.match(t.personalExportEmpty, zh ? /这份文件/ : /This file/);
     assert.match(t.queued, zh ? /尚未确认送达.*重试发送/ : /haven’t confirmed delivery.*Retry sending/);
-    assert.match(t.passportIntro, zh ? /清除浏览器数据.*未同步/ : /clear your browser data.*hasn’t synced/);
+    assert.equal(t.passportIntro, zh ? "请勿与他人分享回执码。" : "Keep this code private.");
     assert.equal(t.intro, resolvePageCopy(locale).intro, "Stale settings must not change the provenance");
     if (zh) {
       assert.equal(t.intro, "我们追踪了 2026 年三月第三个星期在早安帖或晚间对战中打卡的村友，汇总了 Ta 们在知乎主页上的发言。");
@@ -102,7 +102,8 @@ test("old settings cannot reintroduce editorial notes or replace delivery and sy
     for (const key of protectedKeys) assert.equal(t[key], resolvePageCopy(locale)[key], key);
     assert.equal(t.device, locale === "zh" ? "回执码" : "Receipt code");
     assert.equal(t.passportTitle, locale === "zh" ? "你的回执码" : "Your receipt code");
-    assert.match(t.passportIntro, locale === "zh" ? /足迹.*投稿.*反馈/ : /history.*submissions.*feedback/);
+    assert.equal(t.personalExportIntro, undefined, "Old settings cannot restore the deleted export note");
+    assert.equal(t.passportIntro, locale === "zh" ? "请勿与他人分享回执码。" : "Keep this code private.");
     assert.notEqual(t.sent, t.queuedTitle);
     if (locale === "en") {
       const en = resolvePageCopy("en", { ...settings.en, qr: "On-site QR", periodSoundPlay: "Play sound" });
@@ -149,7 +150,7 @@ test("the reading set covers all seven days and the local audio originals exist"
     assert.ok(PERIOD_IMAGES.some((i) => new URL(i.sourceUrl).hostname === host));
   const playable = PERIOD_AUDIO.filter((i) => i.playbackUrl);
   assert.ok(playable.length >= 8);
-  assert.ok(PERIOD_AUDIO.filter((i) => i.downloadUrl?.startsWith("/period-audio/")).length >= 8);
+  assert.ok(PERIOD_AUDIO.every((i) => !("downloadUrl" in i)));
   for (const entry of playable) {
     assert.ok(entry.playbackUrl.startsWith("/period-audio/"));
     const asset = new URL("public" + entry.playbackUrl, root);
@@ -188,7 +189,12 @@ test("public project materials are present without private credentials", async (
   );
   assert.match(copy, /materialsTitle/);
   assert.doesNotMatch(page, /Annoymity00999/);
-  assert.match(materialsReadme, /Download project ZIP.*300-traces-template\/archive\/refs\/heads\/main\.zip/);
+  const zip = "https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip";
+  for (const file of ["README.md", "README.en.md", "docs/quick-start.md", "public/project-materials/README.md"]) {
+    const text = await source(file);
+    assert.ok(text.includes("(" + zip + ")"), file + " must download this revision's branch");
+    assert.doesNotMatch(text, /archive\/refs\/heads\/main\.zip/);
+  }
   assert.match(materialsReadme, /Verify third-party permissions and credits separately/);
   assert.match(materialsReadme, /Private records, original documents and film masters remain excluded/);
   assert.doesNotMatch(materialsReadme, /encrypted archive/);
@@ -537,4 +543,13 @@ test("community links use canonical URLs and encounter groups", async () => {
   assert.match(archive, /related-activity-actions/);
   assert.match(archive, /related-link-open/);
   assert.doesNotMatch(archive, /相遇母体|Encounter roots/);
+});
+
+test("reader, mirror and described film support listening without audio download actions", async () => {
+  for (const file of ["app/period-sound.tsx", "app/mainland.ts", "app/media-accessibility.tsx"]) {
+    const page = await source(file);
+    assert.doesNotMatch(page, /sound-download|periodSoundDownload|downloadUrl|audio-download/);
+    assert.match(page, /controlslist="nodownload"\s+preload="none"/i);
+  }
+  assert.doesNotMatch(await source("app/page-copy.ts"), /periodSoundDownload/);
 });

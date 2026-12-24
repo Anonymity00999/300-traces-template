@@ -14,11 +14,12 @@ export type PeriodAudio = {
   noteEn: string;
   duration?: string;
   playbackUrl?: string;
+  /** Publisher listing for a specific, source-only edition. The clock is the original broadcast time. */
+  listing?: { kind: "cctv"; time: string } | { kind: "nga"; title: string };
   /** Unmodified publisher-hosted media, discovered on this exact source/feed. Never rehosted. */
   publisherStream?: { url: string; evidenceUrl: string };
   /** The publisher’s episode or a labelled interview from it. External pages never drive the local caption clock. */
   alternatePage?: { kind: "apple" | "interview"; url: string };
-  downloadUrl?: string;
   license?: string;
   licenseUrl?: string;
   creator?: string;
@@ -28,7 +29,7 @@ export type PeriodAudio = {
 
 /**
  * Audio stays source-page-first. Openly licensed entries may additionally
- * expose a same-origin player and download route backed by a web derivative
+ * offer on-demand playback of a same-origin web derivative
  * in public/period-audio; the site never mirrors a file unless its licence
  * and provenance are explicit. Source-only entries intentionally have no
  * playbackUrl. Verified public publisher streams are separate from local copies;
@@ -167,14 +168,13 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "radio-nuevo-mundo-2026-03-20", date: "2026-03-20", sourceDate: "2026-03-20", dateBasis: "publication",
-    alternatePage: { kind: "interview", url: "https://www.youtube.com/watch?v=-MA5UbxO_Kk" },
     sourceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/",
     sourceLabel: "智利 · Radio Nuevo Mundo · 西班牙语", sourceLabelEn: "Chile · Radio Nuevo Mundo · Spanish",
     titleZh: "每条新闻的背后：3月20日", titleEn: "Behind Each News Story · 20 March",
     noteZh: "智利西班牙语时事节目《每条新闻的背后》讨论当天的新闻。",
     noteEn: "Behind Each News Story, a Spanish-language current affairs programme from Chile, looks at the day’s news.",
     duration: "43分52秒", creator: "Radio Nuevo Mundo",
-    publisherStream: { url: "https://radionuevomundo.cl/wp-content/uploads/2026/03/032026-LQHTCN.mp3?_=1", evidenceUrl: "https://radionuevomundo.cl/2026/03/lo-que-hay-tras-cada-noticia-20-de-marzo-2026/" }, status: "approved",
+    status: "approved",
   },
   {
     id: "rnz-polyfest-2026-03-21", date: "2026-03-21", sourceDate: "2026-03-21", dateBasis: "broadcast",
@@ -188,6 +188,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "mainland-cctv-china-news-2026-03-16",
+    listing: { kind: "cctv", time: "19:00" },
     date: "2026-03-16",
     sourceDate: "2026-03-16",
     dateBasis: "broadcast",
@@ -202,6 +203,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "mainland-cctv-china-news-2026-03-17",
+    listing: { kind: "cctv", time: "07:00" },
     date: "2026-03-17",
     sourceDate: "2026-03-17",
     dateBasis: "broadcast",
@@ -216,6 +218,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "mainland-cctv-china-news-2026-03-18",
+    listing: { kind: "cctv", time: "18:00" },
     date: "2026-03-18",
     sourceDate: "2026-03-18",
     dateBasis: "broadcast",
@@ -244,6 +247,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "mainland-cctv-china-news-2026-03-20",
+    listing: { kind: "cctv", time: "12:00" },
     date: "2026-03-20",
     sourceDate: "2026-03-20",
     dateBasis: "broadcast",
@@ -258,6 +262,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "mainland-cctv-china-news-2026-03-21",
+    listing: { kind: "cctv", time: "19:00" },
     date: "2026-03-21",
     sourceDate: "2026-03-21",
     dateBasis: "broadcast",
@@ -300,7 +305,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Ken Fallon shows how to use text-to-speech software to read subtitles aloud in sync with a film.",
     duration: "29分31秒",
     playbackUrl: "/period-audio/hpr4596-2026-03-16.mp3",
-    downloadUrl: "/period-audio/hpr4596-2026-03-16.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -321,7 +325,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Vance demonstrates a tool for searching computer files. It looks for the text exactly as typed, without requiring complex matching rules.",
     duration: "13分12秒",
     playbackUrl: "/period-audio/hpr4597-2026-03-17.mp3",
-    downloadUrl: "/period-audio/hpr4597-2026-03-17.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -358,7 +361,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Shane shares tips on recording podcasts and spoken word, from choosing a microphone and finding a quiet space to recording and editing with open-source software.",
     duration: "41分46秒",
     playbackUrl: "/period-audio/hpr4598-2026-03-18.mp3",
-    downloadUrl: "/period-audio/hpr4598-2026-03-18.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -379,7 +381,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Dave Hingley introduces a networking event at West Suffolk College in England on 27 March. This episode was published on 19 March.",
     duration: "5分10秒",
     playbackUrl: "/period-audio/hpr4599-2026-03-19.mp3",
-    downloadUrl: "/period-audio/hpr4599-2026-03-19.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -400,7 +401,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Ahuka looks back at William Hartnell’s time as the First Doctor in Doctor Who, from the games and puzzles in early episodes to the change of lead actor.",
     duration: "16分47秒",
     playbackUrl: "/period-audio/hpr4600-2026-03-20.mp3",
-    downloadUrl: "/period-audio/hpr4600-2026-03-20.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -471,6 +471,7 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "nga-wear-and-tear-2026-03-20",
+    listing: { kind: "nga", title: "Wear & Tear: Blaklash" },
     date: "2026-03-20",
     sourceDate: "2026-03-20",
     dateBasis: "publication",
@@ -516,7 +517,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Gnissah plays Sousa’s 1889 march on the piano. The higher and lower parts weave together over a steady beat. There is no singing or narration.",
     duration: "2分33秒",
     playbackUrl: "/period-audio/john-philip-sousa-washington-post-march-2026-03-21.mp3",
-    downloadUrl: "/period-audio/john-philip-sousa-washington-post-march-2026-03-21.mp3",
     license: "CC BY-SA 3.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     status: "approved",
@@ -539,8 +539,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
   },
   {
     id: "sbs-culture-360-cat-2026-03-22",
-    alternatePage: { kind: "apple", url: "https://podcasts.apple.com/au/podcast/id1783008406?i=1000756521272" },
-    publisherStream: { url: "https://sbs-podcast.streamguys1.com/culture-360/20260322100015-cantonese-0ecd0159-9335-46bb-be52-4b40b17838e2.mp3?awCollectionId=culture-360&awGenre=Society+and+Culture&awEpisodeId=0000019c-f083-dba5-a3bc-f8f7fbd10000", evidenceUrl: "https://www.sbs.com.au/language/chinese/zh-hant/podcast-episode/culture-360-keeping-a-cat-in-ancient-china-part1/4lxny0dw4" },
     date: "2026-03-22",
     sourceDate: "2026-03-22",
     dateBasis: "publication",
@@ -568,7 +566,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteZh: "Luisalvaz于3月14日录下墨西哥城客运站的人声、交通轰鸣与滚动声。",
     noteEn: "On 14 March, Luisalvaz recorded the sound of voices, rumbling traffic and rolling noises at a bus terminal in Mexico City.",
     duration: "8分20秒",
-    downloadUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Paisaje_sonoro_en_la_terminal_de_estrella_roja.wav",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "candidate",
@@ -589,7 +586,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Jeuwre pronounces the German word Finalduelle, the plural form of “final duel”.",
     duration: "2.3秒",
     playbackUrl: "/period-audio/de-finalduelle-2026-03-22.mp3",
-    downloadUrl: "/period-audio/de-finalduelle-2026-03-22.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",
@@ -610,7 +606,6 @@ export const PERIOD_AUDIO: PeriodAudio[] = [
     noteEn: "Jeuwre pronounces Frequenzgang, the German word for frequency response. It describes how equipment responds to sounds of different pitches.",
     duration: "2.3秒",
     playbackUrl: "/period-audio/de-frequenzgang-2026-03-22.mp3",
-    downloadUrl: "/period-audio/de-frequenzgang-2026-03-22.mp3",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     status: "approved",

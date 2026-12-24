@@ -274,22 +274,22 @@
     "externalSoundSummaryCount": 29,
     "fullBilingualHprCount": 5,
     "rawDocxIncluded": false,
-    "synchronizedAudioCount": 31,
-    "bilingualSubtitleFilePairs": 28,
+    "synchronizedAudioCount": 29,
+    "bilingualSubtitleFilePairs": 26,
     "playableWithoutTimedCaptions": 0
   },
   "sounds": {
     "data": "app/data/period-audio.ts",
     "total": 40,
     "published": 37,
-    "playable": 31,
-    "publisherHosted": 23,
+    "playable": 29,
+    "publisherHosted": 21,
     "localFiles": 8,
-    "sourceOnly": 6,
+    "sourceOnly": 8,
     "previewsHeldBack": 2,
     "newChina": 9,
     "newOtherRegions": 5,
-    "updatedOn": "2026-10-22",
+    "updatedOn": "2026-12-24",
     "outOfWeekHeldBack": 1
   },
   "images": {
@@ -310,7 +310,7 @@
     "currentHandoff": "docs/current-status.md",
     "quickStart": "docs/quick-start.md",
     "aiEntry": "AGENTS.md",
-    "scope": "Public inventory and source references; existing recorded counts retained, not a new import, playback or rights audit.",
+    "scope": "Public inventory and source references checked against the branch configuration. Playback and redistribution rights require separate verification.",
     "included": "Public files in publicAssetFiles plus trace data and media catalogues; external URLs are references, not bundled recordings.",
     "excluded": "Raw Word collection, film masters, private records and credentials.",
     "reuse": "Check code and individual third-party permissions; inventory does not prove live reachability.",
@@ -329,10 +329,15 @@
       "date": "2026-12-24",
       "source": "app/data/period-audio.ts",
       "approved": 37,
-      "configuredInPage": 31,
-      "sourcePageOnly": 6,
-      "alternatePages": 4,
-      "scope": "Catalogue entries and publisher references only. The Chilean interview is an excerpt. The SBS alternate points to the Australian storefront. No coverage or regional playback guarantee."
+      "configuredInPage": 29,
+      "sourcePageOnly": 8,
+      "alternatePages": 2,
+      "scope": "Eight bundled recordings, 21 publisher streams and eight text-only entries. Two alternate pages are links on other cards. Historical subtitle pairs remain in the file inventory. Regional availability is unverified.",
+      "exactEditionTitles": 6,
+      "retiredStreams": [
+        "radio-nuevo-mundo-2026-03-20",
+        "sbs-culture-360-cat-2026-03-22"
+      ]
     }
   }
 }
