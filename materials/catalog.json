@@ -304,5 +304,15 @@
   },
   "events": {
     "published": 22
+  },
+  "documentationReview": {
+    "date": "2026-12-24",
+    "currentHandoff": "docs/current-status.md",
+    "quickStart": "docs/quick-start.md",
+    "aiEntry": "AGENTS.md",
+    "scope": "Public inventory and source references; existing recorded counts retained, not a new import, playback or rights audit.",
+    "included": "Public files in publicAssetFiles plus trace data and media catalogues; external URLs are references, not bundled recordings.",
+    "excluded": "Raw Word collection, film masters, private records and credentials.",
+    "reuse": "Check code and individual third-party permissions; inventory does not prove live reachability."
   }
 }
