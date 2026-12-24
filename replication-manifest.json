@@ -44,7 +44,12 @@
   ],
   "pending": [
     "recipient storage configuration",
-    "real Mainland network validation"
+    "real Mainland network validation",
+    "independent newcomer/AI reproduction",
+    "provider quotas and capacity load test",
+    "D1 candidate integration and recovery",
+    "owner takeover drill",
+    "applicable reuse permissions"
   ],
   "verification": {
     "status": "passed-local-release-and-browser-checks",
@@ -113,5 +118,26 @@
     "clockInteraction": "Three consecutive taps on the clock for touch, hover for mouse and two complete rounds.",
     "browserCompatibility": "Cross-browser compatibility for mobile and desktop readers."
   },
-  "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records."
+  "sourcePolicy": "Static reader with optional same-origin API. Use your own storage. The public snapshot contains no audience records.",
+  "documentationReview": {
+    "date": "2026-12-24",
+    "status": "public-handoff-refreshed-not-new-runtime-release",
+    "aiEntry": "AGENTS.md",
+    "currentStatus": "docs/current-status.md",
+    "quickStart": "docs/quick-start.md",
+    "historicalVerification": "verification is the recorded 14 December check, not fresh verification of this revision",
+    "purpose": [
+      "Build a similar independently owned site using your own theme and materials",
+      "Access included public materials and source references"
+    ],
+    "provenance": "Author-conceived, Codex-assisted construction; project records compiled by AI.",
+    "currentRuntime": "Static-first React/Vite and optional legacy private Blob; eligible automatic feedback linkage; retired manual scan UI.",
+    "plannedNotReleased": [
+      "Workers/D1 low-load interaction",
+      "Default-off shared viewing gate",
+      "Unified native owner management and monitoring",
+      "Verified 10,000 monthly visitors, peak load and regional access"
+    ],
+    "testStage": "Original author confirms no real reader records. Separate test and future production data."
+  }
 }
