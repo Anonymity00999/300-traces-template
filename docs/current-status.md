@@ -1,10 +1,10 @@
 # 300 Traces · 最新交接与复刻说明 / Current handoff
-**2026-12-24 · AI 整理，作者构思、Codex 协助建构。** This is a public-safe status and reuse guide, not a new production release. Dated records retain historical evidence.
+**2026-12-24 · AI 整理，作者构思、Codex 协助建构。** This is an AI-compiled handoff, not a new production release. The records have received only preliminary human review and may contain errors, omissions or obsolete details. They are primarily for the recipient's AI to check against source and actual tests; no one needs to read them all.
 
 ## 分享目的 / Why we share
 帮助其他人使用自己的主题、素材和设计判断，借助 AI 搭建类似的艺术网站；提供本次使用的公开数据、图像、声音、字幕及来源索引，并分享建构经验。
 
-Start with [AGENTS.md](../AGENTS.md), [the materials catalogue](../materials/catalog.json) and [the quick start](quick-start.md). Use actual source and lockfile rather than blindly applying historical instructions. The recorded public inventory contains 294 traces (207 placeholder excerpts), 56 published images, 22 events, 37 published sound entries and 31 configured for playback. These are inventory values, not fresh playback or rights verification. Raw Word documents and film masters are excluded; linked media are not automatically local files.
+For AI: start with [AGENTS.md](../AGENTS.md), [the materials catalogue](../materials/catalog.json) and [the quick start](quick-start.md). Use actual source and lockfile rather than blindly applying historical instructions. The recorded public inventory contains 294 traces (207 placeholder excerpts), 56 published images, 22 events, 37 published sound entries and 31 configured for playback. These are inventory values, not fresh playback or rights verification. Raw Word documents and film masters are excluded; linked media are not automatically local files.
 
 ## 现状 / Status on 24 December
 | Area | Existing baseline | Further work, not released |
