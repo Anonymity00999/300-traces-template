@@ -9,6 +9,6 @@
 
 Give the repository link or the extracted ZIP folder to Codex (or another AI coding tool). Ask it to read AGENTS.md, verify the records against the source, and build a similar site with your theme and materials. Let it handle setup and testing; you decide publication, cost and permissions. No local installation is needed just to view the work or browse its materials.
 
-[体验原作 / Explore](https://esthergather.cn/) · [素材入口 / Materials](../README.md#素材与资料) · [AI 阅读入口 / AI entry](../AGENTS.md) · [可选手动步骤 / Optional manual setup](../MAINTENANCE.md#可选在自己的电脑上运行)
+[体验原作 / Explore](https://esthergather.cn/) · [素材入口 / Materials](../README.md#素材与资料) · [AI 阅读入口 / AI entry](../AGENTS.md)
 
 AI 整理记录仅经初步人工审阅，须核对实际代码与来源。复用素材前核隐私和许可。
