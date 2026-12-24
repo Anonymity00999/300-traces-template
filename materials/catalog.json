@@ -323,6 +323,7 @@
       "privacyReview": "Existing public inventory; individual privacy and rights checks pending; no new media released."
     },
     "recordReview": "AI-generated or compiled records; preliminary human review only, intended primarily for AI to verify against actual source.",
-    "manualSetup": "Optional: MAINTENANCE.md"
+    "technicalReference": "MAINTENANCE.md (for AI to verify; not a human-facing setup tutorial)",
+    "publicOnboarding": "AI-first; no unreviewed manual setup tutorial"
   }
 }
