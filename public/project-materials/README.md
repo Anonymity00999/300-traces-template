@@ -4,6 +4,10 @@
 
 ## 实际文件 / Files
 
+现有清单：294 条阅读痕迹、56 张图片、22 条事件、37 条声音条目及三支影片的来源，并提供源码、双语数据与字幕。数量为清单记录，非新一轮隐私、许可或播放核验。
+
+Recorded inventory: 294 reading traces, 56 images, 22 events, 37 sound entries and sources for three films, with source code, bilingual data and captions.
+
 - [图片 / Images](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images) — JPG、PNG、WebP 等文件，点击单个文件预览或下载。
 - [音频 / Audio](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) — 仓库内的 MP3。其他外部音视频从原作的来源链接访问。
 - [字幕与文字稿 / Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts) — 现有字幕和文字资料。
