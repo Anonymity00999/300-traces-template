@@ -1,26 +1,33 @@
 # 300 条痕迹 · 300 Traces
 
-一个由作者构思、使用 Codex 协助搭建的双语互动艺术网站，围绕 2026 年 3 月 16 日至 22 日的阅读、图像、声音与影像展开。
-
-我们分享它，希望你能**搭建自己的类似网站，并获得本次使用的公开素材与资料**。
+这是一个由作者构思、使用 Codex 协助搭建的双语互动艺术网站。我们分享它，希望你能搭建自己的类似网站，也能取得这次创作使用的公开素材和资料。
 
 [体验原作](https://esthergather.cn/) · [下载项目 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip) · [English](README.en.md)
 
+## 作品是怎样形成的
+
+它始于2026年3月16日至22日的一周阅读记录。八月，这些网页上的痕迹被印到纸上，进入海边的影像与展厅；网站则让作品在展览结束后仍能被人遇见。九月以来，我们逐渐形成海面、八字时钟、流动的名字与刮画彩蛋的设计，并加入按日期浏览的图像、广播、双语字幕和个人阅读足迹。之后继续改善无障碍、离线阅读与长期维护，让观众能够按自己的节奏阅读、聆听和离开。
+
 ## 素材与资料
 
-- **阅读与事件：**294 条阅读痕迹（部分仅有标题和原帖链接）、22 条事件。[在作品中浏览](https://esthergather.cn/)
-- **图像：**56 张收录图片及相关公开文件。[图片文件](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images)
-- **声音与影像：**37 条声音条目（含外部来源），主片与两段彩蛋。[音频文件](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) · [字幕与文字稿](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts)
-- **建构资料：**网站源码、双语数据、设计与开发记录，随项目提供，主要供 AI 阅读。
+- [阅读痕迹](docs/reading-traces.md)：294条，其中7篇文章、80条回答、207条想法，链接至原帖。
+- [七日事件](docs/events.md)：22条，链接至原报道。
+- [图像](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images)：56张收录图片及相关公开文件。
+- [声音与影像](docs/listening.md)：37条声音、主片与两段短片，含节目原页和已有MP3文件入口。[字幕与文字稿](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts)
+- 网站源码、双语数据、设计和开发档案随项目提供，主要供 AI 阅读。
 
-以上为现有素材清单的记录，隐私、版权与外链可用性仍须核查。原始 Word、影片母版和私人记录不在公开包内。
+以上是现有档案的数量，原始 Word、影片母版和私人记录不在公开包内。素材隐私、使用许可及外部链接可用性仍须核查。
 
 ## 让你的 AI 帮你搭建
 
-把仓库链接或下载后的项目文件夹交给 Codex 等能读取代码的 AI，告诉它：
+将仓库链接或项目文件夹交给 Codex 等能读取代码的 AI，告诉它：
 
 > 请阅读 AGENTS.md，核对项目资料与源码，用我的主题和素材搭建类似的网站。
 
 [简明新手指南](docs/quick-start.md) · [AI 阅读入口](AGENTS.md)
 
 建构历程、设计与技术记录主要由 AI 生成或整理，仅经初步人工审阅，可能有错漏或过时内容。请交给你的 AI 阅读与核验，无需自己逐篇阅读。
+
+## 分享与再发布
+
+作者允许大家再发布本项目中其有权授权的原创作品，欢迎注明作品名称与来源。第三方文章、照片、音乐和节目等仍按各自原有权利与许可使用；此声明不等同于一份标准的软件代码许可证。
