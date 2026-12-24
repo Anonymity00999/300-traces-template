@@ -1,5 +1,7 @@
 # 300 条痕迹 · 使用与维护
 
+> **2026-12-24 更新｜AI 整理。** 先读 [最新交接](docs/current-status.md) 与 [一页上手](docs/quick-start.md)。现有可选 Blob 后端与未部署的 D1 候选分开，独立使用者须自有账号及素材授权。
+
 [第一次打开，跟着六步做](README.md#在自己的电脑上打开网站)　·　[改完怎么检查](#本地验收与回退)　·　[网站出问题了](docs/operations.md#先判断哪里出了问题)
 
 ## 日常入口
@@ -73,7 +75,7 @@ B 站地址只保留需要的分集参数，如 `?p=2`。Vimeo 地址用 `https:
 ## 回执、补充进度和投稿
 
 1. 读者换设备时，在「回执码」输入原码，点「接回我的记录」。仅能取回已同步的部分。
-2. 查来信点「查进度 · 补充反馈」，多封信按时间选。旧信需要先在原浏览器点「关联到回执码」。
+2. 查来信点「查进度 · 补充反馈」，多封信按时间选。符合完整验证条件的较新旧信在原浏览器查看进度时自动关联；更早记录留在本机。
 3. 查投稿或观影记录点「查看投稿进度」。管理员按[收件步骤](docs/operations.md#怎样查看来信)操作。无需向读者索要回执码。
 
 云端足迹从最后一次同步起预计保留 30 天。请尽早备份。[保存范围与历史记录](docs/reference.md#回执补充进度和投稿) · [独立备份与恢复](docs/private-backup.md)
@@ -85,7 +87,7 @@ B 站地址只保留需要的分集参数，如 `?p=2`。Vimeo 地址用 `https:
 1. **检查准备发布的内容。** 按[本地验收](#本地验收与回退)跑完检查。核对图片、原文和影音的使用范围。如果要改成自己的作品，先替换[联系邮箱和署名](app/project-contact.ts)。
 2. **建自己的项目。** 直接用[原版模板创建 Vercel 项目](https://vercel.com/new/clone?repository-url=https://github.com/Anonymity00999/300-traces-template)。如果你改过下载的文件，先把修改保存到自己的仓库，再[导入自己的仓库](https://vercel.com/new)。模板链接不会读取你电脑上的修改。
 3. **打开生成的网址。** [vercel.json](vercel.json) 已指定构建命令 `npm run build:vercel` 和输出目录 `dist`。看到海面后试换一张卡。只做阅读展示可在这里停下。
-4. **要收信、投稿或同步足迹时，连接[私有 Blob 存储](https://vercel.com/docs/vercel-blob/private-storage)。** 在自己的项目里确认访问类型为 Private，并有服务端变量 `BLOB_READ_WRITE_TOKEN`。
+4. **如需沿用当前模板的旧动态实现，才连接[私有 Blob 存储](https://vercel.com/docs/vercel-blob/private-storage)。** 静态阅读无需 Blob，配置前确认额度。 在自己的项目里确认访问类型为 Private，并有服务端变量 `BLOB_READ_WRITE_TOKEN`。
 5. **在项目的[环境变量](https://vercel.com/docs/environment-variables/managing-environment-variables)里设置审核钥匙。** 为 `ARCHIVE_ADMIN_KEY` 生成一串独立的随机值，私下保存。两个密钥都留在服务端。同域部署时，`VITE_ARCHIVE_API_BASE` 留空。保存后重新部署。
 6. **验证收到来信。** 用隔离的测试环境送出一条虚构反馈，等页面显示「已收到反馈」。到[收件箱](docs/operations.md#怎样查看来信)找到同一条，再用另一浏览器恢复回执码，核对处理状态。
 
@@ -124,3 +126,9 @@ node scripts/checksums.mjs
 ## 前后端各改哪里
 
 [代码文件对照表](docs/reference.md#前后端各改哪里) · [彩蛋还原](docs/reference.md#彩蛋还原) · [中英文结尾](docs/reference.md#中文结尾引文) · [原版的取景](docs/reference.md#首页海面封面) · [两种工作副本](docs/reference.md#两种工作副本)
+
+## 长期运行与自主接管
+
+先完成本地作品，再按实际交互配置服务，不必为静态阅读开存储。投稿、回执、来信可在未来改用事务数据库；D1 未集成。核实际会话、峰值、CDN/传输、动态CPU、存储读写与多年增长，未压测不承诺免费长期运行。
+
+原生 /review#contributions、/review#feedback 独立于 AI。作者自己保管账号、恢复码、审核钥匙、私有源码与加密备份。统一 /manage/ 仍是计划。观影房暂不启用，旧服务端闸门候选未发布。代码、账号、数据及费用变更均需授权。
