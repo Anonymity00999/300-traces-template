@@ -15,7 +15,7 @@
 
 > 请先阅读 AGENTS.md 及其中列出的项目记录、设计说明、素材目录和当前源码，理解这个网站的建构思路。根据我的主题和素材，协助我搭建一个类似的网站，在独立副本中运行并验证，说明需要自行配置或取得授权的部分。
 
-**[AI 阅读入口：AGENTS.md](AGENTS.md)**
+**[AI 阅读入口：AGENTS.md](AGENTS.md) · [最新项目状态（2026-12-24）](docs/current-status.md)**
 
 以下项目记录由 AI 根据本项目的创作与开发过程整理，供你和你的 AI 阅读。带日期的文档反映相应历史阶段，不一定是当前实现。
 
@@ -45,4 +45,4 @@ npm run dev
 
 打开终端显示的 Local 地址；按 Ctrl + C 停止。本地阅读与足迹可独立运行，在线投稿、反馈与跨设备同步须配置自己的私有服务。
 
-[一页新手指南（PDF）](docs/300-traces-quick-start.pdf) · [详细维护指南](MAINTENANCE.md)
+[最新一页新手指南](docs/quick-start.md) · [详细维护指南](MAINTENANCE.md)
