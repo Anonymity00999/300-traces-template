@@ -1,6 +1,6 @@
 # 300 Traces · 300 条痕迹
 
-A bilingual interactive art website conceived by its author and built with the help of Codex, using reading, images, sounds and films from 16–22 March 2026.
+A bilingual interactive art website conceived by its author and built with the help of Codex, using reading, images, sound and film from 16–22 March 2026.
 
 We share it so you can **build a similar website of your own and access the public materials and resources used in this project**.
 
@@ -8,16 +8,19 @@ We share it so you can **build a similar website of your own and access the publ
 
 ## Materials and resources
 
-[Explore materials by date in the work](https://esthergather.cn/) · [Image files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images) · [Audio files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) · [Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts)
+- **Reading and events:** 294 traces (some contain only titles and original links) and 22 events. [Explore the work](https://esthergather.cn/)
+- **Images:** 56 archived images and related public files. [Image files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images)
+- **Sound and film:** 37 sound entries, including external sources; a main film and two bonus films. [Audio files](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) · [Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts)
+- **Development resources:** website source, bilingual data, design and development records, primarily for AI reading.
 
-Open individual images to preview or download them. Follow the artwork's source links for externally hosted media and articles. Privacy and reuse permissions still need individual checks. Original Word documents, film masters and private records are excluded.
+These are recorded inventory counts, not new privacy, rights or playback verification. Original Word documents, film masters and private records are excluded.
 
 ## Let your AI help you build
 
-Give this repository link or the downloaded project folder to Codex or another AI tool that can read code, and tell it what you want to make:
+Give the repository link or downloaded project folder to Codex or another AI coding tool and say:
 
-> Read AGENTS.md first. Check the project records, materials catalogue and current source, then help me build a similar website with my own theme and materials.
+> Read AGENTS.md, verify the project records against the source, and build a similar website using my own theme and materials.
 
 [Quick start](docs/quick-start.md) · [AI reading entry point](AGENTS.md)
 
-The development history, design notes and technical records were mainly generated or compiled by AI and have received only preliminary human review. They may contain errors, omissions or outdated details. **These documents are primarily for your AI to read and verify; you do not need to read them one by one.** Manual steps are in the [maintenance guide (Chinese)](MAINTENANCE.md).
+The design, development history and technical records were mainly generated or compiled by AI and have received only preliminary human review. They may contain errors, omissions or outdated details. Let your AI read and verify them; you do not need to read them yourself.
