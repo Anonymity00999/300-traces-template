@@ -313,6 +313,16 @@
     "scope": "Public inventory and source references; existing recorded counts retained, not a new import, playback or rights audit.",
     "included": "Public files in publicAssetFiles plus trace data and media catalogues; external URLs are references, not bundled recordings.",
     "excluded": "Raw Word collection, film masters, private records and credentials.",
-    "reuse": "Check code and individual third-party permissions; inventory does not prove live reachability."
+    "reuse": "Check code and individual third-party permissions; inventory does not prove live reachability.",
+    "humanEntry": "README.md",
+    "mediaBrowse": {
+      "imageFiles": "public/period-images",
+      "audioFiles": "public/period-audio",
+      "captionsAndTranscripts": "public/accessibility/transcripts",
+      "preview": "https://esthergather.cn/",
+      "privacyReview": "Existing public inventory; individual privacy and rights checks pending; no new media released."
+    },
+    "recordReview": "AI-generated or compiled records; preliminary human review only, intended primarily for AI to verify against actual source.",
+    "manualSetup": "Optional: MAINTENANCE.md"
   }
 }
