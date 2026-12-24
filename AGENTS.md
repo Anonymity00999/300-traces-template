@@ -5,7 +5,7 @@ This repository shares an author-conceived artwork built with the help of Codex,
 ## Read before adapting
 
 1. Read [README.md](README.md) or [README.en.md](README.en.md) to understand the two goals and the available materials.
-2. Read [MAINTENANCE.md](MAINTENANCE.md), [replication-manifest.json](replication-manifest.json) and [materials/catalog.json](materials/catalog.json). Check current source, package.json, lockfile and actual configuration against these records; dated verification and platform choices are evidence of earlier stages, not proof of the current state.
+2. Read [current handoff](docs/current-status.md), [current quick start](docs/quick-start.md), [MAINTENANCE.md](MAINTENANCE.md), [replication-manifest.json](replication-manifest.json) and [materials/catalog.json](materials/catalog.json). Check current source, package.json, lockfile and actual configuration against these records; dated verification and platform choices are evidence of earlier stages, not proof of the current state.
 3. Read the AI-compiled project records relevant to the adaptation:
    - [Development history](docs/HISTORY_建构历程_阶段整理_2026-09-15.md), [design contract](docs/DESIGN_总体设计与可复用需求_2026-09-15.md), [visual references](public/project-materials/art-direction-references.md).
    - [Architecture](public/project-materials/architecture.md), [changelog](public/project-materials/changelog.md), [early deployment notes](docs/AI_DEPLOY_2026-09-15.md), [handoff verification](docs/VERIFICATION_交接核验_2026-09-15.md).
