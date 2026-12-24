@@ -1,32 +1,19 @@
-# 300 Traces / 300 条痕迹 · Project materials
+# 300 Traces · 素材与资料 / Materials and resources
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+[在原作中浏览 / Explore the original](https://esthergather.cn/) · [下载项目 ZIP / Download project ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip)
 
-## Source code
+## 实际文件 / Files
 
-Anyone may download the [public website template on GitHub](https://github.com/Anonymity00999/300-traces-template).
-Choose **Code → Download ZIP** for the current source or select a specific
-commit to reproduce an earlier revision.
+- [图片 / Images](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-images) — JPG、PNG、WebP 等文件，点击单个文件预览或下载。
+- [音频 / Audio](https://github.com/Anonymity00999/300-traces-template/tree/main/public/period-audio) — 仓库内的 MP3。其他外部音视频从原作的来源链接访问。
+- [字幕与文字稿 / Captions and transcripts](https://github.com/Anonymity00999/300-traces-template/tree/main/public/accessibility/transcripts) — 现有字幕和文字资料。
 
-For installation, updates and release checks, follow the
-[maintenance guide](https://github.com/Anonymity00999/300-traces-template/blob/main/MAINTENANCE.md).
-The [materials catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/materials/catalog.json)
-lists the public assets. Third-party works retain their individual rights and
-licence terms. The [recording catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/app/data/period-audio.ts)
-includes credits, source links and details of adaptations.
+These are existing public files, not a new media release. Privacy and reuse permissions require individual checks. Linked sources are not necessarily included as local files; private records, raw Word documents and film masters remain excluded.
 
-## Scope
+## 交给 AI / For AI
 
-These public-safe materials include the reader, public settings and archive
-records with links to the original posts. Some records have no excerpt.
-Private feedback, reading passes, server credentials and source Word documents
-stay outside the template. Deployers must configure their own private storage
-for synchronisation, submissions and feedback.
+[AGENTS.md](https://github.com/Anonymity00999/300-traces-template/blob/main/AGENTS.md) · [素材及来源清单 / Machine-readable catalogue](https://github.com/Anonymity00999/300-traces-template/blob/main/materials/catalog.json)
 
-## Project history
+[Architecture](architecture.md) · [Visual references](art-direction-references.md) · [Changelog](changelog.md) · [Current handoff](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md)
 
-The [architecture notes](./architecture.md), [visual references](./art-direction-references.md)
-and [changelog](./changelog.md) document earlier stages of the project.
-
-## Current reuse handoff
-Read [the AI entry point](https://github.com/Anonymity00999/300-traces-template/blob/main/AGENTS.md) and [current handoff](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/current-status.md). This project is shared to help you create a similar website with your own theme and to provide public materials, source references and development experience. The recorded catalogue has 294 traces and the public asset inventory. Some excerpts are placeholders; external media may only be linked. A downloadable package does not grant blanket reuse permission. Private Word originals, film masters and credentials remain excluded. [Current quick start](https://github.com/Anonymity00999/300-traces-template/blob/main/docs/quick-start.md).
+The project records were mainly generated or compiled by AI and only preliminarily reviewed by the author. Ask your AI to check them against the source; there is no required human reading.
