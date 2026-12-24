@@ -15,7 +15,7 @@ Open the downloaded or cloned repository in Codex or another AI tool that can re
 
 > Read AGENTS.md first, then the project records, design notes, materials catalogue and current source code it points to. Understand how this website was built, help me create a similar site using my own theme and materials, and run and verify it in a separate copy. Explain what I need to configure or obtain permission to reuse.
 
-**[Start here for AI: AGENTS.md](AGENTS.md)**
+**[Start here for AI: AGENTS.md](AGENTS.md) · [Current project status (24 Dec 2026)](docs/current-status.md)**
 
 The following project records were compiled by AI from the creative and development process. They are for both you and your AI to read. Dated notes document historical stages, not necessarily the current implementation.
 
@@ -45,4 +45,4 @@ npm run dev
 
 Open the Local address printed in the terminal; press Ctrl + C to stop. Local reading and progress work independently; online submissions, feedback and cross-device sync require your own private service.
 
-[One-page beginner guide (Chinese PDF)](docs/300-traces-quick-start.pdf) · [Detailed maintenance guide (Chinese)](MAINTENANCE.md)
+[Current one-page quick start](docs/quick-start.md) · [Detailed maintenance guide (Chinese)](MAINTENANCE.md)
