@@ -1,4 +1,6 @@
 # 300 Traces / 300条痕迹
+
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 ## Public-safe architecture · 2026-08-30
 
 This is a shareable description of the current release. It intentionally omits
@@ -134,3 +136,9 @@ The repository includes checks for TypeScript compilation, rendered markers,
 content metadata, local image references and source-level network dependencies.
 These checks are evidence of the built structure; they are not a substitute for
 testing several real mobile networks in mainland China.
+
+## Current architecture · 2026-12-24
+
+**Implemented baseline:** Static-first React/Vite with separately loaded same-origin API and optional private Blob. Local history, responsive cover, cached/offline repeat reading, bilingual controls, separate media, floating captions and text-only fallback. Chinese is the initial locale; explicit English is remembered. Main and both bonus films have Bilibili/Vimeo links. Native reviewer has contribution and inbox views. Eligible recent local feedback links automatically; manual linking and old-submission scan UI are retired.
+
+**Next architecture, not deployed:** Static/CDN delivery + local-first browser state + optional Workers/D1 service, batched sync, indexed/idempotent submissions, private review, cached approved public snapshots, independent backup and human-controlled management. Target at least 10,000 monthly visitors with zero added service fees where feasible, not guaranteed. Count actual provider quotas, traffic, CPU, rows, space, peak and regional reachability. Shared viewing is intended to stay dormant; legacy manual requests still exist, the default-off gate is a candidate. The original project remains in testing with no real reader records. Use your own accounts, domain, rights and credentials; test independent deployment.
