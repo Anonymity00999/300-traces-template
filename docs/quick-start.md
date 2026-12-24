@@ -1,25 +1,14 @@
-# 300 Traces · 一页上手指南 / Quick start
-**2026-12-24 · 当前文字版，AI 整理。** 分享是为了帮助你用自己的主题搭建类似网站，并找到本次公开素材与资料。
+# 300 Traces · 简明新手指南 / Quick start
 
-[体验原作 / Explore](https://esthergather.cn/) · [下载模板 / Download ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip)
+1. 把 [GitHub 仓库链接](https://github.com/Anonymity00999/300-traces-template) 交给 Codex 或其他能读取代码的 AI。如果它无法访问 GitHub，就[下载项目 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/main.zip)，解压后让 AI 打开项目文件夹。
+2. 告诉 AI：“请阅读 AGENTS.md，核对资料和源码，用我的主题与素材搭建类似的网站。”
 
-## 让 AI 帮你 / Build with AI
-在 Codex 或能读取项目文件的 AI 中打开下载或克隆的仓库，请它阅读 [AGENTS.md](../AGENTS.md)、[最新状态](current-status.md)、[素材目录](../materials/catalog.json)，根据你的主题搭建、运行并验证独立副本。日期较早的记录不等于当前配置。
+让 AI 协助安装、预览、修改、测试和解释部署条件；发布、费用与权限由你决定。只想欣赏作品或获取素材，无需运行本地网站。
 
-## 自己运行 / Run locally
-安装 Node.js 24.x（含 npm）。解压后在含 package.json 的文件夹打开终端，Mac 可输入 cd 和空格后拖入文件夹；Windows 可在文件夹地址栏输入 cmd。
+## English
 
-```sh
-npm ci
-npm run dev
-```
+Give the repository link or the extracted ZIP folder to Codex (or another AI coding tool). Ask it to read AGENTS.md, verify the records against the source, and build a similar site with your theme and materials. Let it handle setup and testing; you decide publication, cost and permissions. No local installation is needed just to view the work or browse its materials.
 
-打开终端显示的 Local 地址，试用随机痕迹、中英切换和日期媒体。Ctrl + C 停止。下次只需 npm run dev。
+[体验原作 / Explore](https://esthergather.cn/) · [素材入口 / Materials](../README.md#素材与资料) · [AI 阅读入口 / AI entry](../AGENTS.md) · [可选手动步骤 / Optional manual setup](../MAINTENANCE.md#可选在自己的电脑上运行)
 
-Install Node.js 24.x with npm, open a terminal in the extracted folder containing package.json, run the two commands, and open Local. Press Ctrl + C to stop.
-
-[素材与来源 / Materials](../materials/catalog.json) · [修改与部署 / Maintenance](../MAINTENANCE.md) · [故障处理 / Troubleshooting](operations.md)
-
-Local reading/history need no cloud store. Online interaction needs separately configured private services. Current backend is legacy Blob; D1 is a candidate, not a shipped dependency. Check permissions before republishing. Private records, keys, raw Word and film masters are excluded.
-
-[旧版图文 PDF / Earlier illustrated PDF](300-traces-quick-start.pdf)（原附件保留；当前操作与状态以上述文字和最新交接为准）。
+AI 整理记录仅经初步人工审阅，须核对实际代码与来源。复用素材前核隐私和许可。
