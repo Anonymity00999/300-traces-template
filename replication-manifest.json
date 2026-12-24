@@ -138,6 +138,16 @@
       "Unified native owner management and monitoring",
       "Verified 10,000 monthly visitors, peak load and regional access"
     ],
-    "testStage": "Original author confirms no real reader records. Separate test and future production data."
+    "testStage": "Original author confirms no real reader records. Separate test and future production data.",
+    "humanEntry": "README.md",
+    "mediaBrowse": {
+      "imageFiles": "public/period-images",
+      "audioFiles": "public/period-audio",
+      "captionsAndTranscripts": "public/accessibility/transcripts",
+      "preview": "https://esthergather.cn/",
+      "privacyReview": "Existing public inventory; individual privacy and rights checks pending; no new media released."
+    },
+    "recordReview": "AI-generated or compiled records; preliminary human review only, intended primarily for AI to verify against actual source.",
+    "manualSetup": "Optional: MAINTENANCE.md"
   }
 }
