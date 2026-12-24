@@ -1,5 +1,23 @@
 # 300 Traces / 300条痕迹 · Changelog
 
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](../../docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+
+## 2026-12-24 · Reuse, sustainability and owner autonomy
+- Defined the two public goals: help others build similar independently owned art sites and share public materials/sources. Credit author concept, Codex-assisted construction and AI-compiled records. Updated the bilingual README, AI entry and project documentation.
+- Test-stage capacity target: at least 10,000 monthly visitors. Legacy Blob calls can exhaust free quotas; D1, batched local-first sync, indexed public snapshots and zero routine Blob operations are candidates, not deployed.
+- Keep shared viewing dormant; old manual backend remains. Default-off gate not yet released.
+- Independent owner review, provider accounts, backup and recovery do not require AI; unified native management and automated monitoring are plans.
+
+## 2026-12-14—16 · Reading, media and review
+- Responsive ocean cover, early HTML clock, cached/offline repeat access, dated materials and source credits.
+- Bilingual floating captions, text fallback on sound failure; problematic Spanish/Cantonese replacements remain pending. Main and bonus films configured on two platforms, Chinese defaults to Bilibili and English to Vimeo.
+- Eligible old feedback auto-link; removed manual link and legacy export scan controls; 30-day backup wording, receipt and QR refinements, accessibility shortcut scroll fix without removing keyboard access.
+
+## 2026-10—11 · Archive and exhibition continuity
+- Extended dated materials, bilingual accessible listening and private link submission; the independent website lets the audience return to the artwork after exhibition.
+
+## Earlier dated record
+
 ## 2026-09-11 · Unified task log, timeline and final evaluation
 
 - Added one combined technical record that merges the project origin, recovered
