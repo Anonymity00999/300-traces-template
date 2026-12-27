@@ -1,0 +1,123 @@
+--- a/app/reader-header.tsx
++++ b/app/reader-header.tsx
+@@ -1,4 +1,7 @@
+ import { copyReceiptCode } from "./receipt";
++import { DailyPaperSurprise } from "./daily-paper-surprise";
++import { chooseDailyPaper } from "./comment-fragment-logic";
++import { approvedDailyPapers } from "./data/approved-daily-paper";
+ import { LetterProgress } from "./letter-progress";
+ import { ContributionProgress, type ContributionMode } from "./contributions";
+ import { FilmPostLink } from "./film-invitation";
+@@ -13,6 +16,7 @@
+ const PUBLIC_ARCHIVE_URL = import.meta.env.VITE_PUBLIC_ARCHIVE_URL || "";
+ type HeaderProps = {
+   locale: Locale;
++  paperDate: string;
+   t: PageCopy;
+   setLocale: (locale: Locale) => void;
+   triggerTimeGesture: (g: TimeGesture) => void;
+@@ -32,6 +36,7 @@
+ };
+ export function ReaderHeader({
+   locale,
++  paperDate,
+   t,
+   setLocale,
+   triggerTimeGesture,
+@@ -51,6 +56,9 @@
+ }: HeaderProps) {
+   const [showPassport, setShowPassport] = useState(false);
+   const [showQr, setShowQr] = useState(false);
++  const [showDailyPaper, setShowDailyPaper] = useState(false);
++  const [paperDraw, setPaperDraw] = useState(0);
++  const hasDailyPaper = Boolean(chooseDailyPaper(approvedDailyPapers, paperDate, 0));
+   const [showInstruction, setShowInstruction] = useState(false);
+   const [qrDataUrl, setQrDataUrl] = useState("");
+   const [qrError, setQrError] = useState(false);
+@@ -234,6 +242,21 @@
+               >
+                 {locale === "zh" ? "投稿" : "Contribute"}
+               </button>
++              {hasDailyPaper && (
++                <button
++                  className="quiet-link"
++                  type="button"
++                  aria-haspopup="dialog"
++                  aria-expanded={showDailyPaper}
++                  onClick={() => {
++                    triggerTimeGesture("encounter");
++                    setPaperDraw(Math.random());
++                    setShowDailyPaper(true);
++                  }}
++                >
++                  {zh ? "日报" : "Daily paper"}
++                </button>
++              )}
+               <button
+                 className="quiet-link"
+                 type="button"
+@@ -242,7 +265,7 @@
+                   setShowQr(true);
+                 }}
+               >
+-                {t.qr}
++                {hasDailyPaper ? (zh ? "分享网站" : "Share the archive") : t.qr}
+               </button>
+               <button
+                 className="feedback-header-entry"
+@@ -338,6 +361,13 @@
+           </section>
+         </div>
+       )}
++      <DailyPaperSurprise
++        date={paperDate}
++        locale={locale}
++        open={showDailyPaper}
++        draw={paperDraw}
++        onClose={() => setShowDailyPaper(false)}
++      />
+       {showQr && (
+         <div className="dialog-backdrop" role="presentation">
+           <section
+--- a/app/trace-archive.tsx
++++ b/app/trace-archive.tsx
+@@ -25,6 +25,8 @@
+ import { useReadingProgress } from "./use-reading-progress";
+ import { useFeedback } from "./use-feedback";
+ import { ReaderHeader } from "./reader-header";
++import { CommentFragmentWindow } from "./comment-fragment-window";
++import { localMinute } from "./comment-fragment-logic";
+ import { PeriodSection, INITIAL_PERIOD_DATE } from "./period-section";
+ import { EncounterSection } from "./encounter-section";
+ import { AudienceSections } from "./audience-sections";
+@@ -65,6 +67,8 @@
+ 
+ export function TraceArchive() {
+   const { reducedMotion } = useAccessibility();
++  // Snapshot the visitor's wall-clock time once on entry, not each render.
++  const [fragmentEntryMinute] = useState(() => localMinute(new Date()));
+   const { startupPhase, timeGesture, triggerTimeGesture } = useReaderClock(reducedMotion);
+   const {
+     allTraces,
+@@ -244,6 +248,7 @@
+         }
+       >
+         <ReaderHeader
++          paperDate={periodDate}
+           openDownloads={() => setDownloadRequest(n => n + 1)}
+           historyTransfer={historyTransfer}
+           {...labels}
+@@ -286,6 +291,13 @@
+               <SpatialGlass locale={locale} authors={riverAuthors} />
+             </div>
+           </section>
++          <CommentFragmentWindow
++            date={periodDate}
++            center={fragmentEntryMinute}
++            locale={locale}
++            reducedMotion={reducedMotion}
++            ready={startupPhase === "done"}
++          />
+           <RiverLayer text={t} locale={locale} authors={riverAuthors} depth={depth} />
+           <ReadingSummary
+             key={"summary-" + passport}

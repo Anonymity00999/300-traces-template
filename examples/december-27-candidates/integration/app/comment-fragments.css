@@ -1,0 +1,35 @@
+.historical-fragment-window {
+  color: inherit;
+  max-inline-size: min(36rem, 100%);
+  margin: clamp(1.1rem, 3vw, 2.4rem) auto;
+  padding-inline: .8rem;
+  font-size: .95rem;
+}
+.historical-fragment-heading h2 { font-size: 1.1rem; font-weight: 500; margin: 0; }
+.historical-fragment-heading p { font-size: .78rem; margin: .4rem 0 1.4rem; }
+.historical-fragment-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: .8rem;
+}
+.historical-fragment {
+  display: block; inline-size: fit-content; max-inline-size: 100%;
+  padding: .75rem 1rem; border-radius: 1.1rem 1.1rem 1.1rem .35rem;
+  overflow-wrap: anywhere; background: #f3f1e8; color: #2d3e3e;
+  border: 1px solid #c3c9c6;
+}
+.historical-fragment:nth-child(even) { margin-inline-start: auto; border-radius: 1.1rem 1.1rem .35rem 1.1rem; }
+.historical-fragment[data-sense="sound"] { background: #e6edf0; border-block-end: 2px solid #8ca8b1; }
+.historical-fragment[data-sense="scent"] { background: linear-gradient(125deg,#f2eadb,#f4f2ed); color: #514435; border-color: #cabca7; }
+.historical-fragment[data-sense="warmth"] { background: #f5e9da; color: #53463a; border-color: #d3bba3; }
+.historical-fragment[data-sense="coolness"] { background: #e8edef; color: #304c50; border-color: #aac3ca; }
+.historical-fragment[data-sense="light"] { background: #f8f3de; color: #493b28; border-color: #cfbd8b; }
+.historical-fragment-meta { display:flex; gap:.55rem; font-size:.75rem; flex-wrap:wrap; }
+.historical-fragment p { white-space:pre-wrap; line-height:1.65; margin:.45rem 0; }
+.historical-fragment small { font-size:.72rem; }
+.historical-fragment small a { color: inherit; text-decoration: underline; }
+.historical-fragment-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-block-start:.7rem; }
+.historical-fragment-actions button { min-block-size:44px; }
+.historical-fragment-list[data-motion="on"] .historical-fragment { animation: fragment-arrive 480ms ease-out both; }
+@keyframes fragment-arrive { from { opacity:0; transform:translateY(.35rem); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .historical-fragment-list[data-motion="on"] .historical-fragment { animation:none; } }
+.daily-paper-surprise { overflow-wrap:anywhere; }

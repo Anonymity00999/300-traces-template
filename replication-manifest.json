@@ -172,5 +172,12 @@
         "forcedNoStore": "A second cover request was observed under forced no-store."
       }
     }
+  },
+  "isolatedCandidates": {
+    "date": "2026-12-27",
+    "source": "examples/december-27-candidates/README.md",
+    "status": "standalone-local-tests-passed-not-integrated-not-deployed",
+    "verification": "11 synthetic comment/daily paper tests; turtle phase, bounds, pause/cooldown/fade and loop checks over 3601 samples",
+    "fullBuildAndNetwork": "pending"
   }
 }

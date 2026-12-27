@@ -4,7 +4,7 @@ A bilingual interactive art website conceived by its author and built with the h
 
 We share it so you can **build a similar website of your own and access the public materials and resources used in this project**.
 
-[Explore the original](https://esthergather.cn/) · [Download this branch as a ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip) · [中文](README.md)
+[Explore the original](https://esthergather.cn/) · [Download this branch as a ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261227.zip) · [中文](README.md)
 
 ## Materials and resources
 
@@ -26,3 +26,5 @@ The original now uses Cloudflare D1. You can explore this template locally. For 
 [Quick start](docs/quick-start.md) · [AI reading entry point](AGENTS.md)
 
 AI helped compile the design notes, project history and technical records. They have had a preliminary human review. Ask your AI to check them against the source before using them.
+
+27 December: [isolated candidate source and synthetic tests](examples/december-27-candidates/README.md) (not integrated into the reader).

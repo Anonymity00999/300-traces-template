@@ -4,7 +4,7 @@
 
 我们分享它，希望你能**搭建自己的类似网站，并获得本次使用的公开素材与资料**。
 
-[体验原作](https://esthergather.cn/) · [下载本分支 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip) · [English](README.en.md)
+[体验原作](https://esthergather.cn/) · [下载本分支 ZIP](https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261227.zip) · [English](README.en.md)
 
 ## 素材与资料
 
@@ -26,3 +26,5 @@
 [简明新手指南](docs/quick-start.md) · [AI 阅读入口](AGENTS.md)
 
 建构历程、设计与技术记录主要由 AI 生成或整理，仅经初步人工审阅，可能有错漏或过时内容。请交给你的 AI 阅读与核验，无需自己逐篇阅读。
+
+12 月 27 日新增[独立候选代码与合成测试](examples/december-27-candidates/README.md)（尚未接入读者界面）。

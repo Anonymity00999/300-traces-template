@@ -15,6 +15,10 @@ The project histories, design notes and technical handoffs are primarily AI-gene
 4. Inspect the recipient's own theme, materials, intended interactions and hosting needs. Explain what can be reused, what is historical, what needs replacement, and which rights or permissions require confirmation. The catalogue distinguishes included public resources, linked external sources and excluded originals. Do not present source links as permission to redistribute.
 5. Work in an independent copy with the recipient's own configuration. Start with a local working reader, adapt its data and visual language, verify the intended experience, and seek approval before public deployment, provider changes or paid services. Do not route a clone to the original author's private APIs or reuse their credentials.
 
+## 27 December isolated candidates
+
+Read [the candidate source and test notes](examples/december-27-candidates/README.md) before adapting historical comments, pre-edited daily papers or turtle motion. These examples are not imported by the reader and do not establish a live feature in the original. Never distribute unapproved comments or private assets. Keep existing scene and features; verify complete integration independently. Do not report example tests as full release validation.
+
 ## Scope of the 24 December handoff
 
 The original artwork runs on Workers and D1, batches reading updates and offers its owner intake controls at `/review#manage`. Shared viewing is dormant there. The template uses its own optional private Blob store. Only the submission and feedback review views ship here. Keep shared viewing off on both client and server. Never target the original service. See [operations](docs/operations.md), [backup scope](docs/private-backup.md) and [release checks](docs/release-review.md).

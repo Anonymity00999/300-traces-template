@@ -4,6 +4,14 @@
 
 [体验原作](https://esthergather.cn/) · [简明上手](quick-start.md) · [AI 阅读入口](../AGENTS.md) · [素材清单](../materials/catalog.json) · [维护进度](https://github.com/Anonymity00999/300-traces-template/issues/1)
 
+## 2026-12-27 · 独立候选（未集成、未上线） / Isolated candidates
+
+- 保留原有背景，不随访问时刻切换场景；小龟采用游水、探头与缩壳动作模型。日报预编同日抽取；评论以本地入场时刻为中心取历史同日前后各两小时。
+- [代码与合成测试](../examples/december-27-candidates/README.md)，不含真实评论、署名数据、图片、私有配置或原作美术；未改变公开读者或正式域名。
+- 评论/日报11项测试通过，小龟3,601份姿势样本及循环、暂停和冷却边界通过；另对已有公共快照刷新逻辑完成9项mock断言。完整构建、浏览器、实际地区/设备和用量余量仍待核。Cloudflare静态线路仅独立试验，不迁主站。
+
+This branch adds isolated source and synthetic tests, not integrated or released features. Earlier evidence below remains historical.
+
 ## 原作与公开模板
 
 | 范围 | 原作已上线的能力 | 这个模板 |

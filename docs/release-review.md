@@ -75,3 +75,10 @@ node scripts/check-edge.mjs https://example.org
 - [ ] Check both English and Chinese with `node tests/completion-browser.mjs dist` and `node tests/quiet-reader-browser.mjs dist`. Confirm previously opened media do not acquire a playback check after restore.
 
 Track open questions in [the public checklist](https://github.com/Anonymity00999/300-traces-template/issues/1).
+
+## 27 December candidate acceptance (open)
+
+- [ ] Integrate historical playback and daily-paper trigger with the real reader; same date, local ±120 minutes, order, midnight, empty/unapproved data, pause, reduced motion, accessible list and one static cold request per asset. Never distribute unapproved data.
+- [ ] Keep the background fixed. Integrate the turtle model where it can actually swim/return; compare waterline, other actions, accessibility, desktop/mobile and off-screen pausing.
+- [ ] Re-run full build and regression on the actual source, verify static cache and recovery, test real regional delivery and measure actual quota. No automatic migration or production release.
+- [ ] See [standalone source and tests](../examples/december-27-candidates/README.md); local examples passed, integration acceptance remains open.

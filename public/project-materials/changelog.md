@@ -2,6 +2,12 @@
 
 > **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261224/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 
+## 2026-12-27 · Isolated candidates (not deployed)
+
+- Added standalone historical comment and pre-edited paper selection logic: ±120 minutes within the selected date, local time, chronological order and approved static assets.
+- Added a standalone turtle motion model with a fixed existing backdrop. No artwork or private data added; public runtime unchanged.
+- Eleven synthetic tests and turtle pose samples passed; a separate refresh-path review passed nine mock checks. Full application, artwork, actual network capacity and regional-device tests remain open.
+
 ## 2026-12-24 · Public template branch
 
 - Kept 37 sound entries. Eight use local recordings and 21 link to publisher streams. Added summaries for five editions of CCTV’s *China News* and the National Gallery of Australia’s *Wear & Tear: Blaklash*. The SBS cat episode and Chile’s *Behind Each News Story* retain their text and source links. These eight entries have no in-page player.
