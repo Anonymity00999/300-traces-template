@@ -14,6 +14,7 @@ async function run(name, args = [], env = {}) {
 const { server, origin } = await serve(dist);
 try {
   await run("tab-progress-browser");
+  await run("dialog-return-browser", [origin]);
   await run("image-recovery-browser", [dist]);
   await run("first-frame-browser", [dist]);
   await run("delivery-browser", [dist]);

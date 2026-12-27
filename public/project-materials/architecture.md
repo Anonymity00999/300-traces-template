@@ -1,6 +1,6 @@
 # 300 Traces / 300条痕迹
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261224/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261227/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
 ## Public-safe architecture · 2026-08-30
 
 The August sections describe the original prototype. See the current comparison below. It intentionally omits

@@ -133,7 +133,12 @@ export function AccessibilityControls({ locale }: { locale: "zh" | "en" }) {
   const sections = [["media-entrance-heading", zh ? "影像" : "Film"], ["encounter-heading", zh ? "阅读" : "Reading"], ["period-heading", zh ? "日期与图片" : "Dates & images"], ["period-sound-heading", zh ? "声音与文字稿" : "Sound & transcripts"], ["scratch-film-title", zh ? "彩蛋" : "Surprise"]].filter(([id]) => typeof document !== "undefined" && document.getElementById(id));
   const changed = preferences.enabled || preferences.captions || preferences.textSize !== "standard" || preferences.reduceMotion;
   return <>
-    <button className="quiet-link accessibility-entry" type="button" aria-label={zh ? `无障碍设置${preferences.enabled ? "，已开启" : ""}` : `Accessibility settings${preferences.enabled ? ", enabled" : ""}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setFeedback(""); setOpen(true); }}>{zh ? "无障碍" : "Accessibility"}</button>
+    <button className="quiet-link accessibility-entry" type="button" aria-label={zh ? `无障碍设置${preferences.enabled ? "，已开启" : ""}` : `Accessibility settings${preferences.enabled ? ", enabled" : ""}`} aria-haspopup="dialog" aria-expanded={open} onClick={(event) => {
+      // Some browsers leave focus on the document after a pointer click.
+      event.currentTarget.focus({ preventScroll: true });
+      setFeedback("");
+      setOpen(true);
+    }}>{zh ? "无障碍" : "Accessibility"}</button>
     {open && createPortal(<div className="dialog-backdrop accessibility-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section ref={ref} className="accessibility-dialog" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="accessibility-title" lang={zh ? "zh-CN" : "en"}>
         <button className="dialog-close" type="button" aria-label={zh ? "关闭" : "Close"} onClick={() => setOpen(false)}>×</button>

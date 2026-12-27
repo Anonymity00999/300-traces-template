@@ -27,4 +27,4 @@
 
 建构历程、设计与技术记录主要由 AI 生成或整理，仅经初步人工审阅，可能有错漏或过时内容。请交给你的 AI 阅读与核验，无需自己逐篇阅读。
 
-12 月 27 日新增[独立候选代码与合成测试](examples/december-27-candidates/README.md)（尚未接入读者界面）。
+[查看本次更新](docs/current-status.md) · [用虚构资料试试日报、留言与小龟动作](examples/december-27-candidates/README.md)

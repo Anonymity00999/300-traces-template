@@ -1,8 +1,21 @@
 # 发布复核｜沿着读者会走的路
 
-> **2026-12-24 更新｜AI 整理。** 发布门槛结合 [最新交接](current-status.md)，历史测试不算本次通过。
+> **2026-12-28 更新｜AI 整理。** 发布门槛结合 [最新交接](current-status.md)，历史测试不算本次通过。
 
 [只想在电脑上看网站？从这里开始。](../README.md) 如果准备把新版本发给读者，按下面的顺序检查。每次记下版本、出问题的步骤和复测结果。
+
+## 12 月 28 日 · 本分支复测 / Review branch
+
+**本次本机结果** · 下列两组命令通过。用 Chromium 159、WebKit 26.4 和 Firefox 153 分别试了中英文、点击、触摸模拟和键盘。每个引擎都通过 36 次关闭后返回和 6 次主动跳读。按 4 Mbps、150 毫秒延迟各模拟三次冷启动，最大内容绘制的中位时间为手机视口 1.704 秒、桌面视口 1.608 秒。仍需在真实手机上操作、听读屏，并在目标地区实测媒体。
+
+Both commands below passed locally. Each of three engines passed 36 focus returns and six deliberate jumps. At 4 Mbps and 150 ms simulated latency, median largest contentful paint over three cold visits was 1.704 s on a mobile viewport and 1.608 s on desktop. The optional integration patch passed `git apply --check` only. The examples remain separate.
+
+1. 在模板副本运行 `npm run test:release`。浏览器测试新增六处关闭后返回和主动跳读，手工再试触摸、键盘和 Safari 的鼠标点击。
+2. 运行 `node --experimental-strip-types --test examples/december-27-candidates/*.test.ts`。感官权重只改变同日版本的抽取与同一分钟内的先后。日别和时间窗口不变。
+3. 复制 ZIP 链接，核对中英首页、新手指南和材料目录都指向本分支。真实手机、实际读屏和跨地区网络需要各自的证据。
+4. 回看上个版本请用 [13e2487](https://github.com/Anonymity00999/300-traces-template/tree/13e2487e1bee7c0f2ed8dc4f16f187dd49342067)。需要撤回时只撤回本次代码及说明，保留使用者资料、许可决定和配置。
+
+Run both commands in a local copy. Repeat the pointer check in Safari. Phone browsers, screen readers and regional streams need separate checks. The linked revision preserves the previous branch state. Roll back code separately from stored data. No live deployment is part of this template update.
 
 ## 1　发布前
 

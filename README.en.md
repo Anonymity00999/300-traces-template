@@ -27,4 +27,4 @@ The original now uses Cloudflare D1. You can explore this template locally. For 
 
 AI helped compile the design notes, project history and technical records. They have had a preliminary human review. Ask your AI to check them against the source before using them.
 
-27 December: [isolated candidate source and synthetic tests](examples/december-27-candidates/README.md) (not integrated into the reader).
+[Read the latest changes](docs/current-status.md) · [Try the separate paper, comment and turtle examples](examples/december-27-candidates/README.md)

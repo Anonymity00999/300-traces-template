@@ -207,7 +207,10 @@ export function ReaderHeader({
               <button
                 className="quiet-link"
                 type="button"
-                onClick={() => {
+                aria-haspopup="dialog"
+                aria-expanded={showPassport}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
                   triggerTimeGesture("restore");
                   setNotice("");
                   setPassStatus(null);
@@ -221,7 +224,10 @@ export function ReaderHeader({
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={showInstruction}
-                onClick={() => setShowInstruction(true)}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setShowInstruction(true);
+                }}
               >
                 {locale === "zh" ? "指令" : "Instruction"}
               </button>
@@ -230,14 +236,20 @@ export function ReaderHeader({
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={showContribution}
-                onClick={() => openContribution("story")}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  openContribution("story");
+                }}
               >
                 {locale === "zh" ? "投稿" : "Contribute"}
               </button>
               <button
                 className="quiet-link"
                 type="button"
-                onClick={() => {
+                aria-haspopup="dialog"
+                aria-expanded={showQr}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
                   triggerTimeGesture("encounter");
                   setShowQr(true);
                 }}
@@ -250,7 +262,10 @@ export function ReaderHeader({
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={showWitnessForm}
-                onClick={openFeedback}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  openFeedback();
+                }}
               >
                 {locale === "zh" ? "反馈" : "Feedback"}
                 {deliveryStatus && (

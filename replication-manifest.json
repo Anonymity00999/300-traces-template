@@ -177,7 +177,42 @@
     "date": "2026-12-27",
     "source": "examples/december-27-candidates/README.md",
     "status": "standalone-local-tests-passed-not-integrated-not-deployed",
-    "verification": "11 synthetic comment/daily paper tests; turtle phase, bounds, pause/cooldown/fade and loop checks over 3601 samples",
-    "fullBuildAndNetwork": "pending"
+    "verification": "15 separate local tests passed, including sensory ordering. The optional adapter passed git apply --check only.",
+    "fullBuildAndNetwork": "Optional integration and its network checks remain pending. See reviewUpdate for the base reader."
+  },
+  "reviewUpdate": {
+    "date": "2026-12-28",
+    "scope": "review branch only",
+    "previous": "13e2487e1bee7c0f2ed8dc4f16f187dd49342067",
+    "focus": "tests/dialog-return-browser.mjs",
+    "orderingExample": "examples/december-27-candidates/sensory-order.ts",
+    "integratedExamples": false,
+    "deployment": false,
+    "notes": "docs/release-review.md",
+    "verification": {
+      "templateBuild": "global-8320fa8e7fd3",
+      "tests": 274,
+      "localBrowserScripts": 21,
+      "readiness": "local release checks passed",
+      "standaloneTests": 15,
+      "focusReturns": 108,
+      "destinationChecks": 18,
+      "engines": {
+        "chrome": "159.0.8154.113",
+        "webkit": "26.4",
+        "firefox": "153.0"
+      },
+      "medianLcpMs": {
+        "mobile": 1704,
+        "desktop": 1608
+      },
+      "conditions": "Three simulated cold visits per viewport, 4 Mbps and 150 ms. Local browser checks use isolated services.",
+      "outstanding": [
+        "real phones",
+        "spoken screen readers",
+        "regional delivery",
+        "optional example integration"
+      ]
+    }
   }
 }

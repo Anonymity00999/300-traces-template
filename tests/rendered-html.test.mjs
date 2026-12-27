@@ -189,10 +189,12 @@ test("public project materials are present without private credentials", async (
   );
   assert.match(copy, /materialsTitle/);
   assert.doesNotMatch(page, /Annoymity00999/);
-  const zip = "https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261224.zip";
+  const zip = "https://github.com/Anonymity00999/300-traces-template/archive/refs/heads/improvement/reader-review-20261227.zip";
   for (const file of ["README.md", "README.en.md", "docs/quick-start.md", "public/project-materials/README.md"]) {
     const text = await source(file);
     assert.ok(text.includes("(" + zip + ")"), file + " must download this revision's branch");
+    const downloads = [...text.matchAll(/\(https:\/\/github\.com\/Anonymity00999\/300-traces-template\/archive\/refs\/heads\/[^)]+\.zip\)/g)];
+    assert.ok(downloads.length >= 1 && downloads.every(match => match[0] === "(" + zip + ")"), file);
     assert.doesNotMatch(text, /archive\/refs\/heads\/main\.zip/);
   }
   assert.match(materialsReadme, /Verify third-party permissions and credits separately/);

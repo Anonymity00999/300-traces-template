@@ -1,6 +1,10 @@
 # 300 Traces / 300条痕迹 · Changelog
 
-> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261224/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+> **Updated 24 December 2026 — AI-compiled project record.** Start with the [current handoff and reproduction status](https://github.com/Anonymity00999/300-traces-template/blob/improvement/reader-review-20261227/docs/current-status.md). Older dated passages are historical evidence, not claims that every early feature or test is current.
+
+## 2026-12-28 · Reading controls
+
+Six dialogs now restore focus to their opening buttons after dismissal. An explicit jump still moves focus to the selected reading destination. The download links point to one review branch. The optional ordering example uses fictional records and runs separately from the reader.
 
 ## 2026-12-27 · Isolated candidates (not deployed)
 

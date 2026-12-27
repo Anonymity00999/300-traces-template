@@ -22,3 +22,11 @@ The optional `integration/` directory contains an unmerged React/CSS integration
 To verify the release-preparation gate on synthetic input, run the script on `test-data/approved-synthetic.json` in a new empty temporary directory, then on `test-data/rejected-synthetic.json` in a different new directory (must fail without writing a release).
 
 Verified on this candidate: the patch applies cleanly to the exact preceding public candidate, and the offline staging script accepts the approved synthetic sample and rejects the unapproved sample before any release output. No full React build or live-site integration was run.
+
+## 感官权重 / Sensory ordering
+
+`sensory-order.ts` 只接受已获准公开的材料。预先由编辑判断生活细节与声音、光线、温度等感官信息。A、B、C 首次抽取的相对权重为 4、2、1。没有分级的普通材料按 C 处理。每轮不放回。历史留言保留原时间，仅在同一分钟内调整次序。所有样本都是虚构的。请勿把待审清单或私人数据传给前端。
+
+Use `paperRound` for one day's approved editions. Pass the last ID from the previous round to prevent an immediate repeat when another choice exists. Use `timedRound` for already cleared public fragments. It keeps the selected day and the inclusive two-hour window on either side of the entry minute. Only ties change order. Each item appears once per round. Classification is editorial. The functions use no accounts, persistent identifiers, network requests or runtime AI.
+
+Run `node --experimental-strip-types --test examples/december-27-candidates/*.test.ts` on Node 24. The 700 fixed first draws give 400, 200 and 100 first positions in a three-item group. Keep the empty manifests unless you have your own cleared materials.

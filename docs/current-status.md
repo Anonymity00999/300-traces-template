@@ -1,8 +1,20 @@
 # 300 条痕迹 · 当前交接 / Current handoff
 
-2026 年 12 月 24 日 · 作者构思，Codex 协助建构，AI 整理。历史记录保留当时的判断。复用时先查本页，再让 AI 核对当前分支和实际运行结果。
+2026 年 12 月 28 日 · 作者构思，Codex 协助建构，AI 整理。历史记录保留当时的判断。复用时先查本页，再让 AI 核对当前分支和实际运行结果。
 
 [体验原作](https://esthergather.cn/) · [简明上手](quick-start.md) · [AI 阅读入口](../AGENTS.md) · [素材清单](../materials/catalog.json) · [维护进度](https://github.com/Anonymity00999/300-traces-template/issues/1)
+
+## 2026-12-28 · 键盘与阅读 / Keyboard and reading
+
+打开无障碍设置、回执、指令、投稿、二维码或反馈，再按 Esc，焦点会回到原按钮。从设置主动跳到正文时，焦点留在阅读目标。下载链接统一指向本审阅分支。
+
+Press Escape to return to the button that opened one of the six dialogs. Choosing a reading destination still moves focus there. The guides link to the same review branch.
+
+[感官排序示例 / Optional sensory ordering](../examples/december-27-candidates/README.md) 只用虚构资料。原作的后台、未公开图片和评论均不在示例里。The examples remain separate from the reader. No private materials or backend services are included. See [release checks](release-review.md) for scope and rollback.
+
+**本机复测** · 模板构建 `global-8320fa8e7fd3`。274 项测试、21 个浏览器脚本和 15 项独立示例测试通过。关闭后返回 108 次，主动跳读 18 次，焦点都落在预期位置。[复测方法与局限](release-review.md)
+
+**Local checks** · All 274 tests, 21 browser scripts and 15 separate example tests passed. All 108 focus returns and 18 deliberate reading jumps reached their intended targets. [Test conditions and limits](release-review.md)
 
 ## 2026-12-27 · 独立候选（未集成、未上线） / Isolated candidates
 
